@@ -75,6 +75,10 @@ if(NOT MSVC)
             PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
 endif()
 
+if(VECMAT_EXPERIMENTAL)
+    target_sources(vecmat_tests PRIVATE test_quat_hamilton.c)
+endif()
+
 if(MSVC)
     target_link_libraries(vecmat_tests PRIVATE vecmat_static)
 else()
