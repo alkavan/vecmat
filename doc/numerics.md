@@ -65,6 +65,33 @@ each factor before the multiply.
 `VECMAT_REMAINDER` is `remainder` / `remainderf`. These are not a force
 field. They do not change `vm_verlet` or `vm_gemm`.
 
+## Softmax
+
+`include/vecmat/softmax.h`. Row-major. The last dimension is the contiguous
+row. CPU only, f32 and f64. No fp16, bf16, or device op.
+
+`vm_softmax` writes `rows` independent rows of `cols`. Each row subtracts
+its max, divides by `temperature`, exponentiates with `VECMAT_EXP`, and
+divides by the sum. `temperature` must be greater than 0. Callers pass 1
+when they do not scale.
+
+`vm_softmax_causal` is the square case, `rows == cols`. On row `i`, column
+`j > i` is −∞ before that softmax: it does not enter the max, and it is
+written as `+0`. A non-square pair returns false and does not write.
+
+A null pointer, a non-positive size, or a temperature that is not greater
+than 0 (zero, negative, or NaN) returns false and does not write. The
+output may exactly alias the input. On finite inputs whose shifted
+exponents and row sum stay finite, each output differs from the same steps
+in IEEE-754 double by less than `32 * cols * VECMAT_EPSILON` absolute, and
+the row sums to 1 within `16 * cols * VECMAT_EPSILON` absolute.
+
+```c
+vm_float_t y[6];
+const vm_float_t x[6] = { 0.0f, 1.0f, 2.0f, 1.0f, 1.0f, 1.0f };
+const bool ok = vm_softmax(y, x, 2, 3, 1.0f);
+```
+
 ## SoA geometry
 
 `include/vecmat/soa3.h` batches independent 3-vectors held as a

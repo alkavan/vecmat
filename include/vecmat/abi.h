@@ -34,11 +34,8 @@
 #  define VECMAT_ABI_SUFFIX 32
 #endif
 
-/* Paste 32 or 64 onto a vendor float symbol. The two helpers exist so the
- * suffix macro expands before token pasting. Callers use VECMAT_SYMBOL only.
- *   #define vm_laplacian_from_bits VECMAT_SYMBOL(vm_laplacian_from_bits)
- * Integer symbols stay unsuffixed; do not pass those names here.
- * The core aliases below stay written out. */
+/* Core aliases stay written out in abi.h. VECMAT_SYMBOL is for vendor
+ * modules only. Integer symbols stay unsuffixed. */
 #define VECMAT_SYMBOL_PASTE(name, suffix) name##suffix
 #define VECMAT_SYMBOL_EXPAND(name, suffix) VECMAT_SYMBOL_PASTE(name, suffix)
 #define VECMAT_SYMBOL(name) VECMAT_SYMBOL_EXPAND(name, VECMAT_ABI_SUFFIX)
@@ -582,6 +579,8 @@
 #define vm_lanczos vm_lanczos64
 #define vm_lanczos_dense vm_lanczos_dense64
 #define vm_lanczos_sparse vm_lanczos_sparse64
+#define vm_softmax vm_softmax64
+#define vm_softmax_causal vm_softmax_causal64
 #define vm_sym3_from_mat3 vm_sym3_from_mat364
 #define vm_sym3_to_mat3 vm_sym3_to_mat364
 #define vm_sym3_add vm_sym3_add64
@@ -1721,6 +1720,8 @@
 #define vm_lanczos vm_lanczos32
 #define vm_lanczos_dense vm_lanczos_dense32
 #define vm_lanczos_sparse vm_lanczos_sparse32
+#define vm_softmax vm_softmax32
+#define vm_softmax_causal vm_softmax_causal32
 #define vm_sym3_from_mat3 vm_sym3_from_mat332
 #define vm_sym3_to_mat3 vm_sym3_to_mat332
 #define vm_sym3_add vm_sym3_add32

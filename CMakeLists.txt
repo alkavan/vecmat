@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 cmake_minimum_required(VERSION 3.21)
-project(vecmat LANGUAGES C VERSION 0.5.1)
+project(vecmat LANGUAGES C VERSION 0.5.2)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -297,6 +297,7 @@ set(VECMAT_FLOAT_SOURCES
         src/features/batch3.c
         src/features/array.c
         src/features/reduce.c
+        src/features/softmax.c
         src/features/periodic.c
         src/features/soa3.c
         src/solvers/lu.c

@@ -43,6 +43,7 @@ add_executable(vecmat_tests
         test_batch3.c
         test_array.c
         test_reduce.c
+        test_softmax.c
         test_periodic.c
         test_soa3.c
         test_device.c

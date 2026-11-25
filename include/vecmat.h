@@ -49,7 +49,7 @@
 // Version
 #define VECMAT_VERSION_MAJOR 0
 #define VECMAT_VERSION_MINOR 5
-#define VECMAT_VERSION_PATCH 1
+#define VECMAT_VERSION_PATCH 2
 
 // Version macros
 #define VECMAT_STR_HELPER(x) #x
@@ -88,6 +88,7 @@
 #include "vecmat/batch3.h"
 #include "vecmat/array.h"
 #include "vecmat/reduce.h"
+#include "vecmat/softmax.h"
 #include "vecmat/periodic.h"
 #include "vecmat/soa3.h"
 #include "vecmat/sparse.h"

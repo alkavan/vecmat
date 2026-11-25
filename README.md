@@ -277,7 +277,7 @@ if(NOT TARGET vecmat::vecmat)
     include(FetchContent)
     FetchContent_Declare(vecmat
         GIT_REPOSITORY https://github.com/alkavan/vecmat.git
-        GIT_TAG v0.5.1
+        GIT_TAG v0.5.2
     )
     FetchContent_MakeAvailable(vecmat)
 endif()
