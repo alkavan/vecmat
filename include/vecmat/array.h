@@ -10,11 +10,13 @@
  * @brief Scalar loops on contiguous `vm_float_t` buffers.
  * @ingroup vecmat_extras
  *
- * `n <= 0` reads nothing, and null pointers are then allowed. For `n > 0`
- * the pointers must be non-null and address `n` elements. An output may
- * exactly alias an input; a partial overlap is caller error. No allocation.
- * `vm_array_silu` returns false on a null pointer or `n <= 0` and does not
- * write.
+ * These rules apply to every function in this file. `n <= 0` reads and
+ * writes nothing; null pointers are then allowed. For `n > 0` the pointers
+ * must be non-null and address `n` elements. An output may exactly alias
+ * an input; a partial overlap is caller error. No allocation.
+ *
+ * Exception: `vm_array_silu` returns false on a null pointer or `n <= 0`
+ * and does not write.
  */
 
 #include "vecmat/types.h"
