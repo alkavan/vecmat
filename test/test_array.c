@@ -209,3 +209,127 @@ TEST_CASE(rsqrt_specials_and_normals, "[array]") {
         REQUIRE(fabs((double)ys[i] - r) <= bound + (double)MACH_EPS);
     }
 }
+
+/**
+ * @brief Same steps as `vm_array_silu`, in IEEE-754 double.
+ */
+static double silu_double(const double x)
+{
+    const double sig = 1.0 / (1.0 + exp(-x));
+    return x * sig;
+}
+
+static double silu_abs_tol(const double x)
+{
+    return 16.0 * (double)EPSILON * (1.0 + fabs(x));
+}
+
+static void require_silu(const vm_float_t *got, const vm_float_t *x, const int n)
+{
+    for (int i = 0; i < n; ++i) {
+        const double xd = (double)x[i];
+        REQUIRE(isfinite(xd));
+        REQUIRE(fabs((double)got[i] - silu_double(xd)) < silu_abs_tol(xd));
+    }
+}
+
+static void fill_sentinel(vm_float_t *p, const int n, const vm_float_t v)
+{
+    for (int i = 0; i < n; ++i) {
+        p[i] = v;
+    }
+}
+
+static void require_sentinel(const vm_float_t *p, const int n, const vm_float_t v)
+{
+    for (int i = 0; i < n; ++i) {
+        REQUIRE(p[i] == v);
+    }
+}
+
+TEST_CASE(array_silu_matches_double_reference, "[array]") {
+    const vm_float_t samples[] = {
+        VM_F(0.0), VM_F(1.0), VM_F(-1.0), VM_F(2.0), VM_F(-2.0),
+        VM_F(0.5), VM_F(-0.5), VM_F(20.0), VM_F(-20.0),
+        VM_F(40.0), VM_F(-40.0), VM_F(100.0), VM_F(-100.0)
+    };
+    enum { N = (int)(sizeof(samples) / sizeof(samples[0])) };
+    vm_float_t y[N];
+    REQUIRE(vm_array_silu(y, samples, N));
+    require_silu(y, samples, N);
+
+    /* exp(-800) overflows both widths, so the positive tail is exact. */
+    const vm_float_t huge[2] = { VM_F(800.0), VM_F(-800.0) };
+    vm_float_t huge_out[2];
+    REQUIRE(vm_array_silu(huge_out, huge, 2));
+    REQUIRE(huge_out[0] == VM_F(800.0));
+    REQUIRE(huge_out[1] == VM_F(0.0) && signbit(huge_out[1]));
+    require_silu(huge_out, huge, 2);
+
+    vm_float_t odd[7];
+    for (int i = 0; i < 7; ++i) {
+        odd[i] = VM_F(0.35) * (vm_float_t)(i - 3);
+    }
+    vm_float_t odd_out[7];
+    REQUIRE(vm_array_silu(odd_out, odd, 7));
+    require_silu(odd_out, odd, 7);
+
+    vm_float_t inplace[7];
+    for (int i = 0; i < 7; ++i) {
+        inplace[i] = odd[i];
+    }
+    REQUIRE(vm_array_silu(inplace, inplace, 7));
+    for (int i = 0; i < 7; ++i) {
+        REQUIRE(inplace[i] == odd_out[i]);
+    }
+
+    const vm_float_t one = VM_F(1.0);
+    vm_float_t one_out;
+    REQUIRE(vm_array_silu(&one_out, &one, 1));
+    require_silu(&one_out, &one, 1);
+}
+
+TEST_CASE(array_silu_specials, "[array]") {
+    const vm_float_t x[5] = {
+        VM_F(0.0), neg_zero(), INFINITY, -INFINITY, NAN
+    };
+    vm_float_t y[5];
+    REQUIRE(vm_array_silu(y, x, 5));
+    REQUIRE(y[0] == VM_F(0.0) && !signbit(y[0]));
+    REQUIRE(y[1] == VM_F(0.0) && signbit(y[1]));
+    REQUIRE(isinf(y[2]) && !signbit(y[2]));
+    REQUIRE(isnan(y[3]));
+    REQUIRE(isnan(y[4]));
+}
+
+TEST_CASE(array_silu_rejects_without_writing, "[array]") {
+    const vm_float_t x[4] = { VM_F(1.0), VM_F(-2.0), VM_F(3.0), VM_F(0.5) };
+    vm_float_t y[4];
+    const vm_float_t sentinel = VM_F(7.5);
+    fill_sentinel(y, 4, sentinel);
+
+    REQUIRE(!vm_array_silu(NULL, x, 4));
+    REQUIRE(!vm_array_silu(y, NULL, 4));
+    require_sentinel(y, 4, sentinel);
+    REQUIRE(!vm_array_silu(NULL, NULL, 4));
+    REQUIRE(!vm_array_silu(y, x, 0));
+    REQUIRE(!vm_array_silu(y, x, -1));
+    REQUIRE(!vm_array_silu(NULL, NULL, 0));
+    REQUIRE(!vm_array_silu(NULL, NULL, -3));
+    require_sentinel(y, 4, sentinel);
+}
+
+TEST_CASE(array_silu_suffix_matches_unsuffixed, "[array]") {
+    const vm_float_t x[2] = { VM_F(1.0), VM_F(-1.0) };
+    vm_float_t a[2];
+    vm_float_t b[2];
+    REQUIRE(vm_array_silu(a, x, 2));
+#if VECMAT_FLOAT_BITS == 64
+    REQUIRE(vm_array_silu64(b, x, 2));
+#else
+    REQUIRE(vm_array_silu32(b, x, 2));
+#endif
+    REQUIRE(a[0] == b[0]);
+    REQUIRE(a[1] == b[1]);
+    require_silu(a, x, 2);
+}

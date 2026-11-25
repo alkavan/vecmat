@@ -51,6 +51,12 @@ then an add (not fused). Sums and dots use Neumaier compensation. `vm_sum_f32f64
 each factor before the multiply.
 
 - `vm_array_add`, `vm_array_sub`, `vm_array_mul`, `vm_array_div`, `vm_array_fma`, `vm_axpy`
+- `vm_array_silu` is elementwise `y = x * sigmoid(x)`, with
+  `sigmoid(x) = 1 / (1 + exp(-x))` through `VECMAT_EXP`. A null pointer or
+  `n <= 0` returns false and does not write. On a finite input the result
+  differs from the same steps in IEEE-754 double by less than
+  `16 * VECMAT_EPSILON * (1 + |x|)` absolute. `+inf` stays `+inf`. `-inf`
+  and a NaN yield a NaN. Scalar only: no SIMD path, fp16, bf16, or device op.
 - `vm_nrm2` is the Euclidean norm, scaled so a finite result does not overflow early
 - `vm_asum` is the Neumaier sum of absolute values
 - `vm_rsqrt_array` returns `1 / sqrt(x)` for each element using a real square root then a divide (not a cheap estimate).

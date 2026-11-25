@@ -13,6 +13,8 @@
  * `n <= 0` reads nothing, and null pointers are then allowed. For `n > 0`
  * the pointers must be non-null and address `n` elements. An output may
  * exactly alias an input; a partial overlap is caller error. No allocation.
+ * `vm_array_silu` returns false on a null pointer or `n <= 0` and does not
+ * write.
  */
 
 #include "vecmat/types.h"
@@ -139,5 +141,26 @@ VEC_API vm_float_t vm_asum(const vm_float_t *x, int n);
  * @param n   Element count. `n <= 0` is a no-op.
  */
 VEC_API void vm_rsqrt_array(vm_float_t *res, const vm_float_t *x, int n);
+
+/**
+ * @brief `y[i] = x[i] * sigmoid(x[i])`.
+ *
+ * `sigmoid(x) = 1 / (1 + exp(-x))`, evaluated with `VECMAT_EXP`. The
+ * reciprocal is one rounding, then the multiply is another. `y` may
+ * exactly alias `x`. A partial overlap is caller error. No allocation.
+ *
+ * A null pointer or `n <= 0` returns false and does not write `y`.
+ *
+ * On a finite input, the result differs from the same steps in IEEE-754
+ * double by less than `16 * VECMAT_EPSILON * (1 + |x|)` absolute.
+ * `+inf` stays `+inf`. `-inf` and a NaN yield a NaN.
+ *
+ * @param y Output; length `n`. May exactly alias `x`. Unchanged on failure.
+ * @param x Input; length `n`.
+ * @param n Element count. `n <= 0` is a failure.
+ *
+ * @return false when a pointer or the count is invalid.
+ */
+VEC_API bool vm_array_silu(vm_float_t *y, const vm_float_t *x, int n);
 
 #endif /* VECMAT_ARRAY_H */

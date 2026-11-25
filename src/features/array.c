@@ -273,3 +273,18 @@ void vm_rsqrt_array(vm_float_t *res, const vm_float_t *x, const int n)
         }
     }
 }
+
+bool vm_array_silu(vm_float_t *y, const vm_float_t *x, const int n)
+{
+    if (n <= 0 || !y || !x) {
+        return false;
+    }
+
+    for (int i = 0; i < n; ++i) {
+        const vm_float_t xi = x[i];
+        const vm_float_t sig = VM_F(1.0) / (VM_F(1.0) + VECMAT_EXP(-xi));
+        y[i] = xi * sig;
+    }
+
+    return true;
+}
