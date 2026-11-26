@@ -298,6 +298,7 @@ set(VECMAT_FLOAT_SOURCES
         src/features/array.c
         src/features/reduce.c
         src/features/softmax.c
+        src/features/rmsnorm.c
         src/features/periodic.c
         src/features/soa3.c
         src/solvers/lu.c

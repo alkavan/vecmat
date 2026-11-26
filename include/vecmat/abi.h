@@ -581,6 +581,7 @@
 #define vm_lanczos_sparse vm_lanczos_sparse64
 #define vm_softmax vm_softmax64
 #define vm_softmax_causal vm_softmax_causal64
+#define vm_rmsnorm vm_rmsnorm64
 #define vm_sym3_from_mat3 vm_sym3_from_mat364
 #define vm_sym3_to_mat3 vm_sym3_to_mat364
 #define vm_sym3_add vm_sym3_add64
@@ -1723,6 +1724,7 @@
 #define vm_lanczos_sparse vm_lanczos_sparse32
 #define vm_softmax vm_softmax32
 #define vm_softmax_causal vm_softmax_causal32
+#define vm_rmsnorm vm_rmsnorm32
 #define vm_sym3_from_mat3 vm_sym3_from_mat332
 #define vm_sym3_to_mat3 vm_sym3_to_mat332
 #define vm_sym3_add vm_sym3_add32

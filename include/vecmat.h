@@ -89,6 +89,7 @@
 #include "vecmat/array.h"
 #include "vecmat/reduce.h"
 #include "vecmat/softmax.h"
+#include "vecmat/rmsnorm.h"
 #include "vecmat/periodic.h"
 #include "vecmat/soa3.h"
 #include "vecmat/sparse.h"

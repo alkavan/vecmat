@@ -98,6 +98,38 @@ const vm_float_t x[6] = { 0.0f, 1.0f, 2.0f, 1.0f, 1.0f, 1.0f };
 const bool ok = vm_softmax(y, x, 2, 3, 1.0f);
 ```
 
+## RMSNorm
+
+`include/vecmat/rmsnorm.h`. Row-major. The last dimension is the contiguous
+row. CPU only, f32 and f64. Scalar. No fp16, bf16, SIMD path, or device op.
+Forward only.
+
+`vm_rmsnorm` normalizes each row of `cols`:
+
+`y = (v / sqrt(mean(v^2) + epsilon)) * w`
+
+`v` is `x`, or `x + residual` when `residual` is set. `w` has length `cols`
+and is shared by every row. `w` NULL skips the scale. `epsilon` is the
+caller's value and must be greater than 0. `residual` NULL skips the fused
+add. When `residual` is set, that sum is written through `residual_out`
+when that pointer is set. `residual_out` may exactly alias `residual`.
+When `residual` is NULL, `residual_out` is not read or written. `y` may
+exactly alias `x`.
+
+A null `y` or `x`, a non-positive size, or an epsilon that is not greater
+than 0 (zero, negative, or NaN) returns false and does not write. On
+finite inputs whose squares, their sum, and the root stay finite, each
+output differs from the same steps in IEEE-754 double by less than
+`32 * cols * VECMAT_EPSILON * (1 + |y|)` absolute. A written
+`residual_out` stays within that bound of `x + residual`.
+
+```c
+vm_float_t y[6];
+const vm_float_t x[6] = { 1.0f, 2.0f, 3.0f, 0.0f, 1.0f, -1.0f };
+const vm_float_t w[3] = { 1.0f, 0.5f, 2.0f };
+const bool ok = vm_rmsnorm(y, x, w, NULL, NULL, 2, 3, 1.0e-5f);
+```
+
 ## SoA geometry
 
 `include/vecmat/soa3.h` batches independent 3-vectors held as a
