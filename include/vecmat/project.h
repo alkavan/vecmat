@@ -19,8 +19,6 @@
 
 #include "vecmat/types.h"
 #include "vecmat/abi.h"
-#include "vecmat/ode.h"
-#include "vecmat/sparse.h"
 
 /**
  * @brief Projection residual \f$r = \nabla\cdot v^\*\f$.

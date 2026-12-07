@@ -7,7 +7,7 @@
 
 /**
  * @file
- * @brief Time integrators, rigid-body helpers, and regular-grid / MAC operators. Primitives, not a simulator.
+ * @brief Time integrators, rigid-body helpers, and the regular grid. Primitives, not a simulator.
  * @ingroup vecmat_extras
  */
 
@@ -162,7 +162,7 @@ VEC_API void vm_baumgarte_correct(vector3 *x, vector3 *v, vector3 n, vm_float_t 
     vm_float_t beta, vm_float_t gamma, vm_float_t dt);
 
 /*******************************************************************************
- * Regular grid operators (MAC + assembled Laplacian)
+ * Regular grid (assembled Laplacian)
  ******************************************************************************/
 
 /**
@@ -200,66 +200,6 @@ VEC_API int vm_grid_ncells(vm_grid3 g);
 VEC_API int vm_grid_cell(vm_grid3 g, int i, int j, int k);
 
 /**
- * @brief Returns the number of u-velocity MAC face values for the grid.
- *
- * @param g Grid definition.
- * @return Number of u-faces, or zero if the grid is invalid.
- */
-VEC_API int vm_mac_nu(vm_grid3 g);
-
-/**
- * @brief Returns the number of MAC grid v-velocity components.
- *
- * @param g Grid dimensions and spacing.
- * @return Number of v-velocity samples.
- */
-VEC_API int vm_mac_nv(vm_grid3 g);
-
-/**
- * @brief Returns the number of MAC grid faces in the z (vertical) direction.
- *
- * @param g Grid dimensions and spacing.
- * @return Number of vertical MAC faces, or 0 if the grid is invalid.
- */
-VEC_API int vm_mac_nw(vm_grid3 g);
-
-/**
- * @brief Compute linear index of u-velocity on MAC grid.
- *
- * @param g Grid descriptor.
- * @param i Cell index in x.
- * @param j Cell index in y.
- * @param k Cell index in z.
- *
- * @return Linear array index for the u-face value.
- */
-VEC_API int vm_mac_u(vm_grid3 g, int i, int j, int k);
-
-/**
- * @brief Computes the linear index for the v-component of a MAC grid velocity.
- *
- * @param g Grid descriptor.
- * @param i Cell index in x.
- * @param j Cell index in y.
- * @param k Cell index in z.
- *
- * @return Linear array index for v at the given staggered location.
- */
-VEC_API int vm_mac_v(vm_grid3 g, int i, int j, int k);
-
-/**
- * @brief Compute linear index of MAC grid w-component at cell (i,j,k).
- *
- * @param g Grid descriptor.
- * @param i Cell index in x.
- * @param j Cell index in y.
- * @param k Cell index in z.
- *
- * @return Linear array index for the w velocity component.
- */
-VEC_API int vm_mac_w(vm_grid3 g, int i, int j, int k);
-
-/**
  * @brief Assemble the SPD operator `-∇²` on a cell-centered grid.
  *
  * 5-point in 2-D (`nz == 1`), 7-point in 3-D. Dirichlet boundary cells become
@@ -272,42 +212,6 @@ VEC_API int vm_mac_w(vm_grid3 g, int i, int j, int k);
  * @return `true` on success, `false` on invalid input or allocation failure.
  */
 VEC_API bool vm_grid_laplacian(vm_spmat *A, vm_grid3 g, vm_bc_t bc);
-
-/**
- * @brief Cell-centered divergence of a MAC velocity field.
- *
- * `w` may be NULL when `g.nz <= 1`. `div` has length `vm_grid_ncells(g)`.
- *
- * @param div Output cell-centered divergence; length `vm_grid_ncells(g)`.
- * @param u   MAC face-centered x-velocity; length `vm_mac_nu(g)`.
- * @param v   MAC face-centered y-velocity; length `vm_mac_nv(g)`.
- * @param w   MAC face-centered z-velocity, or NULL when `g.nz <= 1`; length `vm_mac_nw(g)`.
- * @param g   Grid dimensions and spacing.
- */
-VEC_API void vm_mac_div(vm_float_t *div, const vm_float_t *u, const vm_float_t *v, const vm_float_t *w, vm_grid3 g);
-
-/**
- * @brief MAC face gradient of a cell-centered scalar (pressure).
- *
- * Boundary faces are left at 0. `gw` may be NULL when `g.nz <= 1`.
- *
- * @param gu Output MAC face gradient in x; length `vm_mac_nu(g)`.
- * @param gv Output MAC face gradient in y; length `vm_mac_nv(g)`.
- * @param gw Output MAC face gradient in z, or NULL when `g.nz <= 1`; length `vm_mac_nw(g)`.
- * @param p  Cell-centered scalar field; length `vm_grid_ncells(g)`.
- * @param g  Grid dimensions and spacing.
- */
-VEC_API void vm_mac_grad(vm_float_t *gu, vm_float_t *gv, vm_float_t *gw, const vm_float_t *p, vm_grid3 g);
-
-/**
- * @brief Cell-centered z-vorticity `(∂v/∂x − ∂u/∂y)` from MAC `u, v`.
- *
- * @param cz Output cell-centered vorticity; length `vm_grid_ncells(g)`.
- * @param u  MAC face-centered x-velocity.
- * @param v  MAC face-centered y-velocity.
- * @param g  Grid dimensions and spacing.
- */
-VEC_API void vm_mac_curl_z(vm_float_t *cz, const vm_float_t *u, const vm_float_t *v, vm_grid3 g);
 
 /**
  * @brief Lumped acceleration scale \f$a = f / m\f$.

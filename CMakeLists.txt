@@ -279,6 +279,7 @@ set(VECMAT_FLOAT_SOURCES
         src/features/curve.c
         src/features/gemm.c
         src/features/physics.c
+        src/features/mac.c
         src/features/lanczos.c
         src/features/sparse.c
         src/features/spectral.c
@@ -457,7 +458,8 @@ function(vecmat_add_float_objects name bits extra_private_defs)
                 src/simd/avx2/batch3.c
                 src/simd/avx2/eos.c
                 src/simd/avx2/array.c
-                src/simd/avx2/soa3.c)
+                src/simd/avx2/soa3.c
+                src/simd/avx2/mac.c)
         if(MSVC)
             set(_opts /arch:AVX2)
         else()
@@ -473,6 +475,7 @@ function(vecmat_add_float_objects name bits extra_private_defs)
                 src/simd/avx2/eos.c
                 src/simd/avx2/array.c
                 src/simd/avx2/soa3.c
+                src/simd/avx2/mac.c
                 TARGET_DIRECTORY ${name}
                 PROPERTIES COMPILE_OPTIONS "${_opts}")
         target_compile_definitions(${name} PRIVATE VECMAT_ENABLE_AVX2)
@@ -508,7 +511,8 @@ function(vecmat_add_float_objects name bits extra_private_defs)
                 src/simd/neon/batch3.c
                 src/simd/neon/eos.c
                 src/simd/neon/array.c
-                src/simd/neon/soa3.c)
+                src/simd/neon/soa3.c
+                src/simd/neon/mac.c)
         if(NOT MSVC)
             set_source_files_properties(
                     src/simd/neon/vector4_ptr.c
@@ -519,6 +523,7 @@ function(vecmat_add_float_objects name bits extra_private_defs)
                     src/simd/neon/eos.c
                     src/simd/neon/array.c
                     src/simd/neon/soa3.c
+                    src/simd/neon/mac.c
                     TARGET_DIRECTORY ${name}
                     PROPERTIES COMPILE_OPTIONS "-march=armv8-a+simd")
         endif()

@@ -32,6 +32,28 @@ Incompressible step. Reuses the existing Laplacian and `vm_cg`.
 - `vm_project_laplacian` fills a caller-owned CSR with the variable-density
   operator. Constant density 1 matches the assembled grid Laplacian.
 
+## MAC momentum
+
+Grid operators for one incompressible step. `nz <= 1` is 2-D and `w` is
+NULL. The same calls take `nz > 1` for 3-D. There is no time loop.
+
+- `vm_mac_curl` is the cell-centered curl. Its z component matches
+  `vm_mac_curl_z`. In 2-D, `cx` and `cy` are NULL.
+- `vm_mac_sample` is bilinear in 2-D and trilinear in 3-D. The origin is
+  the corner of cell `(0,0,0)`. A point outside the grid returns false.
+- `vm_mac_laplacian` is the staggered viscous Laplacian. The caller adds
+  `dt * ν * lu`.
+- `vm_mac_advect` is first-order upwind of `(u·∇)u`. The caller subtracts
+  `dt * au`.
+
+`solid` is a caller-owned byte per cell, or NULL when every cell is fluid.
+A nonzero byte is solid. Domain-boundary faces stay as the caller left
+them. A face that touches a solid cell is written 0, and a missing
+neighbor there is 0.
+
+AVX2 and NEON, in f32 and f64, cover the Laplacian and the advection. Curl
+and sample stay scalar.
+
 ## SPH
 
 Cubic spline and Wendland C2, both supported on `r < 2 h` and normalized so

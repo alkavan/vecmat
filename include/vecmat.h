@@ -80,6 +80,7 @@
 #include "vecmat/eos.h"
 #include "vecmat/hydro.h"
 #include "vecmat/project.h"
+#include "vecmat/mac.h"
 #include "vecmat/planck.h"
 #include "vecmat/angular.h"
 #include "vecmat/ray.h"

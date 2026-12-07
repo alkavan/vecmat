@@ -37,6 +37,7 @@ add_executable(vecmat_tests
         test_eos.c
         test_hydro.c
         test_project.c
+        test_mac.c
         test_radiation.c
         test_raddiff.c
         test_sph.c
