@@ -1,0 +1,30 @@
+# Comments
+
+Public comments use this order. The blank lines are part of the standard.
+
+```
+@brief <short_description>
+
+<optional_extra_description>
+
+@param ...
+@param ...
+
+@return ...
+```
+
+Leave the extra description out when there is nothing to add. With more
+than one parameter, keep the blank line after `@brief` and the blank line
+before `@return`.
+
+When there is only one parameter, or no parameters, and no extra
+description, do not insert those blank lines:
+
+```
+@brief <short_description>
+@param ...
+@return ...
+```
+
+A file block keeps `@file` and `@ingroup` with the brief. An extra
+description still follows a blank line.

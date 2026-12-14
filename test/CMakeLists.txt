@@ -36,6 +36,7 @@ add_executable(vecmat_tests
         test_geom3.c
         test_eos.c
         test_hydro.c
+        test_bernoulli.c
         test_project.c
         test_mac.c
         test_radiation.c

@@ -79,6 +79,7 @@
 #include "vecmat/geom3.h"
 #include "vecmat/eos.h"
 #include "vecmat/hydro.h"
+#include "vecmat/bernoulli.h"
 #include "vecmat/project.h"
 #include "vecmat/mac.h"
 #include "vecmat/planck.h"

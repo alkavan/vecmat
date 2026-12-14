@@ -289,6 +289,7 @@ set(VECMAT_FLOAT_SOURCES
         src/features/geom3.c
         src/features/eos.c
         src/features/hydro.c
+        src/features/bernoulli.c
         src/features/project.c
         src/features/planck.c
         src/features/angular.c

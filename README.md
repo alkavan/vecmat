@@ -19,6 +19,9 @@ machine learning, physics, and science.
   Hugoniot, and Jones-Wilkins-Lee, with sound speed from the same derivative.
 - **One-cell hydro primitives** — Newtonian viscous stress, von Neumann-Richtmyer
   artificial viscosity, Rusanov face flux, and a CFL time-step limit.
+- **Bernoulli and continuity** — steady inviscid constant-density relations
+  along a streamline: continuity, dynamic pressure, Pitot speed, Torricelli
+  efflux, fountain height, and Bernoulli pressure.
 - **SPH** — cubic and Wendland kernels, linked-cell neighbors, artificial
   viscosity, and a fused pressure-plus-viscosity force.
 - **Radiation** — Planck spectrum, angular quadrature, ray transport, and

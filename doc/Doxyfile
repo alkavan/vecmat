@@ -119,7 +119,9 @@ INPUT                  = ../include \
                          bf16.md \
                          explicit.md \
                          hydro.md \
-                         radiation.md
+                         radiation.md \
+                         bernoulli.md \
+                         comments.md
 INPUT_ENCODING         = UTF-8
 FILE_PATTERNS          = *.c \
                          *.h \
