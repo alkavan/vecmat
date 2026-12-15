@@ -38,11 +38,7 @@ static void dummy_matvec(vm_float_t *y, const vm_float_t *x, void *ctx)
 
 static vm_float_t bad_tol(void)
 {
-#if VECMAT_FLOAT_BITS == 64
-    return nan("");
-#else
-    return nanf("");
-#endif
+    return VECMAT_NAN();
 }
 
 /**

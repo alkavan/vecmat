@@ -36,11 +36,7 @@ void vm_rsqrt_array_neon(vm_float_t *res, const vm_float_t *x, int n);
  */
 static vm_float_t array_nan(void)
 {
-#ifdef VECMAT_USE_F64
-    return nan("");
-#else
-    return nanf("");
-#endif
+    return VECMAT_NAN();
 }
 
 void vm_array_add(vm_float_t *res, const vm_float_t *a, const vm_float_t *b, const int n)

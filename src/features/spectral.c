@@ -358,11 +358,7 @@ bool vm_syev_topk(const vm_mat *A, const int k,
  */
 static vm_float_t spacing_nan(void)
 {
-#ifdef VECMAT_USE_F64
-    return nan("");
-#else
-    return nanf("");
-#endif
+    return VECMAT_NAN();
 }
 
 /* 1 when every value is finite and each gap is >= 0. Writes the mean of the gaps. */

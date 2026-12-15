@@ -468,6 +468,7 @@ typedef void (*vm_acc_fn)(const vm_float_t *x, vm_float_t *a, void *ctx);
 #ifdef VECMAT_USE_F64
 #define VECMAT_FABS(x)          fabs((x))
 #define VECMAT_SQRT(x)          sqrt((x))
+#define VECMAT_NAN()            nan("")
 #define VECMAT_SIN(x)           sin((x))
 #define VECMAT_COS(x)           cos((x))
 #define VECMAT_TAN(x)           tan((x))
@@ -489,6 +490,7 @@ typedef void (*vm_acc_fn)(const vm_float_t *x, vm_float_t *a, void *ctx);
 #else
 #define VECMAT_FABS(x)          fabsf((x))
 #define VECMAT_SQRT(x)          sqrtf((x))
+#define VECMAT_NAN()            nanf("")
 #define VECMAT_SIN(x)           sinf((x))
 #define VECMAT_COS(x)           cosf((x))
 #define VECMAT_TAN(x)           tanf((x))
