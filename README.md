@@ -8,10 +8,12 @@ machine learning, physics, and science.
 * Unified precision (fp64/fp32)
 * Clip-space (OpenGL, Vulkan, D3D)
 * Dense algebra and GEMM
+* Softmax, SiLU, and RMSNorm
 * Sparse and dense solvers
+* Lanczos, spectral spacing, and GOE/GUE
 * Integrators
 
-### Advance Physics Features
+### Advanced Physics Features
 
 - **Continuum strain measures** — Right Cauchy-Green, Green-Lagrange, Almansi,
   and logarithmic strain from the stretch or the deformation gradient.
@@ -19,6 +21,10 @@ machine learning, physics, and science.
   Hugoniot, and Jones-Wilkins-Lee, with sound speed from the same derivative.
 - **One-cell hydro primitives** — Newtonian viscous stress, von Neumann-Richtmyer
   artificial viscosity, Rusanov face flux, and a CFL time-step limit.
+- **Incompressible projection** — MAC divergence residual and a variable-density
+  Laplacian for `vm_cg`. Constant density 1 matches the assembled grid Laplacian.
+- **MAC momentum** — cell-centered curl, bilinear and trilinear sample,
+  viscous Laplacian, and first-order upwind of `(u·∇)u`, in 2-D and 3-D.
 - **Bernoulli and continuity** — steady inviscid constant-density relations
   along a streamline: continuity, dynamic pressure, Pitot speed, Torricelli
   efflux, fountain height, and Bernoulli pressure.
@@ -27,8 +33,12 @@ machine learning, physics, and science.
 - **Radiation** — Planck spectrum, angular quadrature, ray transport, and
   Rosseland diffusion.
 - **Geometry and tensors** — closest point on a triangle, barycentric
-  coordinates, triangle AABB, and Voigt-6 symmetric-tensor algebra.
-- **Array and SoA helpers** — element-wise divide and rsqrt, reductions, 
+  coordinates, edge and segment gaps, ray hits, triangle AABB, and Voigt-6
+  symmetric-tensor algebra.
+- **Batched 3×3** — strided multiply, inverse, polar decomposition, and the
+  Voigt double contraction.
+- **Structural scale** — lumped nodal acceleration and Rayleigh damping.
+- **Array and SoA helpers** — element-wise divide and rsqrt, reductions,
   orthorhombic periodics, and structure-of-arrays geometry.
 
 ## Philosophy
@@ -63,10 +73,10 @@ them. The header can also be included on its own.
 
 | Layer               | What it is                                                                                                    |
 |---------------------|---------------------------------------------------------------------------------------------------------------|
-| **Core**            | `vector2/3/4`, `matrix2/3/4`, `quaternion`, clip-space, transforms, easing. What called every frame.          |
+| **Core**            | `vector2/3/4`, `matrix2/3/4`, `quaternion`, clip-space, transforms, easing. Called every frame.               |
 | **Fast path**       | `_ptr` kernels, `vm_cpu_*`, runtime dispatch, `vm_backend_register`. Out-of-tree backends attach here.        |
 | **Device**          | Buffers, one in-order queue, and a few ops. Device 0 is the CPU. Other devices call `vm_device_register`.     |
-| **Numerics extras** | `vm_gemm`, heap `vm_mat`, LU / QR / SVD / Cholesky, CSR / KSP, integrators, grid primitives.                  |
+| **Numerics extras** | `vm_gemm`, heap `vm_mat`, LU / QR / SVD / Cholesky, Lanczos, CSR / KSP, softmax, SiLU, RMSNorm, GOE/GUE, spacing, integrators, grid primitives. |
 
 Include one header:
 
@@ -74,8 +84,8 @@ Include one header:
 #include <vecmat.h>
 ```
 
-Or, include individual functionality, `types.h` include `config.h`, and is
-included in the headers.
+Individual headers work on their own. `types.h` includes `config.h`, and the
+other headers include `types.h`.
 
 ```c
 #include <vecmat/vec.h>
@@ -110,7 +120,7 @@ included in the headers.
   unless `VECMAT_USE_F64` is defined before the `#include`. `vector4` is that
   translation unit's width.
 - Integer width is configure-time (`vm_int_t`). It is separate from the float width.
-- `vm_compiled_float_bits()` reports which float widths are in the linked 
+- `vm_compiled_float_bits()` reports which float widths are in the linked
   library. `vm_abi_mismatch()` is non-zero when this translation unit's width is
   not one of them.
 - 0.4.5 renumbers the `VM_CPU_*` feature bits into per-family ranges (see
@@ -232,7 +242,8 @@ is `nvidia/ga10x` in [Modules](doc/modules.md).
 
 ## Numerics extras
 
-Heap matrices, GEMM, sparse solvers, integrators, and the clip-space helpers
+Heap matrices, GEMM, softmax, SiLU, RMSNorm, Lanczos, spectral spacing,
+GOE and GUE, sparse solvers, integrators, and the clip-space helpers
 are in [Numerics extras](doc/numerics.md). That page is the contract for GEMM
 tiles and packed-A reuse.
 
@@ -246,9 +257,9 @@ API pages use the [m.css Doxygen theme](https://mcss.mosra.cz/documentation/doxy
 with a custom **Dark Fire** palette (`doc/m-theme-dark-fire.css`).
 `doc/conf.py` and `doc/Doxyfile-mcss` drive that pipeline. The published
 HTML is built from the **public headers** (`include/vecmat.h` and
-`include/vecmat/*.h`); briefs and `@param` / `@return` live on the
-declarations, docs on implementations only in special cases that required or 
-static functions.
+`include/vecmat/*.h`). Briefs and `@param` / `@return` live on the
+declarations. Implementation comments are only for static functions and
+other special cases.
 
 ### Generate local docs with m.css
 ```bash
@@ -280,7 +291,7 @@ if(NOT TARGET vecmat::vecmat)
     include(FetchContent)
     FetchContent_Declare(vecmat
         GIT_REPOSITORY https://github.com/alkavan/vecmat.git
-        GIT_TAG v0.5.3
+        GIT_TAG v0.5.4
     )
     FetchContent_MakeAvailable(vecmat)
 endif()
