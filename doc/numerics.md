@@ -142,7 +142,8 @@ roundings in the scalar order, never fused, so the AVX2 and NEON paths match
 the scalar loop bit for bit. Cross loads every component before it stores,
 so its output view may exactly equal an input view. Accuracy is an absolute
 bound, 16 eps × the sum of the absolute terms, not a ULP claim. This does
-not change `vector3` normalization.
+not change `vector3` normalization. The same four calls are also device
+queue ops, one buffer per component. See [Devices](device.md).
 
 ## Dense linear algebra
 

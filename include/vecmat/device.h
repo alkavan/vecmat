@@ -28,6 +28,10 @@
  * past the end, or an element count whose byte size overflows `size_t`, is
  * `VM_DEVICE_ERR_INVAL`.
  *
+ * SoA ops use one buffer per component, from offset 0, the same layout as
+ * `vm_soa3` (three component arrays, not packed slices). There is no
+ * sub-buffer type.
+ *
  * Ownership: buffers and queues belong to the caller and are destroyed by
  * the caller. A buffer must outlive every queued op that uses it, and host
  * memory passed to `vm_queue_write()` / `vm_queue_read()` must stay valid
@@ -83,14 +87,18 @@ typedef enum vm_dtype {
 #define VM_DTYPE_BIT(dt) (1u << (unsigned)(dt))
 
 typedef enum vm_device_op {
-    VM_DEVICE_OP_ARRAY_ADD = 0, /**< `res[i] = a[i] + b[i]` (`vm_array_add`). */
-    VM_DEVICE_OP_ARRAY_MUL = 1, /**< `res[i] = a[i] * b[i]` (`vm_array_mul`). */
-    VM_DEVICE_OP_AXPY = 2,      /**< `y[i] += alpha * x[i]` (`vm_axpy`). */
-    VM_DEVICE_OP_GEMM = 3       /**< Row-major packed GEMM (`vm_gemm`). */
+    VM_DEVICE_OP_ARRAY_ADD = 0,            /**< `res[i] = a[i] + b[i]` (`vm_array_add`). */
+    VM_DEVICE_OP_ARRAY_MUL = 1,            /**< `res[i] = a[i] * b[i]` (`vm_array_mul`). */
+    VM_DEVICE_OP_AXPY = 2,                 /**< `y[i] += alpha * x[i]` (`vm_axpy`). */
+    VM_DEVICE_OP_GEMM = 3,                 /**< Row-major packed GEMM (`vm_gemm`). */
+    VM_DEVICE_OP_SOA3_DOT = 4,             /**< `res[i] = a[i] · b[i]` (`vm_soa3_dot`). */
+    VM_DEVICE_OP_SOA3_CROSS = 5,           /**< `res[i] = a[i] × b[i]` (`vm_soa3_cross`). */
+    VM_DEVICE_OP_SOA3_LENGTH_SQUARED = 6,  /**< `res[i] = |a[i]|²` (`vm_soa3_length_squared`). */
+    VM_DEVICE_OP_SOA3_DISTANCE_SQUARED = 7 /**< `res[i] = |a[i] - b[i]|²` (`vm_soa3_distance_squared`). */
 } vm_device_op;
 
 /** Number of `vm_device_op` values; grows when ops are appended. */
-#define VM_DEVICE_OP_COUNT 4
+#define VM_DEVICE_OP_COUNT 8
 
 /**
  * @name Device capability bits (`vm_device_info.caps`)
@@ -224,6 +232,108 @@ VEC_API int vm_queue_gemm(vm_queue *q, vm_dtype dt, int m, int n, int k,
                           double beta, vm_buffer *C);
 
 /**
+ * @brief `res[i] = a[i] · b[i]` for `n` vectors of `dt`, from offset 0.
+ *
+ * Each vector is three component buffers, the same layout as `vm_soa3`.
+ * Evaluated as `(ax*bx + ay*by) + az*bz`, unfused. The `a` buffers may be
+ * the same three buffers as `b`. `res` must not be any input component.
+ * `n == 0` reads nothing; the buffers must still belong to this queue.
+ *
+ * @param q   In-order queue.
+ * @param dt  `VM_DTYPE_F32` or `VM_DTYPE_F64`.
+ * @param res Output; length `n`.
+ * @param ax  Left x components; length `n`.
+ * @param ay  Left y components; length `n`.
+ * @param az  Left z components; length `n`.
+ * @param bx  Right x components; length `n`.
+ * @param by  Right y components; length `n`.
+ * @param bz  Right z components; length `n`.
+ * @param n   Vector count. `n == 0` is a no-op.
+ *
+ * @return `VM_DEVICE_OK`, or a negative `VM_DEVICE_ERR_*`.
+ */
+VEC_API int vm_queue_soa3_dot(vm_queue *q, vm_dtype dt, vm_buffer *res,
+                              const vm_buffer *ax, const vm_buffer *ay, const vm_buffer *az,
+                              const vm_buffer *bx, const vm_buffer *by, const vm_buffer *bz,
+                              int n);
+
+/**
+ * @brief `res[i] = a[i] × b[i]` for `n` vectors of `dt`, from offset 0.
+ *
+ * Each component is `p*q - r*s`, unfused, as in `vm_soa3_cross`. The result
+ * buffers may be exactly the `a` buffers or exactly the `b` buffers. Any
+ * other result buffer that is an input component is `VM_DEVICE_ERR_INVAL`.
+ * `n == 0` reads nothing; the buffers must still belong to this queue.
+ *
+ * @param q  In-order queue.
+ * @param dt `VM_DTYPE_F32` or `VM_DTYPE_F64`.
+ * @param rx Result x components; length `n`.
+ * @param ry Result y components; length `n`.
+ * @param rz Result z components; length `n`.
+ * @param ax Left x components; length `n`.
+ * @param ay Left y components; length `n`.
+ * @param az Left z components; length `n`.
+ * @param bx Right x components; length `n`.
+ * @param by Right y components; length `n`.
+ * @param bz Right z components; length `n`.
+ * @param n  Vector count. `n == 0` is a no-op.
+ *
+ * @return `VM_DEVICE_OK`, or a negative `VM_DEVICE_ERR_*`.
+ */
+VEC_API int vm_queue_soa3_cross(vm_queue *q, vm_dtype dt,
+                                vm_buffer *rx, vm_buffer *ry, vm_buffer *rz,
+                                const vm_buffer *ax, const vm_buffer *ay, const vm_buffer *az,
+                                const vm_buffer *bx, const vm_buffer *by, const vm_buffer *bz,
+                                int n);
+
+/**
+ * @brief `res[i] = |a[i]|²` for `n` vectors of `dt`, from offset 0.
+ *
+ * Evaluated as `(x*x + y*y) + z*z`, unfused. `res` must not be any input
+ * component. `n == 0` reads nothing; the buffers must still belong to this
+ * queue.
+ *
+ * @param q   In-order queue.
+ * @param dt  `VM_DTYPE_F32` or `VM_DTYPE_F64`.
+ * @param res Output; length `n`.
+ * @param ax  x components; length `n`.
+ * @param ay  y components; length `n`.
+ * @param az  z components; length `n`.
+ * @param n   Vector count. `n == 0` is a no-op.
+ *
+ * @return `VM_DEVICE_OK`, or a negative `VM_DEVICE_ERR_*`.
+ */
+VEC_API int vm_queue_soa3_length_squared(vm_queue *q, vm_dtype dt, vm_buffer *res,
+                                         const vm_buffer *ax, const vm_buffer *ay,
+                                         const vm_buffer *az, int n);
+
+/**
+ * @brief `res[i] = |a[i] - b[i]|²` for `n` vectors of `dt`, from offset 0.
+ *
+ * Each axis difference is rounded once, then squared and summed as in
+ * `vm_soa3_distance_squared`. The `a` buffers may be the same three buffers
+ * as `b`. `res` must not be any input component. `n == 0` reads nothing;
+ * the buffers must still belong to this queue.
+ *
+ * @param q   In-order queue.
+ * @param dt  `VM_DTYPE_F32` or `VM_DTYPE_F64`.
+ * @param res Output; length `n`.
+ * @param ax  First x components; length `n`.
+ * @param ay  First y components; length `n`.
+ * @param az  First z components; length `n`.
+ * @param bx  Second x components; length `n`.
+ * @param by  Second y components; length `n`.
+ * @param bz  Second z components; length `n`.
+ * @param n   Vector count. `n == 0` is a no-op.
+ *
+ * @return `VM_DEVICE_OK`, or a negative `VM_DEVICE_ERR_*`.
+ */
+VEC_API int vm_queue_soa3_distance_squared(vm_queue *q, vm_dtype dt, vm_buffer *res,
+                                           const vm_buffer *ax, const vm_buffer *ay,
+                                           const vm_buffer *az, const vm_buffer *bx,
+                                           const vm_buffer *by, const vm_buffer *bz, int n);
+
+/**
  * @name Backend interface
  * For device modules (for example in vecmat-vendors). Applications only
  * call `vm_device_register()` with the table a module gives them.
@@ -239,15 +349,32 @@ VEC_API int vm_queue_gemm(vm_queue *q, vm_dtype dt, int m, int n, int k,
  * Buffer fields are the backend's own native handles. `alpha` and `beta`
  * are unused where the op has none. Counts are positive, except GEMM `k`,
  * which may be 0 (then `a` and `b` must not be read).
+ *
+ * Flat ops use `dst`, `a`, and `b`. SoA ops use one native per component,
+ * matching `vm_soa3`: `ax`, `ay`, `az`, and `bx`, `by`, `bz` when the op
+ * has a second vector. A scalar result is `dst`. A cross result is `dst`,
+ * `dy`, `dz`. Fields an op does not use are NULL. The original four ops
+ * leave the SoA fields NULL.
  */
 typedef struct vm_device_cmd {
-    vm_device_op op;
-    vm_dtype dtype;
-    int m, n, k;     /**< Element ops use only `n`. */
-    double alpha, beta;
-    void *dst;       /**< `res`, `y`, or `C`. */
-    const void *a;   /**< `a`, `x`, or `A`; NULL if unused. */
-    const void *b;   /**< `b` or `B`; NULL if unused. */
+    vm_device_op op;  /**< Operation to execute; paired with `dtype` and validated by the core. */
+    vm_dtype dtype;   /**< Element type; the (`op`, `dtype`) pair is validated by the core. */
+    int m;            /**< GEMM row count of A and C; 0 for non-GEMM ops. */
+    int n;            /**< Vector length, or GEMM column count of B and C; positive. */
+    int k;            /**< GEMM inner size; may be 0 (do not read `a` or `b`); 0 for non-GEMM ops. */
+    double alpha;     /**< AXPY or GEMM scale; ignored by ops without one, rounded to `dtype`. */
+    double beta;      /**< GEMM scale of C; ignored by ops without one, rounded to `dtype`. */
+    void *dst;        /**< `res`, `y`, `C`, or SoA result x. */
+    const void *a;    /**< `a`, `x`, or `A`; NULL if unused. */
+    const void *b;    /**< `b` or `B`; NULL if unused. */
+    void *dy;         /**< SoA result y; NULL except cross. */
+    void *dz;         /**< SoA result z; NULL except cross. */
+    const void *ax;   /**< SoA left x; NULL for flat ops. */
+    const void *ay;   /**< SoA left y; NULL for flat ops. */
+    const void *az;   /**< SoA left z; NULL for flat ops. */
+    const void *bx;   /**< SoA right x; NULL if the op has no second vector. */
+    const void *by;   /**< SoA right y; NULL if the op has no second vector. */
+    const void *bz;   /**< SoA right z; NULL if the op has no second vector. */
 } vm_device_cmd;
 
 /**

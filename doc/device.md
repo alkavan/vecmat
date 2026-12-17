@@ -8,8 +8,8 @@ never a CPU feature bit or a `vm_backend_ops` table.
 
 **Device 0 is always the built-in CPU device.** It needs no setup and runs
 the same kernels as direct calls, so its results match `vm_array_add`,
-`vm_array_mul`, `vm_axpy`, and row-major `vm_gemm` bit for bit. Other devices
-exist only after a module registers them.
+`vm_array_mul`, `vm_axpy`, row-major `vm_gemm`, and the `vm_soa3_*` calls
+bit for bit. Other devices exist only after a module registers them.
 
 **Buffers** are device memory (`vm_buffer_create`) or caller memory used in
 place (`vm_buffer_wrap`, if the device can). The host moves data with
@@ -32,6 +32,34 @@ answers before you queue.
 | `VM_DEVICE_OP_ARRAY_MUL` | `vm_queue_array_mul` | `res[i] = a[i] * b[i]` |
 | `VM_DEVICE_OP_AXPY`      | `vm_queue_axpy`      | `y[i] += alpha * x[i]` |
 | `VM_DEVICE_OP_GEMM`      | `vm_queue_gemm`      | `C = alpha A B + beta C`, row-major, packed |
+| `VM_DEVICE_OP_SOA3_DOT`  | `vm_queue_soa3_dot`  | `res[i] = a[i] · b[i]` |
+| `VM_DEVICE_OP_SOA3_CROSS` | `vm_queue_soa3_cross` | `res[i] = a[i] × b[i]` |
+| `VM_DEVICE_OP_SOA3_LENGTH_SQUARED` | `vm_queue_soa3_length_squared` | `res[i] = \|a[i]\|²` |
+| `VM_DEVICE_OP_SOA3_DISTANCE_SQUARED` | `vm_queue_soa3_distance_squared` | `res[i] = \|a[i] - b[i]\|²` |
+
+## SoA layout
+
+`vm_soa3` is three borrowed component pointers, one array per component.
+The queue ops use that layout, so the CPU kernels and a device see the same
+arrays: one buffer per component, each read and written from offset 0.
+There is no sub-buffer type. A tiled format stays inside a vendor kernel.
+This library does not ship one.
+
+Host data still moves with `vm_queue_write` and `vm_queue_read`, one
+component at a time. `n == 0` reads nothing. A negative `n` is
+`VM_DEVICE_ERR_INVAL`. Each component buffer must hold `n` elements.
+
+The `a` buffers of dot and distance may be the same three buffers as `b`.
+Their `res` must be a different buffer from every input component. Cross
+may write its result over exactly the `a` buffers or exactly the `b`
+buffers. Any other result buffer that is an input component is
+`VM_DEVICE_ERR_INVAL`. Component buffers of one vector must not overlap;
+that is the caller's rule, as in `vm_soa3`.
+
+The CPU device calls `vm_soa3_dot`, `vm_soa3_cross`,
+`vm_soa3_length_squared`, and `vm_soa3_distance_squared`. The scalar body
+and, when this build compiled them, the AVX2 and NEON bodies are the ones
+those calls already select.
 
 ## Errors
 
@@ -39,7 +67,7 @@ Every fallible call returns `VM_DEVICE_OK` (0) or a negative code:
 
 | Code | When |
 |------|------|
-| `VM_DEVICE_ERR_INVAL` | NULL handle, negative count, range past a buffer, size overflow, buffers of another device, GEMM `C` equal to `A` or `B`, a misaligned wrapped pointer on the CPU device |
+| `VM_DEVICE_ERR_INVAL` | NULL handle, negative count, range past a buffer, size overflow, buffers of another device, GEMM `C` equal to `A` or `B`, a SoA result buffer that aliases an input except an exact cross view, a misaligned wrapped pointer on the CPU device |
 | `VM_DEVICE_ERR_NOMEM` | allocation failed |
 | `VM_DEVICE_ERR_UNSUPPORTED` | op or dtype not offered, or `vm_buffer_wrap` on a device without it; nothing was queued, so fall back to the host call |
 | `VM_DEVICE_ERR_DEVICE` | the device failed |
@@ -94,8 +122,12 @@ required except `buffer_wrap` and the `queue_create` / `queue_destroy` pair
 
 The core checks every argument, range, and (op, dtype) pair first. A backend
 gets native handles and one `vm_device_cmd` per op in `submit`, so a new op
-adds an enum value, not a table slot. There is no priority: the app picks a
-device from `vm_device_info` (kind, dtypes, caps, memory).
+adds an enum value, not a table slot. SoA ops append component handles on
+that command (`ax`, `ay`, `az`, and `bx`, `by`, `bz` when there is a second
+vector). A scalar result is `dst`. A cross result is `dst`, `dy`, `dz`.
+The original four ops leave those fields NULL. `VM_DEVICE_OPS_VERSION` stays
+1. There is no priority: the app picks a device from `vm_device_info`
+(kind, dtypes, caps, memory).
 
 How each kind fits:
 

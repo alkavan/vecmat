@@ -27,8 +27,9 @@ static vm_device *cpu_dev(void)
 
 static void fill(vm_float_t *x, const int n, const int seed)
 {
-    for (int i = 0; i < n; ++i)
+    for (int i = 0; i < n; ++i) {
         x[i] = (vm_float_t)((i * 7 + seed * 13) % 23) / VM_F(8.0) - VM_F(1.25);
+    }
 }
 
 /* ---- Fake device: host memory, f32 ARRAY_ADD only ----------------------- */
@@ -65,8 +66,9 @@ static int fake_buffer_create(void *ctx, const size_t bytes, void **native)
 static void fake_buffer_destroy(void *ctx, void *native, const int wrapped)
 {
     (void)ctx;
-    if (!wrapped)
+    if (!wrapped) {
         free(native);
+    }
 }
 
 static int fake_queue_create(void *ctx, void **native)
@@ -82,7 +84,8 @@ static void fake_queue_destroy(void *ctx, void *q)
     --((fake_ctx *)ctx)->queues;
 }
 
-static int fake_write(void *ctx, void *q, void *dst, const size_t offset, const void *src, const size_t bytes)
+static int fake_write(void *ctx, void *q, void *dst, const size_t offset,
+                      const void *src, const size_t bytes)
 {
     (void)ctx;
     (void)q;
@@ -90,7 +93,8 @@ static int fake_write(void *ctx, void *q, void *dst, const size_t offset, const 
     return VM_DEVICE_OK;
 }
 
-static int fake_read(void *ctx, void *q, const void *src, const size_t offset, void *dst, const size_t bytes)
+static int fake_read(void *ctx, void *q, const void *src, const size_t offset,
+                     void *dst, const size_t bytes)
 {
     (void)ctx;
     (void)q;
@@ -98,8 +102,8 @@ static int fake_read(void *ctx, void *q, const void *src, const size_t offset, v
     return VM_DEVICE_OK;
 }
 
-static int fake_copy(void *ctx, void *q, void *dst, size_t dst_offset,
-                     const void *src, size_t src_offset, size_t bytes)
+static int fake_copy(void *ctx, void *q, void *dst, const size_t dst_offset,
+                     const void *src, const size_t src_offset, const size_t bytes)
 {
     (void)ctx;
     (void)q;
@@ -118,9 +122,17 @@ static int fake_submit(void *ctx, void *q, const vm_device_cmd *cmd)
         f->fail_next = 0;
         return VM_DEVICE_ERR_DEVICE;
     }
+
+    /* Flat ops leave the SoA component handles NULL. */
+    if (cmd->dy || cmd->dz || cmd->ax || cmd->ay || cmd->az || cmd->bx || cmd->by || cmd->bz) {
+        return VM_DEVICE_ERR_DEVICE;
+    }
+
     ++f->submits;
-    for (int i = 0; i < cmd->n; ++i)
+    for (int i = 0; i < cmd->n; ++i) {
         d[i] = a[i] + b[i];
+    }
+
     return VM_DEVICE_OK;
 }
 
@@ -158,13 +170,15 @@ static fake_ctx fake_state = {
 /* Registers on first use (idempotent), returns the fake device. */
 static vm_device *fake_dev(void)
 {
-    if (vm_device_register(&fake_ops, &fake_state) != VM_DEVICE_OK)
+    if (vm_device_register(&fake_ops, &fake_state) != VM_DEVICE_OK) {
         return NULL;
+    }
     for (int i = 0; i < vm_device_count(); ++i) {
         vm_device_info info;
         vm_device *d = vm_device_get(i);
-        if (vm_device_info_get(d, &info) == VM_DEVICE_OK && strcmp(info.name, "test-fake") == 0)
+        if (vm_device_info_get(d, &info) == VM_DEVICE_OK && strcmp(info.name, "test-fake") == 0) {
             return d;
+        }
     }
     return NULL;
 }
@@ -172,8 +186,9 @@ static vm_device *fake_dev(void)
 static int float_arrays_equal(const vm_float_t *a, const vm_float_t *b, const size_t n)
 {
     for (size_t i = 0; i < n; ++i) {
-        if (a[i] != b[i])
+        if (a[i] != b[i]) {
             return 0;
+        }
     }
     return 1;
 }
@@ -195,14 +210,16 @@ TEST_CASE(device_cpu_is_device_zero, "[device]")
     REQUIRE((info.dtypes & VM_DTYPE_BIT(DT)) != 0);
     REQUIRE((info.caps & VM_DEVICE_CAP_HOST_MEMORY) != 0);
     REQUIRE((info.caps & VM_DEVICE_CAP_ASYNC) == 0);
+    REQUIRE((info.caps & (1u << 2)) == 0); /* bit 2 stays reserved */
     REQUIRE(vm_device_info_get(NULL, &info) == VM_DEVICE_ERR_INVAL);
     REQUIRE(vm_device_info_get(d, NULL) == VM_DEVICE_ERR_INVAL);
 
     for (int op = 0; op < VM_DEVICE_OP_COUNT; ++op) {
         REQUIRE(vm_device_supports(d, (vm_device_op)op, DT) == 1);
-        for (int dt = VM_DTYPE_F32; dt <= VM_DTYPE_F64; ++dt)
+        for (int dt = VM_DTYPE_F32; dt <= VM_DTYPE_F64; ++dt) {
             REQUIRE(vm_device_supports(d, (vm_device_op)op, (vm_dtype)dt) ==
                     ((info.dtypes & VM_DTYPE_BIT(dt)) != 0));
+        }
     }
     REQUIRE(vm_device_supports(d, (vm_device_op)VM_DEVICE_OP_COUNT, DT) == 0);
     REQUIRE(vm_device_supports(d, VM_DEVICE_OP_GEMM, (vm_dtype)7) == 0);
@@ -216,8 +233,9 @@ TEST_CASE(device_buffers_and_transfers, "[device]")
     vm_queue *q = NULL;
     unsigned char src[64], dst[64], host[16];
 
-    for (int i = 0; i < 64; ++i)
+    for (int i = 0; i < 64; ++i) {
         src[i] = (unsigned char)i;
+    }
     memset(host, 0, sizeof host);
 
     REQUIRE(vm_buffer_create(d, 64, &a) == VM_DEVICE_OK);
@@ -284,8 +302,9 @@ TEST_CASE(device_buffers_and_transfers, "[device]")
 static vm_buffer *upload(vm_queue *q, const vm_float_t *x, const int n)
 {
     vm_buffer *buf = NULL;
-    if (vm_buffer_create(vm_device_get(0), (size_t)n * sizeof(vm_float_t), &buf) != VM_DEVICE_OK)
+    if (vm_buffer_create(vm_device_get(0), (size_t)n * sizeof(vm_float_t), &buf) != VM_DEVICE_OK) {
         return NULL;
+    }
     if (vm_queue_write(q, buf, 0, x, (size_t)n * sizeof(vm_float_t)) != VM_DEVICE_OK) {
         vm_buffer_destroy(buf);
         return NULL;
@@ -409,6 +428,369 @@ TEST_CASE(device_cpu_rejects_misaligned_wrap, "[device]")
     vm_queue_destroy(q);
 }
 
+/* 19 covers the AVX2 tail (8-wide f32, 4-wide f64) and the scalar loop. */
+#define SOA_DEV_N 19
+#define SOA_DEV_PAD 24
+#define SOA_SENTINEL VM_F(-777.0)
+
+static void fill_soa(vm_float_t *x, const int seed)
+{
+    for (int i = 0; i < SOA_DEV_PAD; ++i) {
+        x[i] = i < SOA_DEV_N
+            ? VM_F(3.0) / (vm_float_t)((i * 7 + seed) % 23 + 3) - VM_F(0.37)
+            : SOA_SENTINEL;
+    }
+}
+
+static void soa_sentinel(vm_float_t *x)
+{
+    for (int i = 0; i < SOA_DEV_PAD; ++i) {
+        x[i] = SOA_SENTINEL;
+    }
+}
+
+static int soa_eq(const vm_float_t *a, const vm_float_t *b)
+{
+    return memcmp(a, b, sizeof(vm_float_t) * (size_t)SOA_DEV_PAD) == 0;
+}
+
+TEST_CASE(device_cpu_soa3_matches_vm_soa3, "[device]")
+{
+    vm_queue *q = NULL;
+    vm_float_t ax[SOA_DEV_PAD], ay[SOA_DEV_PAD], az[SOA_DEV_PAD];
+    vm_float_t bx[SOA_DEV_PAD], by[SOA_DEV_PAD], bz[SOA_DEV_PAD];
+    vm_float_t want[SOA_DEV_PAD], got[SOA_DEV_PAD];
+    vm_float_t cx[SOA_DEV_PAD], cy[SOA_DEV_PAD], cz[SOA_DEV_PAD];
+    vm_float_t cwx[SOA_DEV_PAD], cwy[SOA_DEV_PAD], cwz[SOA_DEV_PAD];
+    vm_float_t snap[SOA_DEV_PAD];
+    const vm_csoa3 a = { .x = ax, .y = ay, .z = az };
+    const vm_csoa3 b = { .x = bx, .y = by, .z = bz };
+
+    fill_soa(ax, 1);
+    fill_soa(ay, 2);
+    fill_soa(az, 3);
+    fill_soa(bx, 4);
+    fill_soa(by, 5);
+    fill_soa(bz, 6);
+    REQUIRE(vm_queue_create(cpu_dev(), &q) == VM_DEVICE_OK);
+
+    vm_buffer *bax = upload(q, ax, SOA_DEV_PAD);
+    vm_buffer *bay = upload(q, ay, SOA_DEV_PAD);
+    vm_buffer *baz = upload(q, az, SOA_DEV_PAD);
+    vm_buffer *bbx = upload(q, bx, SOA_DEV_PAD);
+    vm_buffer *bby = upload(q, by, SOA_DEV_PAD);
+    vm_buffer *bbz = upload(q, bz, SOA_DEV_PAD);
+    vm_buffer *br = upload(q, ax, SOA_DEV_PAD);
+    vm_buffer *bcx = upload(q, ax, SOA_DEV_PAD);
+    vm_buffer *bcy = upload(q, ay, SOA_DEV_PAD);
+    vm_buffer *bcz = upload(q, az, SOA_DEV_PAD);
+    REQUIRE(bax && bay && baz && bbx && bby && bbz && br && bcx && bcy && bcz);
+
+    soa_sentinel(want);
+    vm_soa3_dot(want, a, b, SOA_DEV_N);
+    REQUIRE(vm_queue_soa3_dot(q, DT, br, bax, bay, baz, bbx, bby, bbz, SOA_DEV_N) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, br, 0, got, sizeof got) == VM_DEVICE_OK);
+    REQUIRE(soa_eq(want, got));
+
+    /* a may be the same three buffers as b. */
+    soa_sentinel(want);
+    vm_soa3_dot(want, a, a, SOA_DEV_N);
+    REQUIRE(vm_queue_soa3_dot(q, DT, br, bax, bay, baz, bax, bay, baz, SOA_DEV_N) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, br, 0, got, sizeof got) == VM_DEVICE_OK);
+    REQUIRE(soa_eq(want, got));
+
+    soa_sentinel(want);
+    vm_soa3_length_squared(want, a, SOA_DEV_N);
+    REQUIRE(vm_queue_soa3_length_squared(q, DT, br, bax, bay, baz, SOA_DEV_N) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, br, 0, got, sizeof got) == VM_DEVICE_OK);
+    REQUIRE(soa_eq(want, got));
+
+    soa_sentinel(want);
+    vm_soa3_distance_squared(want, a, b, SOA_DEV_N);
+    REQUIRE(vm_queue_soa3_distance_squared(q, DT, br, bax, bay, baz, bbx, bby, bbz, SOA_DEV_N) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, br, 0, got, sizeof got) == VM_DEVICE_OK);
+    REQUIRE(soa_eq(want, got));
+
+    soa_sentinel(want);
+    vm_soa3_distance_squared(want, a, a, SOA_DEV_N);
+    REQUIRE(vm_queue_soa3_distance_squared(q, DT, br, bax, bay, baz, bax, bay, baz, SOA_DEV_N) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, br, 0, got, sizeof got) == VM_DEVICE_OK);
+    REQUIRE(soa_eq(want, got));
+
+    soa_sentinel(cwx);
+    soa_sentinel(cwy);
+    soa_sentinel(cwz);
+    vm_soa3_cross((vm_soa3){ .x = cwx, .y = cwy, .z = cwz }, a, b, SOA_DEV_N);
+    REQUIRE(vm_queue_soa3_cross(q, DT, bcx, bcy, bcz, bax, bay, baz, bbx, bby, bbz, SOA_DEV_N) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, bcx, 0, cx, sizeof cx) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, bcy, 0, cy, sizeof cy) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, bcz, 0, cz, sizeof cz) == VM_DEVICE_OK);
+    REQUIRE(soa_eq(cwx, cx));
+    REQUIRE(soa_eq(cwy, cy));
+    REQUIRE(soa_eq(cwz, cz));
+
+    /* A scalar result that is an input component is rejected and writes nothing. */
+    REQUIRE(vm_queue_read(q, bax, 0, snap, sizeof snap) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_soa3_dot(q, DT, bax, bax, bay, baz, bbx, bby, bbz, SOA_DEV_N) == VM_DEVICE_ERR_INVAL);
+    REQUIRE(vm_queue_soa3_length_squared(q, DT, bay, bax, bay, baz, SOA_DEV_N) == VM_DEVICE_ERR_INVAL);
+    REQUIRE(vm_queue_soa3_distance_squared(q, DT, bbz, bax, bay, baz, bbx, bby, bbz, SOA_DEV_N) == VM_DEVICE_ERR_INVAL);
+    REQUIRE(vm_queue_read(q, bax, 0, got, sizeof got) == VM_DEVICE_OK);
+    REQUIRE(soa_eq(snap, got));
+
+    /* Cross may replace `a` exactly. A partial share is rejected. */
+    REQUIRE(vm_queue_soa3_cross(q, DT, bcx, bay, bcz, bax, bay, baz, bbx, bby, bbz, SOA_DEV_N) == VM_DEVICE_ERR_INVAL);
+    memcpy(cwx, ax, sizeof cwx);
+    memcpy(cwy, ay, sizeof cwy);
+    memcpy(cwz, az, sizeof cwz);
+    vm_soa3_cross(
+        (vm_soa3){ .x = cwx, .y = cwy, .z = cwz },
+        (vm_csoa3){ .x = cwx, .y = cwy, .z = cwz },
+        b, SOA_DEV_N);
+    REQUIRE(vm_queue_soa3_cross(q, DT, bax, bay, baz, bax, bay, baz, bbx, bby, bbz, SOA_DEV_N) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, bax, 0, cx, sizeof cx) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, bay, 0, cy, sizeof cy) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, baz, 0, cz, sizeof cz) == VM_DEVICE_OK);
+    REQUIRE(soa_eq(cwx, cx));
+    REQUIRE(soa_eq(cwy, cy));
+    REQUIRE(soa_eq(cwz, cz));
+
+    /* Restore `a`, then replace b in place. */
+    REQUIRE(vm_queue_write(q, bax, 0, ax, sizeof ax) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_write(q, bay, 0, ay, sizeof ay) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_write(q, baz, 0, az, sizeof az) == VM_DEVICE_OK);
+    memcpy(cwx, bx, sizeof cwx);
+    memcpy(cwy, by, sizeof cwy);
+    memcpy(cwz, bz, sizeof cwz);
+    vm_soa3_cross(
+        (vm_soa3){ .x = cwx, .y = cwy, .z = cwz }, a,
+        (vm_csoa3){ .x = cwx, .y = cwy, .z = cwz }, SOA_DEV_N);
+    REQUIRE(vm_queue_soa3_cross(q, DT, bbx, bby, bbz, bax, bay, baz, bbx, bby, bbz, SOA_DEV_N) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, bbx, 0, cx, sizeof cx) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, bby, 0, cy, sizeof cy) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, bbz, 0, cz, sizeof cz) == VM_DEVICE_OK);
+    REQUIRE(soa_eq(cwx, cx));
+    REQUIRE(soa_eq(cwy, cy));
+    REQUIRE(soa_eq(cwz, cz));
+
+    soa_sentinel(got);
+    REQUIRE(vm_queue_write(q, br, 0, got, sizeof got) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_soa3_dot(q, DT, br, bax, bay, baz, bbx, bby, bbz, 0) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_soa3_cross(q, DT, bcx, bcy, bcz, bax, bay, baz, bbx, bby, bbz, 0) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, br, 0, want, sizeof want) == VM_DEVICE_OK);
+    REQUIRE(soa_eq(got, want));
+
+    REQUIRE(vm_queue_soa3_dot(q, DT, br, bax, bay, baz, bbx, bby, bbz, -1) == VM_DEVICE_ERR_INVAL);
+    REQUIRE(vm_queue_soa3_dot(q, DT, br, bax, bay, baz, bbx, bby, bbz, SOA_DEV_PAD + 1) == VM_DEVICE_ERR_INVAL);
+    REQUIRE(vm_queue_soa3_length_squared(q, DT, br, bax, bay, baz, INT_MAX) == VM_DEVICE_ERR_INVAL);
+    REQUIRE(vm_queue_soa3_dot(q, DT, br, NULL, bay, baz, bbx, bby, bbz, 4) == VM_DEVICE_ERR_INVAL);
+    REQUIRE(vm_queue_soa3_cross(NULL, DT, bcx, bcy, bcz, bax, bay, baz, bbx, bby, bbz, 4) == VM_DEVICE_ERR_INVAL);
+    REQUIRE(vm_queue_soa3_distance_squared(q, (vm_dtype)9, br, bax, bay, baz, bbx, bby, bbz, 4) == VM_DEVICE_ERR_INVAL);
+    REQUIRE(vm_queue_soa3_dot(q, DT, bax, bax, bay, baz, bbx, bby, bbz, 0) == VM_DEVICE_ERR_INVAL);
+    REQUIRE(vm_queue_finish(q) == VM_DEVICE_OK); /* argument errors do not stick */
+
+    {
+        vm_buffer *foreign = NULL;
+        vm_device *fake = fake_dev();
+        REQUIRE(fake != NULL);
+        REQUIRE(vm_buffer_create(fake, sizeof ax, &foreign) == VM_DEVICE_OK);
+        REQUIRE(vm_queue_soa3_dot(q, DT, br, foreign, bay, baz, bbx, bby, bbz, 4) == VM_DEVICE_ERR_INVAL);
+        vm_buffer_destroy(foreign);
+    }
+
+    vm_buffer_destroy(bax);
+    vm_buffer_destroy(bay);
+    vm_buffer_destroy(baz);
+    vm_buffer_destroy(bbx);
+    vm_buffer_destroy(bby);
+    vm_buffer_destroy(bbz);
+    vm_buffer_destroy(br);
+    vm_buffer_destroy(bcx);
+    vm_buffer_destroy(bcy);
+    vm_buffer_destroy(bcz);
+    vm_queue_destroy(q);
+
+    /* Misaligned wrap is a device error and sticks to that queue. */
+    {
+        vm_float_t store[SOA_DEV_PAD + 1];
+        vm_float_t host[SOA_DEV_PAD];
+        vm_buffer *w = NULL, *res = NULL, *y = NULL, *z = NULL;
+        vm_queue *bad = NULL;
+
+        fill_soa(store, 8);
+        fill_soa(host, 9);
+        REQUIRE(vm_queue_create(cpu_dev(), &bad) == VM_DEVICE_OK);
+        REQUIRE(vm_buffer_create(cpu_dev(), sizeof host, &res) == VM_DEVICE_OK);
+        REQUIRE(vm_buffer_create(cpu_dev(), sizeof host, &y) == VM_DEVICE_OK);
+        REQUIRE(vm_buffer_create(cpu_dev(), sizeof host, &z) == VM_DEVICE_OK);
+        REQUIRE(vm_queue_write(bad, y, 0, host, sizeof host) == VM_DEVICE_OK);
+        REQUIRE(vm_queue_write(bad, z, 0, host, sizeof host) == VM_DEVICE_OK);
+        REQUIRE(vm_buffer_wrap(cpu_dev(), (unsigned char *)store + 1,
+                               sizeof(vm_float_t) * (size_t)SOA_DEV_PAD, &w) == VM_DEVICE_OK);
+        REQUIRE(vm_queue_soa3_length_squared(bad, DT, res, w, y, z, 4) == VM_DEVICE_ERR_INVAL);
+        REQUIRE(vm_queue_finish(bad) == VM_DEVICE_ERR_INVAL);
+        vm_buffer_destroy(w);
+        vm_buffer_destroy(res);
+        vm_buffer_destroy(y);
+        vm_buffer_destroy(z);
+        vm_queue_destroy(bad);
+    }
+}
+
+#if defined(VECMAT_HAVE_ABI_32) && defined(VECMAT_HAVE_ABI_64)
+#ifdef VECMAT_USE_F64
+typedef float soa_other_t;
+#define SOA_OTHER_DT VM_DTYPE_F32
+typedef struct { soa_other_t *x, *y, *z; } soa_other_mut;
+typedef struct { const soa_other_t *x, *y, *z; } soa_other_in;
+extern void vm_soa3_dot32(soa_other_t *res, soa_other_in a, soa_other_in b, int n);
+extern void vm_soa3_cross32(soa_other_mut res, soa_other_in a, soa_other_in b, int n);
+extern void vm_soa3_length_squared32(soa_other_t *res, soa_other_in a, int n);
+extern void vm_soa3_distance_squared32(soa_other_t *res, soa_other_in a, soa_other_in b, int n);
+#define soa_other_dot vm_soa3_dot32
+#define soa_other_cross vm_soa3_cross32
+#define soa_other_length vm_soa3_length_squared32
+#define soa_other_distance vm_soa3_distance_squared32
+#else
+typedef double soa_other_t;
+#define SOA_OTHER_DT VM_DTYPE_F64
+typedef struct { soa_other_t *x, *y, *z; } soa_other_mut;
+typedef struct { const soa_other_t *x, *y, *z; } soa_other_in;
+extern void vm_soa3_dot64(soa_other_t *res, soa_other_in a, soa_other_in b, int n);
+extern void vm_soa3_cross64(soa_other_mut res, soa_other_in a, soa_other_in b, int n);
+extern void vm_soa3_length_squared64(soa_other_t *res, soa_other_in a, int n);
+extern void vm_soa3_distance_squared64(soa_other_t *res, soa_other_in a, soa_other_in b, int n);
+#define soa_other_dot vm_soa3_dot64
+#define soa_other_cross vm_soa3_cross64
+#define soa_other_length vm_soa3_length_squared64
+#define soa_other_distance vm_soa3_distance_squared64
+#endif
+
+static void fill_other(soa_other_t *x, const int seed)
+{
+    for (int i = 0; i < SOA_DEV_PAD; ++i) {
+        x[i] = i < SOA_DEV_N
+            ? (soa_other_t)3.0 / (soa_other_t)((i * 7 + seed) % 23 + 3) - (soa_other_t)0.37
+            : (soa_other_t)-777.0;
+    }
+}
+
+static vm_buffer *upload_other(vm_queue *q, const soa_other_t *x)
+{
+    vm_buffer *buf = NULL;
+    const size_t bytes = sizeof(soa_other_t) * (size_t)SOA_DEV_PAD;
+
+    if (vm_buffer_create(cpu_dev(), bytes, &buf) != VM_DEVICE_OK) {
+        return NULL;
+    }
+
+    if (vm_queue_write(q, buf, 0, x, bytes) != VM_DEVICE_OK) {
+        vm_buffer_destroy(buf);
+        return NULL;
+    }
+
+    return buf;
+}
+
+/* The other compiled width, called by its suffixed entry point. */
+TEST_CASE(device_cpu_soa3_other_width, "[device]")
+{
+    vm_queue *q = NULL;
+    soa_other_t ax[SOA_DEV_PAD], ay[SOA_DEV_PAD], az[SOA_DEV_PAD];
+    soa_other_t bx[SOA_DEV_PAD], by[SOA_DEV_PAD], bz[SOA_DEV_PAD];
+    soa_other_t want[SOA_DEV_PAD], got[SOA_DEV_PAD];
+    soa_other_t cx[SOA_DEV_PAD], cy[SOA_DEV_PAD], cz[SOA_DEV_PAD];
+    const size_t bytes = sizeof(soa_other_t) * (size_t)SOA_DEV_PAD;
+    const soa_other_in a = { .x = ax, .y = ay, .z = az };
+    const soa_other_in b = { .x = bx, .y = by, .z = bz };
+
+    fill_other(ax, 1);
+    fill_other(ay, 2);
+    fill_other(az, 3);
+    fill_other(bx, 4);
+    fill_other(by, 5);
+    fill_other(bz, 6);
+    REQUIRE(vm_queue_create(cpu_dev(), &q) == VM_DEVICE_OK);
+
+    vm_buffer *bax = upload_other(q, ax);
+    vm_buffer *bay = upload_other(q, ay);
+    vm_buffer *baz = upload_other(q, az);
+    vm_buffer *bbx = upload_other(q, bx);
+    vm_buffer *bby = upload_other(q, by);
+    vm_buffer *bbz = upload_other(q, bz);
+    vm_buffer *br = upload_other(q, ax);
+    vm_buffer *bcx = upload_other(q, ax);
+    vm_buffer *bcy = upload_other(q, ay);
+    vm_buffer *bcz = upload_other(q, az);
+    REQUIRE(bax && bay && baz && bbx && bby && bbz && br && bcx && bcy && bcz);
+
+    for (int i = 0; i < SOA_DEV_PAD; ++i) {
+        want[i] = (soa_other_t)-777.0;
+    }
+    soa_other_dot(want, a, b, SOA_DEV_N);
+    REQUIRE(vm_queue_soa3_dot(q, SOA_OTHER_DT, br, bax, bay, baz, bbx, bby, bbz, SOA_DEV_N) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, br, 0, got, bytes) == VM_DEVICE_OK);
+    REQUIRE(memcmp(want, got, bytes) == 0);
+
+    for (int i = 0; i < SOA_DEV_PAD; ++i) {
+        want[i] = (soa_other_t)-777.0;
+    }
+    soa_other_length(want, a, SOA_DEV_N);
+    REQUIRE(vm_queue_soa3_length_squared(q, SOA_OTHER_DT, br, bax, bay, baz, SOA_DEV_N) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, br, 0, got, bytes) == VM_DEVICE_OK);
+    REQUIRE(memcmp(want, got, bytes) == 0);
+
+    for (int i = 0; i < SOA_DEV_PAD; ++i) {
+        want[i] = (soa_other_t)-777.0;
+    }
+    soa_other_distance(want, a, b, SOA_DEV_N);
+    REQUIRE(vm_queue_soa3_distance_squared(q, SOA_OTHER_DT, br, bax, bay, baz, bbx, bby, bbz, SOA_DEV_N) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, br, 0, got, bytes) == VM_DEVICE_OK);
+    REQUIRE(memcmp(want, got, bytes) == 0);
+
+    for (int i = 0; i < SOA_DEV_PAD; ++i) {
+        cx[i] = cy[i] = cz[i] = (soa_other_t)-777.0;
+    }
+    soa_other_cross((soa_other_mut){ cx, cy, cz }, a, b, SOA_DEV_N);
+    REQUIRE(vm_queue_soa3_cross(q, SOA_OTHER_DT, bcx, bcy, bcz, bax, bay, baz, bbx, bby, bbz, SOA_DEV_N) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, bcx, 0, got, bytes) == VM_DEVICE_OK);
+    REQUIRE(memcmp(cx, got, bytes) == 0);
+    REQUIRE(vm_queue_read(q, bcy, 0, got, bytes) == VM_DEVICE_OK);
+    REQUIRE(memcmp(cy, got, bytes) == 0);
+    REQUIRE(vm_queue_read(q, bcz, 0, got, bytes) == VM_DEVICE_OK);
+    REQUIRE(memcmp(cz, got, bytes) == 0);
+
+    memcpy(cx, ax, bytes);
+    memcpy(cy, ay, bytes);
+    memcpy(cz, az, bytes);
+    soa_other_cross(
+        (soa_other_mut){ .x = cx, .y = cy, .z = cz },
+        (soa_other_in){ .x = cx, .y = cy, .z = cz },
+        b, SOA_DEV_N);
+    REQUIRE(vm_queue_soa3_cross(q, SOA_OTHER_DT, bax, bay, baz, bax, bay, baz, bbx, bby, bbz, SOA_DEV_N) == VM_DEVICE_OK);
+    REQUIRE(vm_queue_read(q, bax, 0, got, bytes) == VM_DEVICE_OK);
+    REQUIRE(memcmp(cx, got, bytes) == 0);
+    REQUIRE(vm_queue_read(q, bay, 0, got, bytes) == VM_DEVICE_OK);
+    REQUIRE(memcmp(cy, got, bytes) == 0);
+    REQUIRE(vm_queue_read(q, baz, 0, got, bytes) == VM_DEVICE_OK);
+    REQUIRE(memcmp(cz, got, bytes) == 0);
+
+    REQUIRE(vm_queue_soa3_dot(q, SOA_OTHER_DT, br, bax, bay, baz, bbx, bby, bbz, -2) == VM_DEVICE_ERR_INVAL);
+    REQUIRE(vm_queue_finish(q) == VM_DEVICE_OK);
+
+    vm_buffer_destroy(bax);
+    vm_buffer_destroy(bay);
+    vm_buffer_destroy(baz);
+    vm_buffer_destroy(bbx);
+    vm_buffer_destroy(bby);
+    vm_buffer_destroy(bbz);
+    vm_buffer_destroy(br);
+    vm_buffer_destroy(bcx);
+    vm_buffer_destroy(bcy);
+    vm_buffer_destroy(bcz);
+    vm_queue_destroy(q);
+}
+#endif
+
 /* ---- Registration and the fake device ---------------------------------- */
 
 TEST_CASE(device_register_validates_table, "[device]")
@@ -490,19 +872,27 @@ TEST_CASE(device_fake_unsupported_falls_back, "[device]")
     REQUIRE(fake_state.submits == submits + 1);
     REQUIRE(vm_queue_read(q, r, 0, got, sizeof got) == VM_DEVICE_OK);
     REQUIRE(vm_queue_finish(q) == VM_DEVICE_OK);
-    for (int i = 0; i < 8; ++i)
+    for (int i = 0; i < 8; ++i) {
         REQUIRE(got[i] == x[i] + y[i]);
+    }
 
     /* Unsupported ops never reach the backend; the caller falls back. */
     REQUIRE(vm_queue_array_mul(q, VM_DTYPE_F32, r, a, b, 8) == VM_DEVICE_ERR_UNSUPPORTED);
     REQUIRE(vm_queue_array_add(q, VM_DTYPE_F64, r, a, b, 1) == VM_DEVICE_ERR_UNSUPPORTED);
     REQUIRE(vm_queue_gemm(q, VM_DTYPE_F32, 1, 1, 1, 1.0, a, b, 0.0, r) == VM_DEVICE_ERR_UNSUPPORTED);
+    REQUIRE(vm_device_supports(f, VM_DEVICE_OP_SOA3_DOT, VM_DTYPE_F32) == 0);
+    REQUIRE(vm_queue_soa3_dot(q, VM_DTYPE_F32, r, a, b, r, a, b, r, 4) == VM_DEVICE_ERR_UNSUPPORTED);
+    REQUIRE(vm_queue_soa3_cross(q, VM_DTYPE_F32, r, a, b, a, b, r, a, b, r, 4) == VM_DEVICE_ERR_UNSUPPORTED);
+    REQUIRE(vm_queue_soa3_length_squared(q, VM_DTYPE_F32, r, a, b, r, 4) == VM_DEVICE_ERR_UNSUPPORTED);
+    REQUIRE(vm_queue_soa3_distance_squared(q, VM_DTYPE_F32, r, a, b, r, a, b, r, 4) == VM_DEVICE_ERR_UNSUPPORTED);
     REQUIRE(fake_state.submits == submits + 1);
     REQUIRE(vm_queue_read(q, a, 0, got, sizeof got) == VM_DEVICE_OK);
-    for (int i = 0; i < 8; ++i)
+    for (int i = 0; i < 8; ++i) {
         got[i] *= y[i];  /* the caller's host fallback */
-    for (int i = 0; i < 8; ++i)
+    }
+    for (int i = 0; i < 8; ++i) {
         REQUIRE(got[i] == x[i] * y[i]);
+    }
 
     /* Buffers cannot cross devices. */
     {
