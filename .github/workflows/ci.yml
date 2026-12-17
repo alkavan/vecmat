@@ -7,7 +7,6 @@ name: Vecmat CI Workflow
 on:
   push:
     branches:
-      - master
       - '*.x'
       - '*.x-dev'
     tags: ['v*']
