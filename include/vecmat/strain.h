@@ -7,16 +7,18 @@
 
 /**
  * @file
- * @brief Continuum strain measures. Calls polar; does not reimplement it.
+ * @brief Continuum strain measures and isotropic Hooke stress.
  * @ingroup vecmat_extras
  *
  * Right Cauchy–Green \f$C = F^T F\f$, Green–Lagrange \f$E = \tfrac12(C - I)\f$,
  * Almansi \f$e = \tfrac12(I - b^{-1})\f$ with \f$b = F F^T\f$, and logarithmic
- * strain from the stretches of the right stretch \f$U\f$.
+ * strain from the stretches of the right stretch \f$U\f$. Strain measures
+ * return `matrix3`. Isotropic Hooke maps a Voigt-6 strain to stress.
  */
 
 #include "vecmat/types.h"
 #include "vecmat/abi.h"
+#include "vecmat/sym3.h"
 
 /**
  * @brief Right Cauchy–Green tensor \f$C = F^T F\f$.
@@ -79,5 +81,20 @@ VEC_API bool vm_strain_logarithmic_from_grad(matrix3 *log_e, const matrix3 *F);
  * @return false if `R` is NULL or improper.
  */
 VEC_API bool vm_strain_rotation_to_quat(quaternion *q, const matrix3 *R);
+
+/**
+ * @brief Isotropic Hooke stress \f$\sigma = \lambda (\operatorname{tr} \varepsilon)\,I + 2\mu \varepsilon\f$.
+ *
+ * `eps` is Voigt-6 strain with tensor shear. `lambda` and `mu` are the
+ * Lamé parameters. `vm_hydro_viscous` applies the same combination to a
+ * strain rate.
+ *
+ * @param eps Voigt-6 strain.
+ * @param lambda First Lamé parameter.
+ * @param mu Shear modulus.
+ *
+ * @return Cauchy stress as Voigt-6. Zero if `eps` is NULL.
+ */
+VEC_API vm_sym3 vm_hooke_isotropic(const vm_sym3 *eps, vm_float_t lambda, vm_float_t mu);
 
 #endif /* VECMAT_STRAIN_H */

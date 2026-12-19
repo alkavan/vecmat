@@ -116,6 +116,158 @@ void vm_rk4(const vm_ode_fn f, vm_float_t *y, const int n, const vm_float_t dt, 
     free(yt);
 }
 
+bool vm_rk_adapt(const vm_ode_fn f, vm_float_t *y, const int n, vm_float_t *dt,
+                 const vm_float_t atol, const vm_float_t rtol, void *ctx)
+{
+    if (!f || !y || !dt || n <= 0) {
+        return false;
+    }
+    if (!(*dt != VM_F(0.0)) || !(atol > VM_F(0.0)) || !(rtol >= VM_F(0.0))) {
+        return false;
+    }
+
+    vm_float_t *k1 = malloc((size_t)n * sizeof(vm_float_t));
+    vm_float_t *k2 = malloc((size_t)n * sizeof(vm_float_t));
+    vm_float_t *k3 = malloc((size_t)n * sizeof(vm_float_t));
+    vm_float_t *k4 = malloc((size_t)n * sizeof(vm_float_t));
+    vm_float_t *k5 = malloc((size_t)n * sizeof(vm_float_t));
+    vm_float_t *k6 = malloc((size_t)n * sizeof(vm_float_t));
+    vm_float_t *k7 = malloc((size_t)n * sizeof(vm_float_t));
+    vm_float_t *yt = malloc((size_t)n * sizeof(vm_float_t));
+    vm_float_t *y5 = malloc((size_t)n * sizeof(vm_float_t));
+    if (!k1 || !k2 || !k3 || !k4 || !k5 || !k6 || !k7 || !yt || !y5) {
+        free(k1);
+        free(k2);
+        free(k3);
+        free(k4);
+        free(k5);
+        free(k6);
+        free(k7);
+        free(yt);
+        free(y5);
+        return false;
+    }
+
+    const vm_float_t h = *dt;
+
+    f(y, k1, ctx);
+    for (int i = 0; i < n; ++i) {
+        yt[i] = y[i] + h * (VM_F(1.0) / VM_F(5.0)) * k1[i];
+    }
+
+    f(yt, k2, ctx);
+    for (int i = 0; i < n; ++i) {
+        yt[i] = y[i] + h * ((VM_F(3.0) / VM_F(40.0)) * k1[i]
+            + (VM_F(9.0) / VM_F(40.0)) * k2[i]);
+    }
+
+    f(yt, k3, ctx);
+    for (int i = 0; i < n; ++i) {
+        yt[i] = y[i] + h * ((VM_F(44.0) / VM_F(45.0)) * k1[i]
+            + (VM_F(-56.0) / VM_F(15.0)) * k2[i]
+            + (VM_F(32.0) / VM_F(9.0)) * k3[i]);
+    }
+
+    f(yt, k4, ctx);
+    for (int i = 0; i < n; ++i) {
+        yt[i] = y[i] + h * ((VM_F(19372.0) / VM_F(6561.0)) * k1[i]
+            + (VM_F(-25360.0) / VM_F(2187.0)) * k2[i]
+            + (VM_F(64448.0) / VM_F(6561.0)) * k3[i]
+            + (VM_F(-212.0) / VM_F(729.0)) * k4[i]);
+    }
+
+    f(yt, k5, ctx);
+    for (int i = 0; i < n; ++i) {
+        yt[i] = y[i] + h * ((VM_F(9017.0) / VM_F(3168.0)) * k1[i]
+            + (VM_F(-355.0) / VM_F(33.0)) * k2[i]
+            + (VM_F(46732.0) / VM_F(5247.0)) * k3[i]
+            + (VM_F(49.0) / VM_F(176.0)) * k4[i]
+            + (VM_F(-5103.0) / VM_F(18656.0)) * k5[i]);
+    }
+
+    f(yt, k6, ctx);
+    for (int i = 0; i < n; ++i) {
+        y5[i] = y[i] + h * ((VM_F(35.0) / VM_F(384.0)) * k1[i]
+            + (VM_F(500.0) / VM_F(1113.0)) * k3[i]
+            + (VM_F(125.0) / VM_F(192.0)) * k4[i]
+            + (VM_F(-2187.0) / VM_F(6784.0)) * k5[i]
+            + (VM_F(11.0) / VM_F(84.0)) * k6[i]);
+        yt[i] = y5[i];
+    }
+
+    f(yt, k7, ctx);
+
+    vm_float_t err2 = VM_F(0.0);
+    int finite = 1;
+    for (int i = 0; i < n; ++i) {
+        const vm_float_t e = h * ((VM_F(71.0) / VM_F(57600.0)) * k1[i]
+            + (VM_F(-71.0) / VM_F(16695.0)) * k3[i]
+            + (VM_F(71.0) / VM_F(1920.0)) * k4[i]
+            + (VM_F(-17253.0) / VM_F(339200.0)) * k5[i]
+            + (VM_F(22.0) / VM_F(525.0)) * k6[i]
+            + (VM_F(-1.0) / VM_F(40.0)) * k7[i]);
+        const vm_float_t yi = VECMAT_FABS(y[i]);
+        const vm_float_t y5i = VECMAT_FABS(y5[i]);
+        vm_float_t mag = yi;
+        if (y5i > mag) {
+            mag = y5i;
+        }
+        const vm_float_t sc = atol + rtol * mag;
+        if (!(sc > VM_F(0.0)) || e != e || y5[i] != y5[i]) {
+            finite = 0;
+            break;
+        }
+        const vm_float_t ratio = e / sc;
+        err2 += ratio * ratio;
+    }
+
+    vm_float_t err = VM_F(0.0);
+    if (finite) {
+        err = VECMAT_SQRT(err2 / (vm_float_t)n);
+        if (err != err) {
+            finite = 0;
+        }
+    }
+
+    const vm_float_t safety = VM_F(0.9);
+    const vm_float_t facmin = VM_F(0.2);
+    vm_float_t facmax = VM_F(1.0);
+    int accepted = 0;
+    if (finite && err <= VM_F(1.0)) {
+        accepted = 1;
+        facmax = VM_F(5.0);
+        for (int i = 0; i < n; ++i) {
+            y[i] = y5[i];
+        }
+    }
+
+    vm_float_t fac = facmax;
+    if (!finite) {
+        fac = facmin;
+    } else if (err > VM_F(0.0)) {
+        fac = safety * VECMAT_POW(err, VM_F(-0.2));
+        if (fac < facmin) {
+            fac = facmin;
+        }
+        if (fac > facmax) {
+            fac = facmax;
+        }
+    }
+    *dt = h * fac;
+
+    free(k1);
+    free(k2);
+    free(k3);
+    free(k4);
+    free(k5);
+    free(k6);
+    free(k7);
+    free(yt);
+    free(y5);
+
+    return accepted != 0;
+}
+
 vm_float_t vm_cfl_dt(const vm_float_t cfl, const vm_float_t dx, const vm_float_t speed)
 {
     const vm_float_t den = VECMAT_FABS(speed) + VECMAT_EPSILON;

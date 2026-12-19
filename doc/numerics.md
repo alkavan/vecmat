@@ -284,9 +284,13 @@ Hermitian path, no shift-invert, no block Lanczos, and no device op.
 
 ## Time integration and grid primitives
 
-- `vm_euler_semi`, `vm_verlet`, `vm_rk2` / `vm_rk4`, `vm_cfl_dt`
+- `vm_euler_semi`, `vm_verlet`, `vm_rk2` / `vm_rk4`, `vm_rk_adapt`, `vm_cfl_dt`
 - `vm_rigid_step` — symplectic Euler on `(x, v, q, ω)`
 - MAC operators and an assembled 5-/7-point Laplacian
+
+`vm_rk2` and `vm_rk4` take a fixed step. `vm_rk_adapt` is one Dormand–Prince
+5(4) step: it accepts and writes `y`, or rejects and leaves `y` unchanged.
+`dt` is the trial step on entry and the suggested next step on return.
 
 Semi-implicit Euler on one particle. `x`, `v`, and `a` are length `n`.
 

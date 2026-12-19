@@ -107,3 +107,28 @@ bool vm_strain_rotation_to_quat(quaternion *q, const matrix3 *R)
 
     return true;
 }
+
+vm_sym3 vm_hooke_isotropic(const vm_sym3 *eps, const vm_float_t lambda, const vm_float_t mu)
+{
+    vm_sym3 s;
+    for (int i = 0; i < 6; ++i) {
+        s.c[i] = VM_F(0.0);
+    }
+
+    if (!eps) {
+        return s;
+    }
+
+    const vm_float_t tr = vm_sym3_trace(eps);
+    const vm_float_t bulk = lambda * tr;
+    const vm_float_t two_mu = VM_F(2.0) * mu;
+
+    s.xx = two_mu * eps->xx + bulk;
+    s.yy = two_mu * eps->yy + bulk;
+    s.zz = two_mu * eps->zz + bulk;
+    s.xy = two_mu * eps->xy;
+    s.yz = two_mu * eps->yz;
+    s.zx = two_mu * eps->zx;
+
+    return s;
+}

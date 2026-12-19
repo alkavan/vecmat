@@ -599,6 +599,7 @@
 #define vm_strain_logarithmic vm_strain_logarithmic64
 #define vm_strain_logarithmic_from_grad vm_strain_logarithmic_from_grad64
 #define vm_strain_rotation_to_quat vm_strain_rotation_to_quat64
+#define vm_hooke_isotropic vm_hooke_isotropic64
 #define vm_geom3_barycentric vm_geom3_barycentric64
 #define vm_geom3_closest_triangle vm_geom3_closest_triangle64
 #define vm_geom3_point_triangle_gap vm_geom3_point_triangle_gap64
@@ -823,6 +824,7 @@
 #define vm_verlet vm_verlet64
 #define vm_rk2 vm_rk264
 #define vm_rk4 vm_rk464
+#define vm_rk_adapt vm_rk_adapt64
 #define vm_cfl_dt vm_cfl_dt64
 #define mat3_chol mat3_chol64
 #define mat3_spd_solve mat3_spd_solve64
@@ -1758,6 +1760,7 @@
 #define vm_strain_logarithmic vm_strain_logarithmic32
 #define vm_strain_logarithmic_from_grad vm_strain_logarithmic_from_grad32
 #define vm_strain_rotation_to_quat vm_strain_rotation_to_quat32
+#define vm_hooke_isotropic vm_hooke_isotropic32
 #define vm_geom3_barycentric vm_geom3_barycentric32
 #define vm_geom3_closest_triangle vm_geom3_closest_triangle32
 #define vm_geom3_point_triangle_gap vm_geom3_point_triangle_gap32
@@ -1982,6 +1985,7 @@
 #define vm_verlet vm_verlet32
 #define vm_rk2 vm_rk232
 #define vm_rk4 vm_rk432
+#define vm_rk_adapt vm_rk_adapt32
 #define vm_cfl_dt vm_cfl_dt32
 #define mat3_chol mat3_chol32
 #define mat3_spd_solve mat3_spd_solve32

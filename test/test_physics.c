@@ -194,6 +194,55 @@ TEST_CASE(vm_rk2_exponential_decay, "[integrate]") {
     REQUIRE(VECMAT_EQ(y, expect, VM_F(2e-3)));
 }
 
+TEST_CASE(vm_rk_adapt_exponential_decay_accepts, "[integrate]") {
+    vm_float_t y = VM_F(1.0);
+    vm_float_t t = VM_F(0.0);
+    const vm_float_t t_end = VM_F(1.0);
+    vm_float_t dt = VM_F(0.1);
+    int steps = 0;
+    int accepted = 0;
+    while (t < t_end && steps < 1000) {
+        vm_float_t trial = dt;
+        if (t + trial > t_end) {
+            trial = t_end - t;
+        }
+        const vm_float_t y_before = y;
+        vm_float_t h = trial;
+        if (vm_rk_adapt(ode_decay, &y, 1, &h, VM_F(1e-6), VM_F(1e-6), NULL)) {
+            t += trial;
+            dt = h;
+            accepted += 1;
+        } else {
+            REQUIRE(VECMAT_EQ(y, y_before, EPSILON));
+            dt = h;
+        }
+        steps += 1;
+    }
+    REQUIRE(accepted > 0);
+    REQUIRE(t >= t_end);
+    const vm_float_t expect = VECMAT_POW(M_E, VM_F(-1.0));
+    REQUIRE(VECMAT_EQ(y, expect, VM_F(1e-4)));
+}
+
+TEST_CASE(vm_rk_adapt_rejects_large_step, "[integrate]") {
+    vm_float_t y = VM_F(1.0);
+    vm_float_t dt = VM_F(2.0);
+    const bool ok = vm_rk_adapt(ode_decay, &y, 1, &dt, VM_F(1e-8), VM_F(1e-8), NULL);
+    REQUIRE(!ok);
+    REQUIRE(VECMAT_EQ(y, VM_F(1.0), EPSILON));
+    REQUIRE(dt > VM_F(0.0));
+    REQUIRE(dt < VM_F(2.0));
+}
+
+TEST_CASE(vm_rk_adapt_invalid_leaves_state, "[integrate]") {
+    vm_float_t y = VM_F(1.0);
+    vm_float_t dt = VM_F(0.1);
+    REQUIRE(!vm_rk_adapt(NULL, &y, 1, &dt, VM_F(1e-4), VM_F(1e-4), NULL));
+    REQUIRE(!vm_rk_adapt(ode_decay, &y, 1, &dt, VM_F(0.0), VM_F(1e-4), NULL));
+    REQUIRE(VECMAT_EQ(y, VM_F(1.0), EPSILON));
+    REQUIRE(VECMAT_EQ(dt, VM_F(0.1), EPSILON));
+}
+
 static void hooke(const vm_float_t *x, vm_float_t *a, void *ctx)
 {
     (void)ctx;

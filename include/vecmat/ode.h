@@ -64,6 +64,30 @@ VEC_API void vm_rk2(vm_ode_fn f, vm_float_t *y, int n, vm_float_t dt, void *ctx)
 VEC_API void vm_rk4(vm_ode_fn f, vm_float_t *y, int n, vm_float_t dt, void *ctx);
 
 /**
+ * @brief One Dormand–Prince 5(4) step with accept or reject.
+ *
+ * Advances `y` with the fifth-order solution when the weighted RMS of the
+ * embedded error is at most 1. The scale on component `i` is
+ * `atol + rtol * max(|y_i|, |y5_i|)`. On reject, `y` is unchanged.
+ * `dt` is the trial step on entry and the suggested next step on return.
+ * The suggestion uses exponent `1/5`, safety `0.9`, and clamps the factor
+ * to `[0.2, 5]` on accept and `[0.2, 1]` on reject. A zero error grows the
+ * step by the accept cap. `atol` must be positive and `rtol` non-negative.
+ *
+ * @param f    ODE right-hand side `f(y, dy, ctx)`.
+ * @param y    State vector (in/out); length `n`. Unchanged when rejected.
+ * @param n    State dimension.
+ * @param dt   Trial timestep (in/out). Suggested next step on return.
+ * @param atol Absolute tolerance. Must be positive.
+ * @param rtol Relative tolerance. Must be non-negative.
+ * @param ctx  User context passed to `f`.
+ *
+ * @return `true` if the step was accepted, `false` on reject or invalid input.
+ */
+VEC_API bool vm_rk_adapt(vm_ode_fn f, vm_float_t *y, int n, vm_float_t *dt,
+                         vm_float_t atol, vm_float_t rtol, void *ctx);
+
+/**
  * @brief CFL timestep `dt = cfl * dx / (|u| + ε)`.
  *
  * @param cfl   CFL number (typically in `(0, 1]`).

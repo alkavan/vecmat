@@ -105,3 +105,71 @@ TEST_CASE(strain_rotation_to_quat_rejects_improper, "[strain]") {
     quaternion q;
     REQUIRE(!vm_strain_rotation_to_quat(&q, &R));
 }
+
+static vm_sym3 voigt_zero(void)
+{
+    vm_sym3 s;
+    for (int i = 0; i < 6; ++i) {
+        s.c[i] = VM_F(0.0);
+    }
+    return s;
+}
+
+TEST_CASE(hooke_isotropic_zero_strain, "[strain]") {
+    const vm_sym3 eps = voigt_zero();
+    const vm_sym3 s = vm_hooke_isotropic(&eps, VM_F(3.0), VM_F(2.0));
+    REQUIRE(VECMAT_EQ(s.xx, VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(s.yy, VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(s.zz, VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(s.xy, VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(s.yz, VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(s.zx, VM_F(0.0), EPSILON));
+}
+
+TEST_CASE(hooke_isotropic_uniaxial_strain, "[strain]") {
+    /* ε = diag(e, 0, 0): σ_xx = (λ + 2μ) e, σ_yy = σ_zz = λ e. */
+    vm_sym3 eps = voigt_zero();
+    const vm_float_t e = VM_F(0.01);
+    eps.xx = e;
+    const vm_float_t lambda = VM_F(3.0);
+    const vm_float_t mu = VM_F(2.0);
+    const vm_sym3 s = vm_hooke_isotropic(&eps, lambda, mu);
+    REQUIRE(VECMAT_EQ(s.xx, (lambda + VM_F(2.0) * mu) * e, EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(s.yy, lambda * e, EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(s.zz, lambda * e, EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(s.xy, VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(s.yz, VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(s.zx, VM_F(0.0), EPSILON));
+}
+
+TEST_CASE(hooke_isotropic_tensor_shear, "[strain]") {
+    /* Tensor shear ε_xy = g gives σ_xy = 2 μ g. */
+    vm_sym3 eps = voigt_zero();
+    const vm_float_t g = VM_F(0.02);
+    eps.xy = g;
+    const vm_float_t mu = VM_F(2.5);
+    const vm_sym3 s = vm_hooke_isotropic(&eps, VM_F(1.0), mu);
+    REQUIRE(VECMAT_EQ(s.xy, VM_F(2.0) * mu * g, EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(s.xx, VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(s.yy, VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(s.zz, VM_F(0.0), EPSILON));
+}
+
+TEST_CASE(hooke_isotropic_null_is_zero, "[strain]") {
+    const vm_sym3 s = vm_hooke_isotropic(NULL, VM_F(3.0), VM_F(2.0));
+    REQUIRE(VECMAT_EQ(s.xx, VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(s.xy, VM_F(0.0), EPSILON));
+}
+
+TEST_CASE(hooke_isotropic_from_green_lagrange, "[strain]") {
+    /* Small uniaxial stretch. Pack Green–Lagrange into Voigt, then Hooke. */
+    const matrix3 F = diag3(VM_F(1.01), VM_F(1.0), VM_F(1.0));
+    const matrix3 E = vm_strain_green_lagrange(&F);
+    const vm_sym3 eps = vm_sym3_from_mat3(&E);
+    const vm_float_t lambda = VM_F(4.0);
+    const vm_float_t mu = VM_F(1.5);
+    const vm_sym3 s = vm_hooke_isotropic(&eps, lambda, mu);
+    const vm_float_t tr = eps.xx + eps.yy + eps.zz;
+    REQUIRE(VECMAT_EQ(s.xx, lambda * tr + VM_F(2.0) * mu * eps.xx, EPSILON * VM_F(16.0)));
+    REQUIRE(VECMAT_EQ(s.yy, lambda * tr + VM_F(2.0) * mu * eps.yy, EPSILON * VM_F(16.0)));
+}

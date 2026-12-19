@@ -17,6 +17,7 @@ machine learning, physics, and science.
 
 - **Continuum strain measures** — Right Cauchy-Green, Green-Lagrange, Almansi,
   and logarithmic strain from the stretch or the deformation gradient.
+  Isotropic Hooke stress from Voigt-6 strain.
 - **Local equations of state** — ideal gas, stiffened gas, Mie-Grüneisen on a linear
   Hugoniot, and Jones-Wilkins-Lee, with sound speed from the same derivative.
 - **One-cell hydro primitives** — Newtonian viscous stress, von Neumann-Richtmyer

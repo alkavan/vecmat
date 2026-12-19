@@ -29,6 +29,12 @@ From a deformation gradient `F`:
 
 A pure rotation has zero Green–Lagrange strain. `ln(λ I) = ln(λ) I`.
 
+## Stress
+
+- `vm_hooke_isotropic` is `σ = λ (tr ε) I + 2 μ ε` from Voigt-6 strain.
+  Shear is tensor shear. `vm_hydro_viscous` applies the same combination
+  to a strain rate.
+
 ## Geometry
 
 Closest point and gap predicates. Degenerate input returns `ok = false`.
