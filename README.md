@@ -10,7 +10,7 @@ machine learning, physics, and science.
 * Dense algebra and GEMM
 * Softmax, SiLU, and RMSNorm
 * Sparse and dense solvers
-* Lanczos, spectral spacing, and GOE/GUE
+* Lanczos, spectral spacing, uniform and normal draws, GOE/GUE, and FFT
 * Integrators
 
 ### Advanced Physics Features
@@ -77,7 +77,7 @@ them. The header can also be included on its own.
 | **Core**            | `vector2/3/4`, `matrix2/3/4`, `quaternion`, clip-space, transforms, easing. Called every frame.               |
 | **Fast path**       | `_ptr` kernels, `vm_cpu_*`, runtime dispatch, `vm_backend_register`. Out-of-tree backends attach here.        |
 | **Device**          | Buffers, one in-order queue, and a few ops. Device 0 is the CPU. Other devices call `vm_device_register`.     |
-| **Numerics extras** | `vm_gemm`, heap `vm_mat`, LU / QR / SVD / Cholesky, Lanczos, CSR / KSP, softmax, SiLU, RMSNorm, GOE/GUE, spacing, integrators, grid primitives. |
+| **Numerics extras** | `vm_gemm`, heap `vm_mat`, LU / QR / SVD / Cholesky, Lanczos, CSR / KSP, softmax, SiLU, RMSNorm, uniform and normal draws, GOE/GUE, FFT, spacing, integrators, grid primitives. |
 
 Include one header:
 
@@ -244,9 +244,9 @@ is `nvidia/ga10x` in [Modules](doc/modules.md).
 ## Numerics extras
 
 Heap matrices, GEMM, softmax, SiLU, RMSNorm, Lanczos, spectral spacing,
-GOE and GUE, sparse solvers, integrators, and the clip-space helpers
-are in [Numerics extras](doc/numerics.md). That page is the contract for GEMM
-tiles and packed-A reuse.
+uniform and normal draws, GOE and GUE, FFT, sparse solvers, integrators,
+and the clip-space helpers are in [Numerics extras](doc/numerics.md). That
+page is the contract for GEMM tiles and packed-A reuse.
 
 ## Documentation
 

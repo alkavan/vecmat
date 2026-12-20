@@ -52,6 +52,7 @@ add_executable(vecmat_tests
         test_device.c
         test_abi.c
         test_random.c
+        test_fft.c
         ${VECMAT_MODULE_TEST_SOURCES}
 )
 if(VECMAT_ENABLE_FP16)

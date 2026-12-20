@@ -9,6 +9,8 @@
 
 #include "unitest.h"
 
+static void require_normal(const double mean, const double var, const double target, const int count);
+
 static void fill_mat(vm_mat *A, const vm_float_t v)
 {
     for (int c = 0; c < A->cols; ++c) {
@@ -231,6 +233,123 @@ static int matrices_equal(const vm_mat *A, const vm_mat *B)
     }
 
     return 1;
+}
+
+TEST_CASE(uniform_rejects_and_stays_open, "[random]") {
+    vm_rng rng;
+    vm_rng_seed(&rng, 0);
+    const uint64_t state = rng.state;
+    vm_float_t u = VM_F(7.0);
+    REQUIRE(!vm_uniform(NULL, &u));
+    REQUIRE(u == VM_F(7.0));
+    REQUIRE(!vm_uniform(&rng, NULL));
+    REQUIRE(rng.state == state);
+
+    REQUIRE(vm_uniform(&rng, &u));
+    REQUIRE(rng.state != state);
+    REQUIRE(isfinite((double)u));
+    REQUIRE((double)u > 0.0);
+#if VECMAT_FLOAT_BITS == 64
+    REQUIRE((double)u < 1.0);
+#else
+    REQUIRE((double)u <= 1.0);
+#endif
+
+    vm_rng a;
+    vm_rng b;
+    vm_rng_seed(&a, 9);
+    vm_rng_seed(&b, 9);
+    vm_float_t ua;
+    vm_float_t ub;
+    REQUIRE(vm_uniform(&a, &ua));
+    REQUIRE(vm_uniform(&b, &ub));
+    REQUIRE(ua == ub);
+    REQUIRE(a.state == b.state);
+
+    REQUIRE(vm_uniform(&a, &ua));
+#if VECMAT_FLOAT_BITS == 64
+    REQUIRE(vm_uniform64(&b, &ub));
+#else
+    REQUIRE(vm_uniform32(&b, &ub));
+#endif
+    REQUIRE(ua == ub);
+}
+
+TEST_CASE(normal_rejects_and_matches_seed, "[random]") {
+    vm_rng rng;
+    vm_rng_seed(&rng, 0);
+    const uint64_t state = rng.state;
+    vm_float_t z = VM_F(7.0);
+    REQUIRE(!vm_normal(NULL, &z));
+    REQUIRE(z == VM_F(7.0));
+    REQUIRE(!vm_normal(&rng, NULL));
+    REQUIRE(rng.state == state);
+
+    REQUIRE(vm_normal(&rng, &z));
+    REQUIRE(isfinite((double)z));
+    REQUIRE(rng.state != state);
+
+    vm_rng a;
+    vm_rng b;
+    vm_rng_seed(&a, 0);
+    vm_rng_seed(&b, 0);
+    vm_float_t za;
+    vm_float_t zb;
+    REQUIRE(vm_normal(&a, &za));
+    REQUIRE(vm_normal(&b, &zb));
+    REQUIRE(za == zb);
+    REQUIRE(a.state == b.state);
+
+    /* One 1×1 GOE consumes the same Box–Muller pair as one vm_normal. */
+    vm_rng_seed(&a, 0);
+    vm_rng_seed(&b, 0);
+    REQUIRE(vm_normal(&a, &za));
+    vm_mat A = vm_mat_alloc(1, 1);
+    REQUIRE(A.data != NULL);
+    REQUIRE(vm_goe(&A, &b));
+    REQUIRE(a.state == b.state);
+    REQUIRE(bits_equal(vm_mat_get(&A, 0, 0), GOE_11_BITS));
+    vm_mat_free(&A);
+
+    REQUIRE(vm_normal(&a, &za));
+#if VECMAT_FLOAT_BITS == 64
+    REQUIRE(vm_normal64(&b, &zb));
+#else
+    REQUIRE(vm_normal32(&b, &zb));
+#endif
+    REQUIRE(za == zb);
+}
+
+TEST_CASE(uniform_and_normal_moments, "[random]") {
+    const int n = 4096;
+    vm_rng rng;
+    vm_rng_seed(&rng, 1);
+    double sum_u = 0.0;
+    double sum_z = 0.0;
+    double ss_z = 0.0;
+    for (int i = 0; i < n; ++i) {
+        vm_float_t u;
+        vm_float_t z;
+        REQUIRE(vm_uniform(&rng, &u));
+        REQUIRE(vm_normal(&rng, &z));
+        REQUIRE((double)u > 0.0);
+#if VECMAT_FLOAT_BITS == 64
+        REQUIRE((double)u < 1.0);
+#else
+        REQUIRE((double)u <= 1.0);
+#endif
+        REQUIRE(isfinite((double)z));
+        sum_u += (double)u;
+        sum_z += (double)z;
+        ss_z += (double)z * (double)z;
+    }
+
+    const double mean_u = sum_u / (double)n;
+    REQUIRE(fabs(mean_u - 0.5) < 5.0 * sqrt((1.0 / 12.0) / (double)n));
+
+    const double mean_z = sum_z / (double)n;
+    const double var_z = (ss_z - (double)n * mean_z * mean_z) / (double)(n - 1);
+    require_normal(mean_z, var_z, 1.0, n);
 }
 
 TEST_CASE(same_seed_same_output, "[random]") {

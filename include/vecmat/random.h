@@ -7,13 +7,17 @@
 
 /**
  * @file
- * @brief GOE and GUE matrix generators.
+ * @brief Uniform and normal draws, and GOE and GUE matrix generators.
  * @ingroup vecmat_extras
  *
- * `vm_rng_seed` stores a seed and advances splitmix64 once. Later draws are
- * classic Box–Muller pairs: two splitmix64 outputs, mapped to an exact
- * uniform in (0, 1), transformed in IEEE-754 double, then rounded to
- * `vm_float_t`. The same seed produces the same bits on every IEEE-754
+ * `vm_rng_seed` stores a seed and advances splitmix64 once. `vm_uniform`
+ * takes the top 53 bits of one splitmix64 output, sets the low bit, and
+ * scales by 2^-53, an exact uniform in (0, 1) in IEEE-754 double, then
+ * rounds to `vm_float_t`. `vm_normal` is one classic Box–Muller pair: two
+ * of those uniforms, transformed in IEEE-754 double, then the first value
+ * rounded to `vm_float_t`. The partner is discarded. GOE and GUE fills
+ * keep the same pair math and discard a leftover partner at the end of
+ * the call. The same seed produces the same bits on every IEEE-754
  * platform. The caller owns the `vm_rng`.
  */
 
@@ -21,7 +25,7 @@
 #include "vecmat/abi.h"
 
 /**
- * @brief Splitmix64 state for `vm_goe` and `vm_gue`.
+ * @brief Splitmix64 state for draws and for `vm_goe` and `vm_gue`.
  *
  * One counter. Call `vm_rng_seed` before drawing.
  */
@@ -39,6 +43,42 @@ typedef struct {
  * @param seed Any value, including 0.
  */
 VEC_API void vm_rng_seed(vm_rng *rng, uint64_t seed);
+
+/**
+ * @brief Draw one open uniform from `rng`.
+ *
+ * One splitmix64 output. The top 53 bits, with the low bit set, times
+ * 2^-53, is an exact IEEE-754 double in (0, 1). That value is rounded to
+ * `vm_float_t` and written through `u`. An f32 rounding of a value near 1
+ * may be 1.
+ *
+ * A null `rng` or a null `u` returns false and does not write. `rng` is
+ * left unchanged.
+ *
+ * @param rng Seeded generator.
+ * @param u Output. Unchanged on failure.
+ *
+ * @return true on success.
+ */
+VEC_API bool vm_uniform(vm_rng *rng, vm_float_t *u);
+
+/**
+ * @brief Draw one standard normal from `rng`.
+ *
+ * One Box–Muller pair, the same math as `vm_goe`: two open uniforms, the
+ * radius from −2 ln u1, the angle from u2, evaluated in IEEE-754 double.
+ * The first value is rounded to `vm_float_t` and written through `z`. The
+ * partner is discarded. Each call consumes two splitmix64 outputs.
+ *
+ * A null `rng` or a null `z` returns false and does not write. `rng` is
+ * left unchanged.
+ *
+ * @param rng Seeded generator.
+ * @param z Output. Unchanged on failure.
+ *
+ * @return true on success.
+ */
+VEC_API bool vm_normal(vm_rng *rng, vm_float_t *z);
 
 /**
  * @brief Overwrite `A` with a GOE matrix.

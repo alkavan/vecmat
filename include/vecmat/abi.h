@@ -571,8 +571,12 @@
 #define vm_laplacian vm_laplacian64
 #define vm_syev_topk vm_syev_topk64
 #define vm_rng_seed vm_rng_seed64
+#define vm_uniform vm_uniform64
+#define vm_normal vm_normal64
 #define vm_goe vm_goe64
 #define vm_gue vm_gue64
+#define vm_fft vm_fft64
+#define vm_ifft vm_ifft64
 #define vm_nn_spacing_mean vm_nn_spacing_mean64
 #define vm_nn_spacing_hist vm_nn_spacing_hist64
 #define vm_pair_correlation vm_pair_correlation64
@@ -1732,8 +1736,12 @@
 #define vm_laplacian vm_laplacian32
 #define vm_syev_topk vm_syev_topk32
 #define vm_rng_seed vm_rng_seed32
+#define vm_uniform vm_uniform32
+#define vm_normal vm_normal32
 #define vm_goe vm_goe32
 #define vm_gue vm_gue32
+#define vm_fft vm_fft32
+#define vm_ifft vm_ifft32
 #define vm_nn_spacing_mean vm_nn_spacing_mean32
 #define vm_nn_spacing_hist vm_nn_spacing_hist32
 #define vm_pair_correlation vm_pair_correlation32

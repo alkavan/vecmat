@@ -216,6 +216,29 @@ void vm_rng_seed(vm_rng *rng, const uint64_t seed)
     (void)splitmix64_next(rng);
 }
 
+bool vm_uniform(vm_rng *rng, vm_float_t *u)
+{
+    if (!rng || !u) {
+        return false;
+    }
+
+    *u = (vm_float_t)uniform_open(rng);
+    return true;
+}
+
+bool vm_normal(vm_rng *rng, vm_float_t *z)
+{
+    if (!rng || !z) {
+        return false;
+    }
+
+    double z0;
+    double z1;
+    box_muller(rng, &z0, &z1);
+    *z = (vm_float_t)z0;
+    return true;
+}
+
 bool vm_goe(const vm_mat *A, vm_rng *rng)
 {
     if (!rng || !square_ready(A)) {

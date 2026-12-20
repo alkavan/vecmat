@@ -182,11 +182,10 @@ decomposition `F = R U` (Newton on `C = Fᵀ F`). A reflection is a failure.
 - `vm_laplacian` — unnormalized graph Laplacian `L = D − A`
 - `vm_syev_topk` — thin wrapper for the leading k eigenpairs
 
-## Gaussian ensembles
+## Uniform, normal, and Gaussian ensembles
 
-`include/vecmat/random.h`. `vm_goe` and `vm_gue` overwrite caller-owned
-column-major matrices. Real and imaginary parts of a GUE matrix are two
-`vm_mat` values. The entry variances below are fixed.
+`include/vecmat/random.h`. CPU, f32 and f64. Scalar. No SIMD path and no
+device op.
 
 `vm_rng` is one `uint64_t` counter. `vm_rng_seed` stores the seed and advances
 splitmix64 once (state becomes `seed + 0x9E3779B97F4A7C15`), so seed 0 is
@@ -197,15 +196,21 @@ IEEE-754 double and rounded into `vm_float_t`. `frexp`, `ldexp`, and `sqrt`
 are the libm calls. The logarithm and the sine/cosine are power series.
 The same seed yields the same bits on every IEEE-754 platform.
 
-Entries are drawn across the upper triangle, including the diagonal, one row
-at a time. The lower triangle is written from those draws. A partner left
-over at the end of a call is discarded.
-
+- `vm_uniform` — one open uniform, rounded to `vm_float_t`. An f32 rounding
+  of a value near 1 may be 1. One splitmix64 output.
+- `vm_normal` — one N(0, 1). One Box–Muller pair; the partner is discarded.
 - `vm_goe` — one square matrix. Diagonal N(0, 2). Off-diagonal N(0, 1).
 - `vm_gue` — two square matrices of equal order. Diagonal real N(0, 1).
   Diagonal imag 0. Off-diagonal real and imag each N(0, 1/2). Real part
   symmetric, imaginary part skew.
 
+`vm_goe` and `vm_gue` overwrite caller-owned column-major matrices. Real and
+imaginary parts of a GUE matrix are two `vm_mat` values. Entries are drawn
+across the upper triangle, including the diagonal, one row at a time. The
+lower triangle is written from those draws. A partner left over at the end
+of a fill is discarded.
+
+A null `rng` or a null output on a draw returns false and does not write.
 A null `rng`, a null matrix, a null `data` pointer, a non-square, `rows < 1`,
 or two GUE orders that differ returns false and leaves the buffers and the
 generator unchanged.
@@ -213,9 +218,35 @@ generator unchanged.
 ```c
 vm_rng rng;
 vm_rng_seed(&rng, 1);
+vm_float_t u;
+vm_float_t z;
+bool ok_u = vm_uniform(&rng, &u);
+bool ok_z = vm_normal(&rng, &z);
 vm_mat A = vm_mat_alloc(4, 4);
 bool ok = vm_goe(&A, &rng);
 vm_mat_free(&A);
+```
+
+## FFT
+
+`include/vecmat/fft.h`. Radix-2 complex transform. CPU, f32 and f64. Scalar.
+In-place. Caller-owned buffers. No allocation. No device op.
+
+Real and imaginary parts are two length-`n` buffers. `n` is a power of two
+and at least 1.
+
+- `vm_fft` — `X[k] = sum_j x[j] exp(−2 π i j k / n)`. Unnormalized.
+- `vm_ifft` — the inverse, with the 1/n scale after the butterflies, so a
+  round trip recovers the input within rounding.
+
+`n == 1` leaves the sample unchanged. A null pointer, `n < 1`, or an `n`
+that is not a power of two returns false and does not write.
+
+```c
+vm_float_t re[8] = {1, 0, 0, 0, 0, 0, 0, 0};
+vm_float_t im[8] = {0};
+bool ok = vm_fft(re, im, 8);
+ok = vm_ifft(re, im, 8);
 ```
 
 ## Spectral spacing
