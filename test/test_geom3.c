@@ -371,3 +371,54 @@ TEST_CASE(geom3_aabb_contains_union_expand, "[geom3]") {
     REQUIRE(VECMAT_EQ(from_empty.min.x, extra.x, EPSILON));
     REQUIRE(VECMAT_EQ(from_empty.max.z, extra.z, EPSILON));
 }
+
+static vm_obb obb_axis(const vector3 center, const vm_float_t hx, const vm_float_t hy, const vm_float_t hz)
+{
+    vm_obb box;
+    box.center = center;
+    box.axes[0] = v3(VM_F(1.0), VM_F(0.0), VM_F(0.0));
+    box.axes[1] = v3(VM_F(0.0), VM_F(1.0), VM_F(0.0));
+    box.axes[2] = v3(VM_F(0.0), VM_F(0.0), VM_F(1.0));
+    box.extents = v3(hx, hy, hz);
+    return box;
+}
+
+TEST_CASE(geom3_obb_overlap_sat, "[geom3]") {
+    const vm_obb a = obb_axis(v3(VM_F(0.0), VM_F(0.0), VM_F(0.0)), VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    const vm_obb near = obb_axis(v3(VM_F(1.5), VM_F(0.0), VM_F(0.0)), VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    const vm_obb touch = obb_axis(v3(VM_F(2.0), VM_F(0.0), VM_F(0.0)), VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    const vm_obb far = obb_axis(v3(VM_F(3.0), VM_F(0.0), VM_F(0.0)), VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    REQUIRE(vm_geom3_obb_overlap(&a, &near));
+    REQUIRE(vm_geom3_obb_overlap(&a, &touch));
+    REQUIRE(!vm_geom3_obb_overlap(&a, &far));
+
+    /* AABB of the rotated box overlaps A; the oriented boxes do not. */
+    vm_obb diamond = obb_axis(v3(VM_F(2.1), VM_F(2.1), VM_F(0.0)), VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    const vm_float_t s = VECMAT_SQRT(VM_F(0.5));
+    diamond.axes[0] = v3(s, s, VM_F(0.0));
+    diamond.axes[1] = v3(-s, s, VM_F(0.0));
+    diamond.axes[2] = v3(VM_F(0.0), VM_F(0.0), VM_F(1.0));
+    REQUIRE(!vm_geom3_obb_overlap(&a, &diamond));
+
+    vm_obb bad = a;
+    bad.axes[0] = v3(VM_F(0.0), VM_F(0.0), VM_F(0.0));
+    REQUIRE(!vm_geom3_obb_overlap(&a, &bad));
+}
+
+TEST_CASE(geom3_obb_triangle_sat, "[geom3]") {
+    const vm_obb box = obb_axis(v3(VM_F(0.0), VM_F(0.0), VM_F(0.0)), VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    const vector3 a = v3(VM_F(-0.5), VM_F(-0.5), VM_F(0.0));
+    const vector3 b = v3(VM_F(0.5), VM_F(-0.5), VM_F(0.0));
+    const vector3 c = v3(VM_F(0.0), VM_F(0.5), VM_F(0.0));
+    REQUIRE(vm_geom3_obb_triangle(&box, &a, &b, &c));
+
+    const vector3 fa = v3(VM_F(4.0), VM_F(0.0), VM_F(0.0));
+    const vector3 fb = v3(VM_F(5.0), VM_F(0.0), VM_F(0.0));
+    const vector3 fc = v3(VM_F(4.0), VM_F(1.0), VM_F(0.0));
+    REQUIRE(!vm_geom3_obb_triangle(&box, &fa, &fb, &fc));
+
+    const vector3 da = v3(VM_F(0.0), VM_F(0.0), VM_F(0.0));
+    const vector3 db = v3(VM_F(1.0), VM_F(0.0), VM_F(0.0));
+    const vector3 dc = v3(VM_F(2.0), VM_F(0.0), VM_F(0.0));
+    REQUIRE(!vm_geom3_obb_triangle(&box, &da, &db, &dc));
+}

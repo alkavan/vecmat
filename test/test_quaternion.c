@@ -144,3 +144,39 @@ TEST_CASE(quat_from_to_rotates_vector, "[quaternion]") {
     const quaternion flip = quat_from_to(from, opp);
     REQUIRE(vec3_near(quat_rotate_vec3(flip, from), opp, EPSILON));
 }
+
+TEST_CASE(dquat_rigid_transform, "[quaternion]") {
+    const vector3 t = { .x = VM_F(1.0), .y = VM_F(2.0), .z = VM_F(3.0) };
+    const dual_quaternion shift = dquat_from_rt(quat_identity(), t);
+    const vector3 origin = { .x = 0, .y = 0, .z = 0 };
+    REQUIRE(vec3_near(dquat_transform_point(shift, origin), t, EPSILON * VM_F(8.0)));
+
+    const quaternion yaw = quat_from_axis_angle((vector3){ .x = 0, .y = 0, .z = VM_F(1.0) },
+                                                VM_RAD(M_PI_2));
+    const dual_quaternion rigid = dquat_from_rt(yaw, t);
+    const vector3 p = { .x = VM_F(1.0), .y = 0, .z = 0 };
+    const vector3 expect = vec3_add(quat_rotate_vec3(yaw, p), t);
+    REQUIRE(vec3_near(dquat_transform_point(rigid, p), expect, EPSILON * VM_F(8.0)));
+
+    const dual_quaternion a = dquat_from_rt(yaw, t);
+    const dual_quaternion b = dquat_from_rt(quat_identity(), (vector3){ .x = VM_F(4.0), .y = 0, .z = 0 });
+    const vector3 sequential = dquat_transform_point(a, dquat_transform_point(b, p));
+    REQUIRE(vec3_near(dquat_transform_point(dquat_mul(a, b), p), sequential, EPSILON * VM_F(8.0)));
+
+    dual_quaternion scaled = rigid;
+    scaled.real.x *= VM_F(2.0);
+    scaled.real.y *= VM_F(2.0);
+    scaled.real.z *= VM_F(2.0);
+    scaled.real.w *= VM_F(2.0);
+    scaled.dual.x *= VM_F(2.0);
+    scaled.dual.y *= VM_F(2.0);
+    scaled.dual.z *= VM_F(2.0);
+    scaled.dual.w *= VM_F(2.0);
+    const dual_quaternion unit = dquat_normalize(scaled);
+    REQUIRE(VECMAT_EQ(quat_dot(unit.real, unit.real), VM_F(1.0), EPSILON * VM_F(8.0)));
+    REQUIRE(vec3_near(dquat_transform_point(unit, p), expect, EPSILON * VM_F(8.0)));
+
+    /* Hamilton product stays the rotation multiply. */
+    const quaternion prod = quat_mul(yaw, quat_identity());
+    REQUIRE(quat_near(prod, yaw, EPSILON));
+}

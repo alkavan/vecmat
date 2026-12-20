@@ -69,3 +69,60 @@ TEST_CASE(curve_vector_matches_scalar, "[curve]") {
     REQUIRE(VECMAT_EQ(end.x, b2.x, EPSILON));
     REQUIRE(VECMAT_EQ(end.y, b2.y, EPSILON));
 }
+
+TEST_CASE(curve_polyline_length_and_sample, "[curve]") {
+    const vector3 pts[3] = {
+        vec3(VM_F(0.0), VM_F(0.0), VM_F(0.0)),
+        vec3(VM_F(3.0), VM_F(0.0), VM_F(0.0)),
+        vec3(VM_F(3.0), VM_F(4.0), VM_F(0.0))
+    };
+    REQUIRE(VECMAT_EQ(vm_polyline_length(pts, 3), VM_F(7.0), EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(vm_polyline_length(pts, 1), VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(vm_polyline_length(NULL, 3), VM_F(0.0), EPSILON));
+
+    vector3 p;
+    REQUIRE(vm_polyline_sample(&p, pts, 3, VM_F(0.0)));
+    REQUIRE(VECMAT_EQ(p.x, VM_F(0.0), EPSILON));
+    REQUIRE(vm_polyline_sample(&p, pts, 3, VM_F(3.0)));
+    REQUIRE(VECMAT_EQ(p.x, VM_F(3.0), EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(p.y, VM_F(0.0), EPSILON * VM_F(8.0)));
+    REQUIRE(vm_polyline_sample(&p, pts, 3, VM_F(5.0)));
+    REQUIRE(VECMAT_EQ(p.x, VM_F(3.0), EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(p.y, VM_F(2.0), EPSILON * VM_F(8.0)));
+    REQUIRE(vm_polyline_sample(&p, pts, 3, VM_F(20.0)));
+    REQUIRE(VECMAT_EQ(p.y, VM_F(4.0), EPSILON * VM_F(8.0)));
+    REQUIRE(!vm_polyline_sample(&p, pts, 0, VM_F(0.0)));
+}
+
+TEST_CASE(curve_knot_cubic_matches_bezier, "[curve]") {
+    const vm_float_t knots[6] = {
+        VM_F(0.0), VM_F(0.0), VM_F(0.0), VM_F(1.0), VM_F(1.0), VM_F(1.0)
+    };
+    const vm_float_t ctrl[4] = { VM_F(1.0), VM_F(9.0), VM_F(-3.0), VM_F(5.0) };
+    REQUIRE(VECMAT_EQ(vm_knot_cubic(knots, ctrl, VM_F(0.0)), VM_F(1.0), EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(vm_knot_cubic(knots, ctrl, VM_F(1.0)), VM_F(5.0), EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(vm_knot_cubic(knots, ctrl, VM_F(0.5)),
+                      vm_bezier3(ctrl[0], ctrl[1], ctrl[2], ctrl[3], VM_F(0.5)),
+                      EPSILON * VM_F(8.0)));
+
+    const vector3 c3[4] = {
+        vec3(VM_F(0.0), VM_F(0.0), VM_F(0.0)),
+        vec3(VM_F(1.0), VM_F(2.0), VM_F(0.0)),
+        vec3(VM_F(2.0), VM_F(2.0), VM_F(1.0)),
+        vec3(VM_F(3.0), VM_F(0.0), VM_F(1.0))
+    };
+    const vector3 mid = vec3_knot_cubic(knots, c3, VM_F(0.5));
+    const vector3 bez = vec3_bezier3(c3[0], c3[1], c3[2], c3[3], VM_F(0.5));
+    REQUIRE(VECMAT_EQ(mid.x, bez.x, EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(mid.y, bez.y, EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(mid.z, bez.z, EPSILON * VM_F(8.0)));
+
+    const vector2 c2[4] = {
+        vec2(ctrl[0], VM_F(0.0)),
+        vec2(ctrl[1], VM_F(1.0)),
+        vec2(ctrl[2], VM_F(2.0)),
+        vec2(ctrl[3], VM_F(3.0))
+    };
+    const vector2 mid2 = vec2_knot_cubic(knots, c2, VM_F(0.25));
+    REQUIRE(VECMAT_EQ(mid2.x, vm_knot_cubic(knots, ctrl, VM_F(0.25)), EPSILON * VM_F(8.0)));
+}

@@ -687,3 +687,159 @@ vm_aabb vm_geom3_aabb_expand(const vm_aabb *box, const vector3 *p)
     grown.max = vec3_max(box->max, *p);
     return grown;
 }
+
+static bool obb_prepare(const vm_obb *box, vector3 axes[3], vm_float_t extents[3])
+{
+    if (!box) {
+        return false;
+    }
+
+    if (box->extents.x < VM_F(0.0) || box->extents.y < VM_F(0.0) || box->extents.z < VM_F(0.0)) {
+        return false;
+    }
+
+    for (int i = 0; i < 3; ++i) {
+        const vm_float_t len2 = vec3_length_squared(box->axes[i]);
+        if (len2 <= VECMAT_EPSILON) {
+            return false;
+        }
+        axes[i] = vec3_mul_scalar(box->axes[i], VM_F(1.0) / VECMAT_SQRT(len2));
+        extents[i] = box->extents.v[i];
+    }
+
+    return true;
+}
+
+static vm_float_t abs_dot(const vector3 a, const vector3 b)
+{
+    return VECMAT_FABS(vec3_dot(a, b));
+}
+
+static bool sat_separated_obb(const vector3 t, const vector3 axis,
+                              const vector3 a_axes[3], const vm_float_t a_ext[3],
+                              const vector3 b_axes[3], const vm_float_t b_ext[3])
+{
+    const vm_float_t axis_len2 = vec3_length_squared(axis);
+    if (axis_len2 <= VECMAT_EPSILON) {
+        return false;
+    }
+
+    const vector3 n = vec3_mul_scalar(axis, VM_F(1.0) / VECMAT_SQRT(axis_len2));
+    const vm_float_t dist = VECMAT_FABS(vec3_dot(t, n));
+    vm_float_t ra = VM_F(0.0);
+    vm_float_t rb = VM_F(0.0);
+    for (int i = 0; i < 3; ++i) {
+        ra += a_ext[i] * abs_dot(a_axes[i], n);
+        rb += b_ext[i] * abs_dot(b_axes[i], n);
+    }
+
+    return dist > ra + rb;
+}
+
+bool vm_geom3_obb_overlap(const vm_obb *a, const vm_obb *b)
+{
+    vector3 a_axes[3];
+    vector3 b_axes[3];
+    vm_float_t a_ext[3];
+    vm_float_t b_ext[3];
+    if (!obb_prepare(a, a_axes, a_ext) || !obb_prepare(b, b_axes, b_ext)) {
+        return false;
+    }
+
+    const vector3 t = vec3_sub(b->center, a->center);
+
+    for (int i = 0; i < 3; ++i) {
+        if (sat_separated_obb(t, a_axes[i], a_axes, a_ext, b_axes, b_ext)) {
+            return false;
+        }
+        if (sat_separated_obb(t, b_axes[i], a_axes, a_ext, b_axes, b_ext)) {
+            return false;
+        }
+    }
+
+    for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 3; ++j) {
+            const vector3 axis = vec3_cross(a_axes[i], b_axes[j]);
+            if (sat_separated_obb(t, axis, a_axes, a_ext, b_axes, b_ext)) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+static bool sat_separated_tri(const vector3 axis, const vector3 a_axes[3],
+                              const vm_float_t a_ext[3],
+                              const vector3 v0, const vector3 v1, const vector3 v2)
+{
+    const vm_float_t axis_len2 = vec3_length_squared(axis);
+    if (axis_len2 <= VECMAT_EPSILON) {
+        return false;
+    }
+
+    const vector3 n = vec3_mul_scalar(axis, VM_F(1.0) / VECMAT_SQRT(axis_len2));
+    vm_float_t tmin = vec3_dot(v0, n);
+    vm_float_t tmax = tmin;
+    const vm_float_t p1 = vec3_dot(v1, n);
+    const vm_float_t p2 = vec3_dot(v2, n);
+    if (p1 < tmin) {
+        tmin = p1;
+    }
+    if (p1 > tmax) {
+        tmax = p1;
+    }
+    if (p2 < tmin) {
+        tmin = p2;
+    }
+    if (p2 > tmax) {
+        tmax = p2;
+    }
+
+    vm_float_t radius = VM_F(0.0);
+    for (int i = 0; i < 3; ++i) {
+        radius += a_ext[i] * abs_dot(a_axes[i], n);
+    }
+
+    return tmin > radius || tmax < -radius;
+}
+
+bool vm_geom3_obb_triangle(const vm_obb *box,
+                           const vector3 *a, const vector3 *b, const vector3 *c)
+{
+    vector3 axes[3];
+    vm_float_t ext[3];
+    if (!obb_prepare(box, axes, ext) || !a || !b || !c || triangle_degenerate(a, b, c)) {
+        return false;
+    }
+
+    const vector3 v0 = vec3_sub(*a, box->center);
+    const vector3 v1 = vec3_sub(*b, box->center);
+    const vector3 v2 = vec3_sub(*c, box->center);
+    const vector3 e0 = vec3_sub(v1, v0);
+    const vector3 e1 = vec3_sub(v2, v1);
+    const vector3 e2 = vec3_sub(v0, v2);
+
+    for (int i = 0; i < 3; ++i) {
+        if (sat_separated_tri(axes[i], axes, ext, v0, v1, v2)) {
+            return false;
+        }
+    }
+
+    const vector3 normal = vec3_cross(e0, e1);
+    if (sat_separated_tri(normal, axes, ext, v0, v1, v2)) {
+        return false;
+    }
+
+    const vector3 edges[3] = { e0, e1, e2 };
+    for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 3; ++j) {
+            const vector3 axis = vec3_cross(edges[i], axes[j]);
+            if (sat_separated_tri(axis, axes, ext, v0, v1, v2)) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}

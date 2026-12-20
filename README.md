@@ -34,8 +34,8 @@ machine learning, physics, and science.
 - **Radiation** — Planck spectrum, angular quadrature, ray transport, and
   Rosseland diffusion.
 - **Geometry and tensors** — closest point on a triangle, barycentric
-  coordinates, edge and segment gaps, ray hits, triangle AABB, and Voigt-6
-  symmetric-tensor algebra.
+  coordinates, edge and segment gaps, ray hits, triangle AABB, OBB SAT
+  overlap, and Voigt-6 symmetric-tensor algebra.
 - **Batched 3×3** — strided multiply, inverse, polar decomposition, and the
   Voigt double contraction.
 - **Structural scale** — lumped nodal acceleration and Rayleigh damping.

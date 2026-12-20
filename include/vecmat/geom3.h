@@ -7,7 +7,7 @@
 
 /**
  * @file
- * @brief Closest-point, gap, ray, and AABB predicates. No broadphase.
+ * @brief Closest-point, gap, ray, AABB, and OBB predicates. No broadphase.
  * @ingroup vecmat_extras
  *
  * Degenerate input returns `ok = false`. A well-posed miss keeps `ok` true
@@ -15,6 +15,7 @@
  * positive gap. An interior query recovers the barycentric combination.
  * Rays are `origin + t * direction` with `t >= 0`. A plane is
  * `dot(normal, x) = offset`; the normal need not be unit.
+ * An OBB is a center, three axes, and half-extents. Overlap uses SAT.
  */
 
 #include "vecmat/types.h"
@@ -63,6 +64,19 @@ typedef struct {
     vector3 min;
     vector3 max;
 } vm_aabb;
+
+/**
+ * @brief Oriented box. Closed along each local axis.
+ *
+ * `axes[i]` is the direction of local axis `i`. Each axis is normalized
+ * internally. `extents` holds the half-sizes. A zero axis or a negative
+ * extent is degenerate.
+ */
+typedef struct {
+    vector3 center;    /**< Box center. */
+    vector3 axes[3];   /**< Local axes. */
+    vector3 extents;   /**< Half-sizes along `axes[0]`, `axes[1]`, `axes[2]`. */
+} vm_obb;
 
 /**
  * @brief Ray hit. `t` is the smallest nonnegative parameter.
@@ -286,5 +300,34 @@ VEC_API vm_aabb vm_geom3_aabb_union(const vm_aabb *a, const vm_aabb *b);
  * An inverted or null box becomes the point box.
  */
 VEC_API vm_aabb vm_geom3_aabb_expand(const vm_aabb *box, const vector3 *p);
+
+/**
+ * @brief Closed OBB overlap test by the separating-axis theorem.
+ *
+ * Touching faces, edges, or corners count as overlap. A degenerate box
+ * overlaps nothing.
+ *
+ * @param a First oriented box.
+ * @param b Second oriented box.
+ *
+ * @return true when the closed boxes overlap.
+ */
+VEC_API bool vm_geom3_obb_overlap(const vm_obb *a, const vm_obb *b);
+
+/**
+ * @brief Closed OBB-triangle overlap test by the separating-axis theorem.
+ *
+ * Touching counts as overlap. A degenerate box or triangle overlaps
+ * nothing.
+ *
+ * @param box Oriented box.
+ * @param a First triangle vertex.
+ * @param b Second triangle vertex.
+ * @param c Third triangle vertex.
+ *
+ * @return true when the closed box and the triangle overlap.
+ */
+VEC_API bool vm_geom3_obb_triangle(const vm_obb *box,
+                                   const vector3 *a, const vector3 *b, const vector3 *c);
 
 #endif /* VECMAT_GEOM3_H */

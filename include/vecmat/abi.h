@@ -524,6 +524,11 @@
 #define vec3_bezier3 vec3_bezier364
 #define vec3_hermite vec3_hermite64
 #define vec3_catmull_rom vec3_catmull_rom64
+#define vm_polyline_length vm_polyline_length64
+#define vm_polyline_sample vm_polyline_sample64
+#define vm_knot_cubic vm_knot_cubic64
+#define vec2_knot_cubic vec2_knot_cubic64
+#define vec3_knot_cubic vec3_knot_cubic64
 #define vm_gemm vm_gemm64
 #define vm_gemm_ref vm_gemm_ref64
 #define vm_gemm_batch vm_gemm_batch64
@@ -622,6 +627,8 @@
 #define vm_geom3_aabb_contains vm_geom3_aabb_contains64
 #define vm_geom3_aabb_union vm_geom3_aabb_union64
 #define vm_geom3_aabb_expand vm_geom3_aabb_expand64
+#define vm_geom3_obb_overlap vm_geom3_obb_overlap64
+#define vm_geom3_obb_triangle vm_geom3_obb_triangle64
 #define vm_eos_ideal vm_eos_ideal64
 #define vm_eos_stiffened vm_eos_stiffened64
 #define vm_eos_mie vm_eos_mie64
@@ -911,6 +918,10 @@
 #define quat_to_mat3_ptr quat_to_mat3_ptr64
 #define quat_integrate_ptr quat_integrate_ptr64
 #define quat_eq quat_eq64
+#define dquat_from_rt dquat_from_rt64
+#define dquat_mul dquat_mul64
+#define dquat_normalize dquat_normalize64
+#define dquat_transform_point dquat_transform_point64
 #define vm_spmat_init vm_spmat_init64
 #define vm_spmat_free vm_spmat_free64
 #define vm_spmat_from_triplets vm_spmat_from_triplets64
@@ -1689,6 +1700,11 @@
 #define vec3_bezier3 vec3_bezier332
 #define vec3_hermite vec3_hermite32
 #define vec3_catmull_rom vec3_catmull_rom32
+#define vm_polyline_length vm_polyline_length32
+#define vm_polyline_sample vm_polyline_sample32
+#define vm_knot_cubic vm_knot_cubic32
+#define vec2_knot_cubic vec2_knot_cubic32
+#define vec3_knot_cubic vec3_knot_cubic32
 #define vm_gemm vm_gemm32
 #define vm_gemm_ref vm_gemm_ref32
 #define vm_gemm_batch vm_gemm_batch32
@@ -1787,6 +1803,8 @@
 #define vm_geom3_aabb_contains vm_geom3_aabb_contains32
 #define vm_geom3_aabb_union vm_geom3_aabb_union32
 #define vm_geom3_aabb_expand vm_geom3_aabb_expand32
+#define vm_geom3_obb_overlap vm_geom3_obb_overlap32
+#define vm_geom3_obb_triangle vm_geom3_obb_triangle32
 #define vm_eos_ideal vm_eos_ideal32
 #define vm_eos_stiffened vm_eos_stiffened32
 #define vm_eos_mie vm_eos_mie32
@@ -2076,6 +2094,10 @@
 #define quat_to_mat3_ptr quat_to_mat3_ptr32
 #define quat_integrate_ptr quat_integrate_ptr32
 #define quat_eq quat_eq32
+#define dquat_from_rt dquat_from_rt32
+#define dquat_mul dquat_mul32
+#define dquat_normalize dquat_normalize32
+#define dquat_transform_point dquat_transform_point32
 #define vm_spmat_init vm_spmat_init32
 #define vm_spmat_free vm_spmat_free32
 #define vm_spmat_from_triplets vm_spmat_from_triplets32

@@ -184,3 +184,63 @@ quaternion quat_from_to(const vector3 from, const vector3 to)
     quat_from_to_ptr(&res, &from, &to);
     return res;
 }
+
+static quaternion quat_add(const quaternion a, const quaternion b)
+{
+    quaternion r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    r.w = a.w + b.w;
+    return r;
+}
+
+static quaternion quat_scale(const quaternion q, const vm_float_t s)
+{
+    quaternion r;
+    r.x = q.x * s;
+    r.y = q.y * s;
+    r.z = q.z * s;
+    r.w = q.w * s;
+    return r;
+}
+
+dual_quaternion dquat_from_rt(const quaternion rotation, const vector3 translation)
+{
+    dual_quaternion q;
+    q.real = quat_normalize(rotation);
+    const quaternion t = { .x = translation.x, .y = translation.y, .z = translation.z, .w = VM_F(0.0) };
+    q.dual = quat_scale(quat_mul(t, q.real), VM_F(0.5));
+    return q;
+}
+
+dual_quaternion dquat_mul(const dual_quaternion a, const dual_quaternion b)
+{
+    dual_quaternion q;
+    q.real = quat_mul(a.real, b.real);
+    q.dual = quat_add(quat_mul(a.real, b.dual), quat_mul(a.dual, b.real));
+    return q;
+}
+
+dual_quaternion dquat_normalize(const dual_quaternion q)
+{
+    const vm_float_t mag = VECMAT_SQRT(quat_dot(q.real, q.real));
+    if (mag <= VM_F(0.0)) {
+        return q;
+    }
+
+    dual_quaternion n;
+    const vm_float_t inv = VM_F(1.0) / mag;
+    n.real = quat_scale(q.real, inv);
+    n.dual = quat_scale(q.dual, inv);
+    n.dual = quat_add(n.dual, quat_scale(n.real, -quat_dot(n.real, n.dual)));
+    return n;
+}
+
+vector3 dquat_transform_point(const dual_quaternion q, const vector3 p)
+{
+    const dual_quaternion n = dquat_normalize(q);
+    const quaternion tq = quat_scale(quat_mul(n.dual, quat_conjugate(n.real)), VM_F(2.0));
+    const vector3 rotated = quat_rotate_vec3(n.real, p);
+    return vec3(rotated.x + tq.x, rotated.y + tq.y, rotated.z + tq.z);
+}

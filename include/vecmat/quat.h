@@ -7,8 +7,11 @@
 
 /**
  * @file
- * @brief Rotation quaternions (value and `_ptr`). Unsuffixed angles are radians.
+ * @brief Rotation quaternions and dual-quaternion rigid transforms.
  * @ingroup vecmat_core
+ *
+ * Unsuffixed angles are radians. A dual quaternion stores a rotation and a
+ * translation. `quat_mul` stays the Hamilton product of two rotations.
  */
 
 #include "vecmat/types.h"
@@ -592,6 +595,64 @@ static inline bool quat_eq_ptr(const quaternion *a, const quaternion *b)
 {
     return quat_eq(*a, *b);
 }
+
+/**
+ * @brief Rigid transform as a dual quaternion.
+ *
+ * `real` is the rotation. `dual` is `½ t r` for translation `t`.
+ */
+typedef struct {
+    quaternion real;  /**< Rotation part. */
+    quaternion dual;  /**< Dual part, `½ t r`. */
+} dual_quaternion;
+
+/**
+ * @brief Dual quaternion from a rotation and a translation.
+ *
+ * The rotation is normalized first. The rigid map is rotate, then
+ * translate.
+ *
+ * @param rotation Rotation quaternion.
+ * @param translation Translation applied after the rotation.
+ *
+ * @return Dual quaternion of that rigid transform.
+ */
+VEC_API dual_quaternion dquat_from_rt(quaternion rotation, vector3 translation);
+
+/**
+ * @brief Dual-quaternion product `a * b`.
+ *
+ * Applies `b`, then `a`. This is not `quat_mul`.
+ *
+ * @param a Left dual quaternion.
+ * @param b Right dual quaternion.
+ *
+ * @return Product dual quaternion.
+ */
+VEC_API dual_quaternion dquat_mul(dual_quaternion a, dual_quaternion b);
+
+/**
+ * @brief Unit dual quaternion of the same rigid transform.
+ *
+ * A zero real part is copied unchanged.
+ *
+ * @param q Input dual quaternion.
+ *
+ * @return Normalized dual quaternion.
+ */
+VEC_API dual_quaternion dquat_normalize(dual_quaternion q);
+
+/**
+ * @brief Applies a dual-quaternion rigid transform to a point.
+ *
+ * The dual quaternion is normalized first.
+ *
+ * @param q Rigid transform.
+ * @param p Input point.
+ *
+ * @return Transformed point.
+ */
+VEC_API vector3 dquat_transform_point(dual_quaternion q, vector3 p);
 
 /** @} */
 
