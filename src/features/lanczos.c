@@ -131,7 +131,7 @@ static bool ws_alloc(lanczos_ws *ws, const int n, const int m)
 }
 
 /**
- * @brief Unit vector in column `col`, orthogonal to columns `0 .. nprev-1`.
+ * @brief Unit vector in column `col`, orthogonal to columns `0..nprev-1`.
  */
 static bool seed_column(lanczos_ws *ws, const int col, const int nprev)
 {

@@ -34,8 +34,8 @@ machine learning, physics, and science.
 - **Radiation** — Planck spectrum, angular quadrature, ray transport, and
   Rosseland diffusion.
 - **Geometry and tensors** — closest point on a triangle, barycentric
-  coordinates, edge and segment gaps, ray hits, triangle AABB, OBB SAT
-  overlap, and Voigt-6 symmetric-tensor algebra.
+  coordinates, edge and segment gaps, ray hits, triangle AABB, OBB SAT overlap,
+  and Voigt-6 symmetric-tensor algebra.
 - **Batched 3×3** — strided multiply, inverse, polar decomposition, and the
   Voigt double contraction.
 - **Structural scale** — lumped nodal acceleration and Rayleigh damping.
@@ -132,10 +132,15 @@ other headers include `types.h`.
 - Float vectors: 2D, 3D, 4D (`vector2` / `vector3` / `vector4`).
 - Integer vectors: same sizes (`vector2i` / `vector3i` / `vector4i`).
 - Float and integer matrices: 2×2, 3×3, 4×4.
-- Quaternions for rotation.
+- Quaternions for rotation. Dual quaternions store a rigid transform
+  (`dual_quaternion`, `dquat_from_rt`, `dquat_mul`, `dquat_normalize`,
+  `dquat_transform_point`).
 - Easing functions for animation-style interpolation (`vm_smoothstep`, `vm_quadratic_ease_in`,
   and the rest of `easing.h`). The unsuffixed names are deprecated wrappers for this release.
-- One-segment curves: quadratic and cubic Bézier, Hermite, and Catmull-Rom (`curve.h`).
+- One-segment curves: quadratic and cubic Bézier, Hermite, and Catmull-Rom.
+  Polyline arc-length (`vm_polyline_length`, `vm_polyline_sample`) and one
+  cubic knot span (`vm_knot_cubic`, `vec2_knot_cubic`, `vec3_knot_cubic`)
+  (`curve.h`).
 - Clip-space presets for OpenGL (`RH_NO`), Vulkan (`RH_ZO`) and Direct3D (`LH_ZO`).
 
 ### Two ways to call everything
@@ -394,3 +399,8 @@ and `VECMAT_GEMM_THREADS` are environment variables, not CMake options.
 * [Basic usage](doc/basic-usage.md) — include, values, and an affine model matrix.
 * [Vector usage](doc/vector-usage.md) — constructors, slide / reflect, a particle step.
 * [Matrix usage](doc/matrix-usage.md) — column-major layout, `mat4_trs`, a camera.
+* [Explicit mechanics](doc/explicit.md) — strain, Hooke, geometry, and batch 3×3.
+* [Hydrodynamics](doc/hydro.md) — EOS, one-cell hydro, projection, and MAC.
+* [Bernoulli](doc/bernoulli.md) — continuity and streamline pressure.
+* [Radiation](doc/radiation.md) — Planck, quadrature, transport, and diffusion.
+* [Comments](doc/comments.md) — public comment order.

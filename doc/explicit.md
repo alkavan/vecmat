@@ -43,6 +43,8 @@ Closest point and gap predicates. Degenerate input returns `ok = false`.
 - `vm_geom3_point_triangle_gap` is signed
 - `vm_geom3_edge_edge` includes the parallel case
 - `vm_geom3_aabb_triangle` and `vm_geom3_aabb_overlap`
+- `vm_geom3_obb_overlap` and `vm_geom3_obb_triangle` are closed SAT tests.
+  Touching counts as overlap. A degenerate box or triangle overlaps nothing.
 - `vm_geom3_aabb_contains`, `vm_geom3_aabb_union`, `vm_geom3_aabb_expand`
 - `vm_geom3_cell_index` maps a point into an existing grid
 - `vm_geom3_point_plane` is the signed distance to `dot(n, x) = offset`
