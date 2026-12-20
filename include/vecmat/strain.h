@@ -7,13 +7,14 @@
 
 /**
  * @file
- * @brief Continuum strain measures and isotropic Hooke stress.
+ * @brief Continuum strain measures, isotropic Hooke stress, and a J2 return.
  * @ingroup vecmat_extras
  *
  * Right Cauchy–Green \f$C = F^T F\f$, Green–Lagrange \f$E = \tfrac12(C - I)\f$,
  * Almansi \f$e = \tfrac12(I - b^{-1})\f$ with \f$b = F F^T\f$, and logarithmic
  * strain from the stretches of the right stretch \f$U\f$. Strain measures
  * return `matrix3`. Isotropic Hooke maps a Voigt-6 strain to stress.
+ * The J2 return maps that trial stress onto the von Mises surface.
  */
 
 #include "vecmat/types.h"
@@ -96,5 +97,25 @@ VEC_API bool vm_strain_rotation_to_quat(quaternion *q, const matrix3 *R);
  * @return Cauchy stress as Voigt-6. Zero if `eps` is NULL.
  */
 VEC_API vm_sym3 vm_hooke_isotropic(const vm_sym3 *eps, vm_float_t lambda, vm_float_t mu);
+
+/**
+ * @brief J2 radial return of isotropic Hooke trial stress.
+ *
+ * Trial stress is `vm_hooke_isotropic`. The von Mises equivalent is
+ * \f$q = \sqrt{3 J_2}\f$. When \f$q \le \sigma_Y\f$ the trial stress is
+ * returned. Otherwise the deviator is scaled onto the yield surface and
+ * the hydrostatic part is kept. Perfect plasticity: no hardening and no
+ * plastic-strain state. `eps` is Voigt-6 strain with tensor shear.
+ *
+ * @param eps Voigt-6 strain.
+ * @param lambda First Lamé parameter.
+ * @param mu Shear modulus. Must be positive.
+ * @param yield Yield stress \f$\sigma_Y\f$. Must be positive.
+ *
+ * @return Returned Cauchy stress as Voigt-6. Zero if `eps` is NULL, or if
+ * `mu` or `yield` is not positive.
+ */
+VEC_API vm_sym3 vm_j2_return(const vm_sym3 *eps, vm_float_t lambda,
+                             vm_float_t mu, vm_float_t yield);
 
 #endif /* VECMAT_STRAIN_H */

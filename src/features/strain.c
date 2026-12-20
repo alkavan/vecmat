@@ -132,3 +132,34 @@ vm_sym3 vm_hooke_isotropic(const vm_sym3 *eps, const vm_float_t lambda, const vm
 
     return s;
 }
+
+vm_sym3 vm_j2_return(const vm_sym3 *eps, const vm_float_t lambda,
+                     const vm_float_t mu, const vm_float_t yield)
+{
+    vm_sym3 s;
+    for (int i = 0; i < 6; ++i) {
+        s.c[i] = VM_F(0.0);
+    }
+
+    if (!eps || mu <= VM_F(0.0) || yield <= VM_F(0.0)) {
+        return s;
+    }
+
+    const vm_sym3 trial = vm_hooke_isotropic(eps, lambda, mu);
+    vm_float_t J2 = VM_F(0.0);
+    vm_sym3_invariants(&trial, NULL, &J2, NULL);
+    const vm_float_t q = VECMAT_SQRT(VM_F(3.0) * J2);
+
+    if (q <= yield) {
+        return trial;
+    }
+
+    const vm_sym3 dev = vm_sym3_deviator(&trial);
+    vm_sym3 returned = vm_sym3_scale(&dev, yield / q);
+    const vm_float_t p = vm_sym3_hydrostatic(&trial);
+    returned.xx += p;
+    returned.yy += p;
+    returned.zz += p;
+
+    return returned;
+}

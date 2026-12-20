@@ -34,6 +34,10 @@ A pure rotation has zero Green–Lagrange strain. `ln(λ I) = ln(λ) I`.
 - `vm_hooke_isotropic` is `σ = λ (tr ε) I + 2 μ ε` from Voigt-6 strain.
   Shear is tensor shear. `vm_hydro_viscous` applies the same combination
   to a strain rate.
+- `vm_j2_return` is the J2 radial return of that trial stress. When
+  `q = √(3 J₂)` is at most the yield stress the trial stress is kept.
+  Otherwise the deviator is scaled onto the von Mises surface and the
+  hydrostatic part is unchanged. Perfect plasticity. No mesh, no solver.
 
 ## Geometry
 

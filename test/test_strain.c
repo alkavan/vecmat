@@ -173,3 +173,109 @@ TEST_CASE(hooke_isotropic_from_green_lagrange, "[strain]") {
     REQUIRE(VECMAT_EQ(s.xx, lambda * tr + VM_F(2.0) * mu * eps.xx, EPSILON * VM_F(16.0)));
     REQUIRE(VECMAT_EQ(s.yy, lambda * tr + VM_F(2.0) * mu * eps.yy, EPSILON * VM_F(16.0)));
 }
+
+static int near_sym(const vm_sym3 *a, const vm_sym3 *b, const vm_float_t tol)
+{
+    for (int i = 0; i < 6; ++i) {
+        if (!VECMAT_EQ(a->c[i], b->c[i], tol)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static vm_float_t von_mises(const vm_sym3 *s)
+{
+    vm_float_t J2 = VM_F(0.0);
+    vm_sym3_invariants(s, NULL, &J2, NULL);
+    return VECMAT_SQRT(VM_F(3.0) * J2);
+}
+
+TEST_CASE(j2_return_elastic_matches_hooke, "[strain]") {
+    vm_sym3 eps = voigt_zero();
+    eps.xx = VM_F(0.001);
+    const vm_float_t lambda = VM_F(3.0);
+    const vm_float_t mu = VM_F(2.0);
+    const vm_float_t yield = VM_F(10.0);
+    const vm_sym3 trial = vm_hooke_isotropic(&eps, lambda, mu);
+    REQUIRE(von_mises(&trial) < yield);
+    const vm_sym3 s = vm_j2_return(&eps, lambda, mu, yield);
+    REQUIRE(near_sym(&s, &trial, EPSILON * VM_F(16.0)));
+}
+
+TEST_CASE(j2_return_uniaxial_plastic, "[strain]") {
+    /* Large uniaxial strain. After return, q equals the yield stress
+       and the hydrostatic part of the trial stress is kept. */
+    vm_sym3 eps = voigt_zero();
+    eps.xx = VM_F(0.05);
+    const vm_float_t lambda = VM_F(3.0);
+    const vm_float_t mu = VM_F(2.0);
+    const vm_float_t yield = VM_F(0.05);
+    const vm_sym3 trial = vm_hooke_isotropic(&eps, lambda, mu);
+    REQUIRE(von_mises(&trial) > yield);
+    const vm_sym3 s = vm_j2_return(&eps, lambda, mu, yield);
+    REQUIRE(VECMAT_EQ(von_mises(&s), yield, EPSILON * VM_F(32.0)));
+    REQUIRE(VECMAT_EQ(vm_sym3_hydrostatic(&s), vm_sym3_hydrostatic(&trial),
+                      EPSILON * VM_F(32.0)));
+}
+
+TEST_CASE(j2_return_pure_shear, "[strain]") {
+    /* Tensor shear: trial σ_xy = 2 μ g, q = √3 |σ_xy|. After return
+       |σ_xy| = yield / √3. */
+    vm_sym3 eps = voigt_zero();
+    const vm_float_t g = VM_F(0.04);
+    eps.xy = g;
+    const vm_float_t mu = VM_F(2.5);
+    const vm_float_t yield = VM_F(0.1);
+    const vm_sym3 trial = vm_hooke_isotropic(&eps, VM_F(1.0), mu);
+    REQUIRE(von_mises(&trial) > yield);
+    const vm_sym3 s = vm_j2_return(&eps, VM_F(1.0), mu, yield);
+    const vm_float_t tau = yield / VECMAT_SQRT(VM_F(3.0));
+    REQUIRE(VECMAT_EQ(s.xy, tau, EPSILON * VM_F(32.0)));
+    REQUIRE(VECMAT_EQ(s.xx, VM_F(0.0), EPSILON * VM_F(16.0)));
+    REQUIRE(VECMAT_EQ(s.yy, VM_F(0.0), EPSILON * VM_F(16.0)));
+    REQUIRE(VECMAT_EQ(s.zz, VM_F(0.0), EPSILON * VM_F(16.0)));
+    REQUIRE(VECMAT_EQ(von_mises(&s), yield, EPSILON * VM_F(32.0)));
+}
+
+TEST_CASE(j2_return_hydrostatic_stays_elastic, "[strain]") {
+    /* Hydrostatic strain has q = 0, so the return is Hooke. */
+    vm_sym3 eps = voigt_zero();
+    eps.xx = eps.yy = eps.zz = VM_F(0.02);
+    const vm_float_t lambda = VM_F(4.0);
+    const vm_float_t mu = VM_F(1.5);
+    const vm_sym3 trial = vm_hooke_isotropic(&eps, lambda, mu);
+    REQUIRE(VECMAT_EQ(von_mises(&trial), VM_F(0.0), EPSILON * VM_F(16.0)));
+    const vm_sym3 s = vm_j2_return(&eps, lambda, mu, VM_F(0.01));
+    REQUIRE(near_sym(&s, &trial, EPSILON * VM_F(16.0)));
+}
+
+TEST_CASE(j2_return_from_green_lagrange, "[strain]") {
+    const matrix3 F = diag3(VM_F(1.08), VM_F(1.0), VM_F(1.0));
+    const matrix3 E = vm_strain_green_lagrange(&F);
+    const vm_sym3 eps = vm_sym3_from_mat3(&E);
+    const vm_float_t lambda = VM_F(4.0);
+    const vm_float_t mu = VM_F(1.5);
+    const vm_float_t yield = VM_F(0.05);
+    const vm_sym3 trial = vm_hooke_isotropic(&eps, lambda, mu);
+    REQUIRE(von_mises(&trial) > yield);
+    const vm_sym3 s = vm_j2_return(&eps, lambda, mu, yield);
+    REQUIRE(VECMAT_EQ(von_mises(&s), yield, EPSILON * VM_F(64.0)));
+    REQUIRE(VECMAT_EQ(vm_sym3_hydrostatic(&s), vm_sym3_hydrostatic(&trial),
+                      EPSILON * VM_F(32.0)));
+}
+
+TEST_CASE(j2_return_null_is_zero, "[strain]") {
+    const vm_sym3 s = vm_j2_return(NULL, VM_F(3.0), VM_F(2.0), VM_F(1.0));
+    REQUIRE(VECMAT_EQ(s.xx, VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(s.xy, VM_F(0.0), EPSILON));
+}
+
+TEST_CASE(j2_return_rejects_nonpositive_mu_or_yield, "[strain]") {
+    vm_sym3 eps = voigt_zero();
+    eps.xx = VM_F(0.01);
+    const vm_sym3 bad_mu = vm_j2_return(&eps, VM_F(3.0), VM_F(0.0), VM_F(1.0));
+    const vm_sym3 bad_yield = vm_j2_return(&eps, VM_F(3.0), VM_F(2.0), VM_F(-1.0));
+    REQUIRE(VECMAT_EQ(bad_mu.xx, VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(bad_yield.xx, VM_F(0.0), EPSILON));
+}
