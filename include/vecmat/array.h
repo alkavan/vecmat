@@ -7,7 +7,8 @@
 
 /**
  * @file
- * @brief Scalar loops on contiguous `vm_float_t` buffers.
+ * @brief Scalar loops on contiguous `vm_float_t` buffers, including
+ * `vm_axpy`, `vm_scal`, `vm_copy`, `vm_iamax`, `vm_nrm2`, and `vm_asum`.
  * @ingroup vecmat_extras
  *
  * These rules apply to every function in this file. `n <= 0` reads and
@@ -105,6 +106,43 @@ VEC_API void vm_array_fma(vm_float_t *res, const vm_float_t *a,
  * @param n     Element count. `n <= 0` is a no-op.
  */
 VEC_API void vm_axpy(vm_float_t *y, vm_float_t alpha, const vm_float_t *x, int n);
+
+/**
+ * @brief `x[i] *= alpha`.
+ *
+ * `alpha == 1` still writes. `n <= 0` or a null `x` is a no-op.
+ *
+ * @param x     Input and output; length `n`.
+ * @param alpha Scale applied to `x`.
+ * @param n     Element count. `n <= 0` is a no-op.
+ */
+VEC_API void vm_scal(vm_float_t *x, vm_float_t alpha, int n);
+
+/**
+ * @brief `y[i] = x[i]`.
+ *
+ * `y` may exactly alias `x`. A partial overlap is caller error.
+ * `n <= 0` or a null pointer is a no-op.
+ *
+ * @param y Output; length `n`. May exactly alias `x`.
+ * @param x Input; length `n`.
+ * @param n Element count. `n <= 0` is a no-op.
+ */
+VEC_API void vm_copy(vm_float_t *y, const vm_float_t *x, int n);
+
+/**
+ * @brief Index of the first maximum `|x[i]|`.
+ *
+ * The index is 0-based. A NaN is skipped. An infinity is larger than every
+ * finite value. Ties keep the earlier index. `n <= 0`, a null `x`, or an
+ * all-NaN buffer returns `-1` and does not read past a missing pointer.
+ *
+ * @param x Input; length `n`.
+ * @param n Element count.
+ *
+ * @return 0-based index, or `-1` when no finite or infinite value was seen.
+ */
+VEC_API int vm_iamax(const vm_float_t *x, int n);
 
 /**
  * @brief Euclidean norm of `x`, scaled so a finite result does not overflow early.

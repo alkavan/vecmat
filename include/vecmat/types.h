@@ -366,7 +366,7 @@ typedef struct {
 } vm_spmat;
 
 /**
- * @brief Iteration stats from `vm_cg` / `vm_bicgstab`.
+ * @brief Iteration stats from `vm_cg` / `vm_bicgstab` / `vm_gmres`.
  */
 typedef struct {
     int iters;           /**< Iterations performed */
@@ -377,14 +377,16 @@ typedef struct {
 /**
  * @brief Left preconditioner for the Krylov solvers.
  *
- * `IC0` is incomplete Cholesky with no fill. On breakdown the solver
- * falls back to Jacobi for that call.
+ * `IC0` is incomplete Cholesky with no fill. `ILU0` is incomplete LU with
+ * no fill. On IC0 or ILU0 breakdown the solver falls back to Jacobi for
+ * that call.
  */
 typedef enum {
     VM_KSP_PREC_NONE   = 0,  /**< No preconditioning */
     VM_KSP_PREC_JACOBI = 1,  /**< Diagonal (Jacobi) scaling */
     VM_KSP_PREC_SSOR   = 2,  /**< Symmetric successive over-relaxation */
-    VM_KSP_PREC_IC0    = 3   /**< Incomplete Cholesky, zero fill */
+    VM_KSP_PREC_IC0    = 3,  /**< Incomplete Cholesky, zero fill */
+    VM_KSP_PREC_ILU0   = 4   /**< Incomplete LU, zero fill */
 } vm_ksp_prec_t;
 
 /**

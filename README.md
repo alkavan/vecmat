@@ -9,7 +9,7 @@ machine learning, physics, and science.
 * Clip-space (OpenGL, Vulkan, D3D)
 * Dense algebra and GEMM
 * Softmax, SiLU, and RMSNorm
-* Sparse and dense solvers
+* Sparse and dense solvers, including GMRES and a tridiagonal solve
 * Lanczos, spectral spacing, uniform and normal draws, GOE/GUE, and FFT
 * Integrators
 

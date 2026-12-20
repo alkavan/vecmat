@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ALKONTEK <git@alkontek.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 #include <vecmat.h>
@@ -287,7 +288,7 @@ typedef struct {
 /**
  * @brief Free IC(0) factor data.
  *
- * @param ic IC(0) handle (may be NULL).
+ * @param ic IC(0) handle (can be NULL).
  */
 static void ic0_free(vm_ic0 *ic)
 {
@@ -454,20 +455,213 @@ static void ic0_apply(vm_float_t *z, const vm_ic0 *ic, const vm_float_t *r, vm_f
 }
 
 /**
- * @brief Left preconditioner for iterative solvers (CG / BiCGSTAB).
+ * @brief Incomplete LU ILU(0) factor for preconditioning.
  */
 typedef struct {
-    vm_ksp_prec_t kind;  /**< NONE, JACOBI, SSOR, or IC0 */
+    vm_spmat LU; /**< Combined L\\U factor in CSR (A ≈ L U) */
+    int *diag;   /**< Index of diagonal entry in each row of LU */
+    bool ok;     /**< true if factorization succeeded */
+} vm_ilu0;
+
+/**
+ * @brief Free ILU(0) factor data.
+ *
+ * @param ilu ILU(0) handle (can be NULL).
+ */
+static void ilu0_free(vm_ilu0 *ilu)
+{
+    if (!ilu) {
+        return;
+    }
+    vm_spmat_free(&ilu->LU);
+    free(ilu->diag);
+    ilu->diag = NULL;
+    ilu->ok = false;
+}
+
+/**
+ * @brief Find column `col` in CSR row `row`. Columns in a row are sorted.
+ *
+ * @param A CSR matrix.
+ * @param row Row index.
+ * @param col Column index.
+ * @return Index into `A->col` / `A->val`, or -1 when missing.
+ */
+static int csr_find(const vm_spmat *A, const int row, const int col)
+{
+    int lo = A->row_ptr[row];
+    int hi = A->row_ptr[row + 1];
+    while (lo < hi) {
+        const int mid = lo + (hi - lo) / 2;
+        if (A->col[mid] == col) {
+            return mid;
+        }
+        if (A->col[mid] < col) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    return -1;
+}
+
+/**
+ * @brief Build incomplete LU ILU(0) factor of A.
+ *
+ * @param ilu Output ILU(0) handle.
+ * @param A CSR matrix with a full diagonal and sorted columns.
+ * @return true on success, false on breakdown or error.
+ */
+static bool ilu0_factor(vm_ilu0 *ilu, const vm_spmat *A)
+{
+    vm_spmat_init(&ilu->LU);
+    ilu->diag = NULL;
+    ilu->ok = false;
+    if (!A || !A->row_ptr || A->n <= 0) {
+        return false;
+    }
+
+    const int n = A->n;
+    const int nnz = A->nnz;
+    int *row_ptr = (int *)malloc(((size_t)n + 1u) * sizeof(int));
+    int *col = NULL;
+    vm_float_t *val = NULL;
+    int *diag = (int *)malloc((size_t)n * sizeof(int));
+
+    if (nnz > 0) {
+        col = (int *)malloc((size_t)nnz * sizeof(int));
+        val = (vm_float_t *)malloc((size_t)nnz * sizeof(vm_float_t));
+    }
+
+    if (!row_ptr || !diag || (nnz > 0 && (!col || !val))) {
+        free(row_ptr);
+        free(col);
+        free(val);
+        free(diag);
+        return false;
+    }
+
+    memcpy(row_ptr, A->row_ptr, ((size_t)n + 1u) * sizeof(int));
+    if (nnz > 0) {
+        memcpy(col, A->col, (size_t)nnz * sizeof(int));
+        memcpy(val, A->val, (size_t)nnz * sizeof(vm_float_t));
+    }
+
+    for (int i = 0; i < n; ++i) {
+        diag[i] = -1;
+        const int end = row_ptr[i + 1];
+        for (int k = row_ptr[i]; k < end; ++k) {
+            if (col[k] == i) {
+                diag[i] = k;
+                break;
+            }
+        }
+
+        if (diag[i] < 0) {
+            free(row_ptr);
+            free(col);
+            free(val);
+            free(diag);
+            return false;
+        }
+    }
+
+    ilu->LU.n = n;
+    ilu->LU.nnz = nnz;
+    ilu->LU.row_ptr = row_ptr;
+    ilu->LU.col = col;
+    ilu->LU.val = val;
+    ilu->diag = diag;
+
+    for (int i = 0; i < n; ++i) {
+        const int i_end = row_ptr[i + 1];
+        for (int p = row_ptr[i]; p < i_end; ++p) {
+            const int k = col[p];
+            if (k >= i) {
+                break;
+            }
+
+            const vm_float_t ukk = val[diag[k]];
+            if (VECMAT_FABS(ukk) <= VECMAT_EPSILON) {
+                ilu0_free(ilu);
+                return false;
+            }
+
+            val[p] /= ukk;
+            const vm_float_t lik = val[p];
+            const int k_end = row_ptr[k + 1];
+            for (int q = diag[k] + 1; q < k_end; ++q) {
+                const int j = col[q];
+                const int found = csr_find(&ilu->LU, i, j);
+                if (found >= 0) {
+                    val[found] -= lik * val[q];
+                }
+            }
+        }
+        if (VECMAT_FABS(val[diag[i]]) <= VECMAT_EPSILON) {
+            ilu0_free(ilu);
+            return false;
+        }
+    }
+
+    ilu->ok = true;
+    return true;
+}
+
+/**
+ * @brief Apply ILU(0): solve L U z = r.
+ *
+ * @param z Output vector.
+ * @param ilu ILU(0) factor.
+ * @param r Residual.
+ * @param tmp Workspace (length n).
+ */
+static void ilu0_apply(vm_float_t *z, const vm_ilu0 *ilu, const vm_float_t *r, vm_float_t *tmp)
+{
+    const vm_spmat *LU = &ilu->LU;
+    const int n = LU->n;
+
+    for (int i = 0; i < n; ++i) {
+        vm_float_t s = r[i];
+        const int end = LU->row_ptr[i + 1];
+        for (int k = LU->row_ptr[i]; k < end; ++k) {
+            const int j = LU->col[k];
+            if (j < i) {
+                s -= LU->val[k] * tmp[j];
+            }
+        }
+        tmp[i] = s;
+    }
+
+    for (int i = n - 1; i >= 0; --i) {
+        vm_float_t s = tmp[i];
+        const int end = LU->row_ptr[i + 1];
+        for (int k = LU->row_ptr[i]; k < end; ++k) {
+            const int j = LU->col[k];
+            if (j > i) {
+                s -= LU->val[k] * z[j];
+            }
+        }
+        z[i] = s / LU->val[ilu->diag[i]];
+    }
+}
+
+/**
+ * @brief Left preconditioner for iterative solvers (CG / BiCGSTAB / GMRES).
+ */
+typedef struct {
+    vm_ksp_prec_t kind;  /**< NONE, JACOBI, SSOR, IC0, or ILU0 */
     const vm_spmat *A;   /**< matrix being preconditioned (not owned) */
-    vm_float_t *diag;    /**< diagonal of A (Jacobi / SSOR / IC0 fallback) */
-    vm_float_t *tmp;     /**< workspace for SSOR / IC0 (length A->n) */
+    vm_float_t *diag;    /**< diagonal of A (Jacobi / SSOR / IC0 / ILU0 fallback) */
+    vm_float_t *tmp;     /**< workspace for SSOR / IC0 / ILU0 (length A->n) */
     vm_ic0 ic;           /**< IC(0) factor when kind is IC0 */
+    vm_ilu0 ilu;         /**< ILU(0) factor when kind is ILU0 */
 } vm_prec;
 
 /**
  * @brief Free preconditioner data.
  *
- * @param p Preconditioner (may be NULL).
+ * @param p Preconditioner (can be NULL).
  */
 static void prec_free(vm_prec *p)
 {
@@ -477,6 +671,7 @@ static void prec_free(vm_prec *p)
     free(p->diag);
     free(p->tmp);
     ic0_free(&p->ic);
+    ilu0_free(&p->ilu);
     p->diag = NULL;
     p->tmp = NULL;
 }
@@ -484,11 +679,11 @@ static void prec_free(vm_prec *p)
 /**
  * @brief Set up a left preconditioner for A.
  *
- * IC(0) breakdown falls back to Jacobi.
+ * IC(0) or ILU(0) breakdown falls back to Jacobi.
  *
  * @param p Output preconditioner.
  * @param A CSR matrix.
- * @param kind NONE, JACOBI, SSOR, or IC0.
+ * @param kind NONE, JACOBI, SSOR, IC0, or ILU0.
  * @return true on success, false on allocation/setup failure.
  */
 static bool prec_setup(vm_prec *p, const vm_spmat *A, const vm_ksp_prec_t kind)
@@ -497,6 +692,7 @@ static bool prec_setup(vm_prec *p, const vm_spmat *A, const vm_ksp_prec_t kind)
     p->kind = VM_KSP_PREC_NONE;
     p->A = A;
     vm_spmat_init(&p->ic.L);
+    vm_spmat_init(&p->ilu.LU);
     if (kind == VM_KSP_PREC_NONE) {
         return true;
     }
@@ -529,7 +725,12 @@ static bool prec_setup(vm_prec *p, const vm_spmat *A, const vm_ksp_prec_t kind)
         return true;
     }
 
-    /* IC(0) breakdown → Jacobi */
+    if (kind == VM_KSP_PREC_ILU0 && ilu0_factor(&p->ilu, A)) {
+        p->kind = VM_KSP_PREC_ILU0;
+        return true;
+    }
+
+    /* IC(0) or ILU(0) breakdown → Jacobi */
     p->kind = VM_KSP_PREC_JACOBI;
     return true;
 }
@@ -554,6 +755,9 @@ static void prec_apply(vm_float_t *z, const vm_prec *p, const vm_float_t *r)
     case VM_KSP_PREC_IC0:
         ic0_apply(z, &p->ic, r, p->tmp);
         break;
+    case VM_KSP_PREC_ILU0:
+        ilu0_apply(z, &p->ilu, r, p->tmp);
+        break;
     default:
         vec_copy(z, r, n);
         break;
@@ -563,7 +767,7 @@ static void prec_apply(vm_float_t *z, const vm_prec *p, const vm_float_t *r)
 /**
  * @brief Fill KSP result info.
  *
- * @param info Output info (may be NULL).
+ * @param info Output info (can be NULL).
  * @param iters Iteration count.
  * @param relres Relative residual.
  * @param ok Convergence flag.
@@ -645,10 +849,11 @@ bool vm_cg(const vm_spmat *A, const vm_float_t *b, vm_float_t *x,
     for (it = 1; it <= max_iter; ++it) {
         vm_spmv(ap, A, p);
         const vm_float_t pap = vec_dot(p, ap, n);
-        const vm_float_t pnorm2 = vec_dot(p, p, n);
-        if (VECMAT_FABS(pap) <= VECMAT_EPSILON * (pnorm2 + VECMAT_EPSILON)) {
+        const vm_float_t p_norm2 = vec_dot(p, p, n);
+        if (VECMAT_FABS(pap) <= VECMAT_EPSILON * (p_norm2 + VECMAT_EPSILON)) {
             break;
         }
+
         const vm_float_t alpha = rz / pap;
         vm_axpy(x, alpha, p, n);
         vm_axpy(r, -alpha, ap, n);
@@ -657,11 +862,14 @@ bool vm_cg(const vm_spmat *A, const vm_float_t *b, vm_float_t *x,
             ok = true;
             break;
         }
+
         prec_apply(z, &P, r);
+
         const vm_float_t rz_new = vec_dot(r, z, n);
         if (VECMAT_FABS(rz) <= VECMAT_EPSILON * (VECMAT_FABS(rz_new) + VECMAT_EPSILON)) {
             break;
         }
+
         const vm_float_t beta = rz_new / rz;
         for (int i = 0; i < n; ++i) {
             p[i] = z[i] + beta * p[i];
@@ -685,10 +893,12 @@ bool vm_bicgstab(const vm_spmat *A, const vm_float_t *b, vm_float_t *x,
     if (!A || !A->row_ptr || !b || !x || A->n <= 0) {
         return false;
     }
+
     const int n = A->n;
     if (max_iter <= 0) {
         max_iter = 2 * n;
     }
+
     if (tol <= VM_F(0.0)) {
         tol = VECMAT_EPSILON * (vm_float_t)n;
     }
@@ -818,6 +1028,259 @@ bool vm_bicgstab(const vm_spmat *A, const vm_float_t *b, vm_float_t *x,
 }
 
 /**
+ * @brief Overflow-safe hypot of two scalars.
+ */
+static vm_float_t vec_hypot(const vm_float_t a, const vm_float_t b)
+{
+    const vm_float_t aa = VECMAT_FABS(a);
+    const vm_float_t bb = VECMAT_FABS(b);
+
+    if (aa < bb) {
+        if (bb == VM_F(0.0)) {
+            return VM_F(0.0);
+        }
+        const vm_float_t r = aa / bb;
+        return bb * VECMAT_SQRT(VM_F(1.0) + r * r);
+    }
+
+    if (aa == VM_F(0.0)) {
+        return VM_F(0.0);
+    }
+
+    const vm_float_t r = bb / aa;
+    return aa * VECMAT_SQRT(VM_F(1.0) + r * r);
+}
+
+/**
+ * @brief Column `j` of a packed `n × (m+1)` Krylov basis.
+ */
+static vm_float_t *gmres_col(vm_float_t *V, const int n, const int j)
+{
+    return V + (size_t)j * (size_t)n;
+}
+
+/**
+ * @brief True residual `r = b - A x` and its Euclidean norm.
+ */
+static vm_float_t gmres_residual(vm_float_t *r, const vm_spmat *A, const vm_float_t *b,
+                                 const vm_float_t *x, vm_float_t *ax)
+{
+    const int n = A->n;
+    vm_spmv(ax, A, x);
+    for (int i = 0; i < n; ++i) {
+        r[i] = b[i] - ax[i];
+    }
+    return vec_norm2(r, n);
+}
+
+bool vm_gmres(const vm_spmat *A, const vm_float_t *b, vm_float_t *x,
+              vm_float_t tol, int max_iter, int restart, const vm_ksp_prec_t pre_cond,
+              vm_ksp_info *info)
+{
+    ksp_set(info, 0, VM_F(0.0), false);
+    if (!A || !A->row_ptr || !b || !x || A->n <= 0) {
+        return false;
+    }
+
+    const int n = A->n;
+    if (max_iter <= 0) {
+        max_iter = n;
+    }
+
+    if (tol <= VM_F(0.0)) {
+        tol = VECMAT_EPSILON * (vm_float_t)n;
+    }
+
+    if (restart <= 0) {
+        restart = (n < 30) ? n : 30;
+    }
+
+    if (restart > n) {
+        restart = n;
+    }
+
+    vm_float_t *r = (vm_float_t *)malloc((size_t)n * sizeof(vm_float_t));
+    vm_float_t *z = (vm_float_t *)malloc((size_t)n * sizeof(vm_float_t));
+    vm_float_t *w = (vm_float_t *)malloc((size_t)n * sizeof(vm_float_t));
+    vm_float_t *ax = (vm_float_t *)malloc((size_t)n * sizeof(vm_float_t));
+    vm_float_t *V = (vm_float_t *)malloc((size_t)n * (size_t)(restart + 1) * sizeof(vm_float_t));
+    vm_float_t *H = (vm_float_t *)malloc((size_t)(restart + 1) * (size_t)restart * sizeof(vm_float_t));
+    vm_float_t *cs = (vm_float_t *)malloc((size_t)restart * sizeof(vm_float_t));
+    vm_float_t *sn = (vm_float_t *)malloc((size_t)restart * sizeof(vm_float_t));
+    vm_float_t *g = (vm_float_t *)malloc((size_t)(restart + 1) * sizeof(vm_float_t));
+    vm_float_t *yc = (vm_float_t *)malloc((size_t)restart * sizeof(vm_float_t));
+    if (!r || !z || !w || !ax || !V || !H || !cs || !sn || !g || !yc) {
+        free(r);
+        free(z);
+        free(w);
+        free(ax);
+        free(V);
+        free(H);
+        free(cs);
+        free(sn);
+        free(g);
+        free(yc);
+        return false;
+    }
+
+    vm_prec P;
+    if (!prec_setup(&P, A, pre_cond)) {
+        free(r);
+        free(z);
+        free(w);
+        free(ax);
+        free(V);
+        free(H);
+        free(cs);
+        free(sn);
+        free(g);
+        free(yc);
+        return false;
+    }
+
+    const vm_float_t rhs_norm = vec_norm2(b, n);
+    const vm_float_t scale = (rhs_norm > VECMAT_EPSILON) ? rhs_norm : VM_F(1.0);
+    vm_float_t res_norm = gmres_residual(r, A, b, x, ax);
+    if (res_norm / scale <= tol) {
+        ksp_set(info, 0, res_norm / scale, true);
+        prec_free(&P);
+        free(r);
+        free(z);
+        free(w);
+        free(ax);
+        free(V);
+        free(H);
+        free(cs);
+        free(sn);
+        free(g);
+        free(yc);
+        return true;
+    }
+
+    int it = 0;
+    bool ok = false;
+    while (it < max_iter) {
+        prec_apply(z, &P, r);
+        const vm_float_t beta = vec_norm2(z, n);
+        if (!(beta > VM_F(0.0)) || !isfinite(beta)) {
+            break;
+        }
+
+        vm_float_t *v0 = gmres_col(V, n, 0);
+        const vm_float_t inv_beta = VM_F(1.0) / beta;
+        for (int i = 0; i < n; ++i) {
+            v0[i] = z[i] * inv_beta;
+        }
+
+        for (int i = 0; i <= restart; ++i) {
+            g[i] = VM_F(0.0);
+        }
+        g[0] = beta;
+
+        int cols = 0;
+        bool cycle_done = false;
+        for (int j = 0; j < restart && it < max_iter; ++j) {
+            vm_spmv(w, A, gmres_col(V, n, j));
+            prec_apply(z, &P, w);
+
+            for (int i = 0; i <= j; ++i) {
+                const vm_float_t hij = vec_dot(z, gmres_col(V, n, i), n);
+                H[i + j * (restart + 1)] = hij;
+                vm_axpy(z, -hij, gmres_col(V, n, i), n);
+            }
+
+            const vm_float_t h_next = vec_norm2(z, n);
+            H[(j + 1) + j * (restart + 1)] = h_next;
+            if (h_next > VM_F(0.0) && isfinite(h_next)) {
+                vm_float_t *vnext = gmres_col(V, n, j + 1);
+                const vm_float_t inv = VM_F(1.0) / h_next;
+                for (int i = 0; i < n; ++i) {
+                    vnext[i] = z[i] * inv;
+                }
+            }
+
+            for (int i = 0; i < j; ++i) {
+                const vm_float_t h0 = H[i + j * (restart + 1)];
+                const vm_float_t h1 = H[(i + 1) + j * (restart + 1)];
+                H[i + j * (restart + 1)] = cs[i] * h0 + sn[i] * h1;
+                H[(i + 1) + j * (restart + 1)] = -sn[i] * h0 + cs[i] * h1;
+            }
+
+            const vm_float_t hjj = H[j + j * (restart + 1)];
+            const vm_float_t hj1 = H[(j + 1) + j * (restart + 1)];
+            const vm_float_t denom = vec_hypot(hjj, hj1);
+            if (!(denom > VM_F(0.0)) || !isfinite(denom)) {
+                break;
+            }
+            cs[j] = hjj / denom;
+            sn[j] = hj1 / denom;
+            H[j + j * (restart + 1)] = denom;
+            H[(j + 1) + j * (restart + 1)] = VM_F(0.0);
+
+            const vm_float_t g0 = g[j];
+            g[j] = cs[j] * g0;
+            g[j + 1] = -sn[j] * g0;
+
+            ++it;
+            cols = j + 1;
+            if (VECMAT_FABS(g[j + 1]) / scale <= tol) {
+                cycle_done = true;
+                break;
+            }
+            if (!(h_next > VECMAT_EPSILON)) {
+                cycle_done = true;
+                break;
+            }
+        }
+
+        if (cols <= 0) {
+            break;
+        }
+
+        for (int i = cols - 1; i >= 0; --i) {
+            vm_float_t s = g[i];
+            for (int k = i + 1; k < cols; ++k) {
+                s -= H[i + k * (restart + 1)] * yc[k];
+            }
+            const vm_float_t hii = H[i + i * (restart + 1)];
+            if (VECMAT_FABS(hii) <= VECMAT_EPSILON) {
+                yc[i] = VM_F(0.0);
+            } else {
+                yc[i] = s / hii;
+            }
+        }
+
+        for (int j = 0; j < cols; ++j) {
+            vm_axpy(x, yc[j], gmres_col(V, n, j), n);
+        }
+
+        res_norm = gmres_residual(r, A, b, x, ax);
+        if (res_norm / scale <= tol) {
+            ok = true;
+            break;
+        }
+        if (!cycle_done && it >= max_iter) {
+            break;
+        }
+    }
+
+    ksp_set(info, it, res_norm / scale, ok);
+    prec_free(&P);
+    free(r);
+    free(z);
+    free(w);
+    free(ax);
+    free(V);
+    free(H);
+    free(cs);
+    free(sn);
+    free(g);
+    free(yc);
+
+    return ok;
+}
+
+/**
  * @brief Pointer to entry A(r, c) in column-major dense storage.
  *
  * @param m Dense matrix.
@@ -842,9 +1305,11 @@ bool vm_chol_factor(vm_mat *A)
             const vm_float_t ljk = *mat_at(A, j, k);
             d -= ljk * ljk;
         }
+
         if (d <= VECMAT_EPSILON) {
             return false;
         }
+
         d = VECMAT_SQRT(d);
         *mat_at(A, j, j) = d;
         for (int i = j + 1; i < n; ++i) {
@@ -855,6 +1320,7 @@ bool vm_chol_factor(vm_mat *A)
             *mat_at(A, i, j) = s / d;
         }
     }
+
     return true;
 }
 
@@ -871,6 +1337,7 @@ bool vm_chol_solve(const vm_mat *L, const vm_float_t *b, vm_float_t *x)
     if (!L || !L->data || !b || !x || L->rows <= 0 || L->rows != L->cols) {
         return false;
     }
+
     const int n = L->rows;
     for (int i = 0; i < n; ++i) {
         vm_float_t s = b[i];
@@ -883,6 +1350,7 @@ bool vm_chol_solve(const vm_mat *L, const vm_float_t *b, vm_float_t *x)
         }
         x[i] = s / d;
     }
+
     for (int i = n - 1; i >= 0; --i) {
         vm_float_t s = x[i];
         for (int k = i + 1; k < n; ++k) {
@@ -894,5 +1362,6 @@ bool vm_chol_solve(const vm_mat *L, const vm_float_t *b, vm_float_t *x)
         }
         x[i] = s / d;
     }
+
     return true;
 }

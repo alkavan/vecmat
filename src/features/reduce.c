@@ -39,6 +39,20 @@ vm_float_t vm_sum_compensated(const vm_float_t *x, const int n)
     return total;
 }
 
+vm_float_t vm_dot(const vm_float_t *a, const vm_float_t *b, const int n)
+{
+    if (n <= 0 || !a || !b) {
+        return VM_F(0.0);
+    }
+
+    vm_float_t sum = VM_F(0.0);
+    for (int i = 0; i < n; ++i) {
+        sum += a[i] * b[i];
+    }
+
+    return sum;
+}
+
 vm_float_t vm_dot_compensated(const vm_float_t *a, const vm_float_t *b, const int n)
 {
     if (n <= 0 || !a || !b) {

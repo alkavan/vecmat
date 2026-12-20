@@ -154,6 +154,37 @@ TEST_CASE(mat3_sym_eigen_reconstruction, "[physics]") {
     REQUIRE(VECMAT_EQ(recon.m23, m.m23, EPSILON));
 }
 
+TEST_CASE(vm_tridiag_solve_thomas, "[dense]") {
+    /* T = [[2, -1, 0], [-1, 2, -1], [0, -1, 2]], b = [1, 0, 1] → x = [1, 1, 1] */
+    const vm_float_t sub[2] = { VM_F(-1.0), VM_F(-1.0) };
+    const vm_float_t diag[3] = { VM_F(2.0), VM_F(2.0), VM_F(2.0) };
+    const vm_float_t super[2] = { VM_F(-1.0), VM_F(-1.0) };
+    const vm_float_t b[3] = { VM_F(1.0), VM_F(0.0), VM_F(1.0) };
+    vm_float_t x[3];
+    REQUIRE(vm_tridiag_solve(3, sub, diag, super, b, x));
+    REQUIRE(VECMAT_EQ(x[0], VM_F(1.0), EPSILON * VM_F(20.0)));
+    REQUIRE(VECMAT_EQ(x[1], VM_F(1.0), EPSILON * VM_F(20.0)));
+    REQUIRE(VECMAT_EQ(x[2], VM_F(1.0), EPSILON * VM_F(20.0)));
+
+    vm_float_t alias[3] = { VM_F(1.0), VM_F(0.0), VM_F(1.0) };
+    REQUIRE(vm_tridiag_solve(3, sub, diag, super, alias, alias));
+    REQUIRE(VECMAT_EQ(alias[1], VM_F(1.0), EPSILON * VM_F(20.0)));
+
+    const vm_float_t d1[1] = { VM_F(4.0) };
+    const vm_float_t b1[1] = { VM_F(8.0) };
+    vm_float_t x1[1];
+    REQUIRE(vm_tridiag_solve(1, NULL, d1, NULL, b1, x1));
+    REQUIRE(VECMAT_EQ(x1[0], VM_F(2.0), EPSILON));
+
+    const vm_float_t zdiag[2] = { VM_F(0.0), VM_F(1.0) };
+    const vm_float_t zsub[1] = { VM_F(0.0) };
+    const vm_float_t zsup[1] = { VM_F(0.0) };
+    vm_float_t zx[2] = { VM_F(1.0), VM_F(1.0) };
+    REQUIRE(!vm_tridiag_solve(2, zsub, zdiag, zsup, zx, zx));
+    REQUIRE(!vm_tridiag_solve(0, sub, diag, super, b, x));
+    REQUIRE(!vm_tridiag_solve(3, NULL, diag, super, b, x));
+}
+
 TEST_CASE(vm_mat_lu_solve_2x2, "[dense]") {
     vm_mat A = vm_mat_alloc(2, 2);
     vm_mat_set(&A, 0, 0, 4);
@@ -968,6 +999,64 @@ TEST_CASE(vm_gemv_alpha_beta_trans_alias, "[spectral]") {
 
     vm_mat_free(&A);
     vm_mat_free(&S);
+}
+
+TEST_CASE(vm_syr_lower_and_alpha_zero, "[spectral]") {
+    vm_mat A = vm_mat_alloc(2, 2);
+    const vm_float_t x[2] = { VM_F(1.0), VM_F(2.0) };
+    vm_syr(&A, VM_F(1.0), x);
+    REQUIRE(VECMAT_EQ(vm_mat_get(&A, 0, 0), VM_F(1.0), EPSILON));
+    REQUIRE(VECMAT_EQ(vm_mat_get(&A, 1, 0), VM_F(2.0), EPSILON));
+    REQUIRE(VECMAT_EQ(vm_mat_get(&A, 1, 1), VM_F(4.0), EPSILON));
+    REQUIRE(VECMAT_EQ(vm_mat_get(&A, 0, 1), VM_F(0.0), EPSILON));
+
+    const vm_float_t poisoned[2] = { NAN, NAN };
+    vm_syr(&A, VM_F(0.0), poisoned);
+    REQUIRE(VECMAT_EQ(vm_mat_get(&A, 0, 0), VM_F(1.0), EPSILON));
+    vm_mat_free(&A);
+}
+
+TEST_CASE(vm_trsv_lower_upper_trans_unit, "[spectral]") {
+    vm_mat L = vm_mat_alloc(2, 2);
+    vm_mat_set(&L, 0, 0, VM_F(2.0));
+    vm_mat_set(&L, 1, 0, VM_F(1.0));
+    vm_mat_set(&L, 1, 1, VM_F(4.0));
+    vm_float_t x[2] = { VM_F(2.0), VM_F(9.0) };
+    REQUIRE(vm_trsv(&L, x, true, false, false));
+    REQUIRE(VECMAT_EQ(x[0], VM_F(1.0), EPSILON));
+    REQUIRE(VECMAT_EQ(x[1], VM_F(2.0), EPSILON));
+
+    vm_mat U = vm_mat_alloc(2, 2);
+    vm_mat_set(&U, 0, 0, VM_F(2.0));
+    vm_mat_set(&U, 0, 1, VM_F(1.0));
+    vm_mat_set(&U, 1, 1, VM_F(4.0));
+    vm_float_t y[2] = { VM_F(4.0), VM_F(8.0) };
+    REQUIRE(vm_trsv(&U, y, false, false, false));
+    REQUIRE(VECMAT_EQ(y[0], VM_F(1.0), EPSILON));
+    REQUIRE(VECMAT_EQ(y[1], VM_F(2.0), EPSILON));
+
+    vm_float_t yt[2] = { VM_F(2.0), VM_F(9.0) };
+    REQUIRE(vm_trsv(&L, yt, true, true, false));
+    /* Lᵀ = [[2,1],[0,4]], so 2 x0 + x1 = 2, 4 x1 = 9 → x1 = 9/4, x0 = -1/8 */
+    REQUIRE(VECMAT_EQ(yt[1], VM_F(2.25), EPSILON));
+    REQUIRE(VECMAT_EQ(yt[0], VM_F(-0.125), EPSILON));
+
+    vm_mat unit = vm_mat_alloc(2, 2);
+    vm_mat_set(&unit, 1, 0, VM_F(3.0));
+    vm_float_t z[2] = { VM_F(2.0), VM_F(8.0) };
+    REQUIRE(vm_trsv(&unit, z, true, false, true));
+    REQUIRE(VECMAT_EQ(z[0], VM_F(2.0), EPSILON));
+    REQUIRE(VECMAT_EQ(z[1], VM_F(2.0), EPSILON));
+
+    vm_mat sing = vm_mat_alloc(2, 2);
+    vm_float_t bad[2] = { VM_F(1.0), VM_F(1.0) };
+    REQUIRE(!vm_trsv(&sing, bad, true, false, false));
+    REQUIRE(!vm_trsv(NULL, bad, true, false, false));
+
+    vm_mat_free(&L);
+    vm_mat_free(&U);
+    vm_mat_free(&unit);
+    vm_mat_free(&sing);
 }
 
 TEST_CASE(vm_ger_outer_and_alpha_zero, "[spectral]") {

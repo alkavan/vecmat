@@ -10,7 +10,8 @@
  * @brief Compensated reductions and extrema on contiguous buffers.
  * @ingroup vecmat_extras
  *
- * Sum and dot use Neumaier compensation in the accumulation type.
+ * `vm_dot` is the uncompensated Level-1 product. Sum and the compensated
+ * dot use Neumaier compensation in the accumulation type.
  * `vm_sum_f32f64` and `vm_dot_f32f64` are fixed names, compiled once, and
  * are not remapped in `abi.h`. The mixed dot widens each factor to f64
  * before the multiply. `n <= 0` returns `+0` and does not read.
@@ -31,6 +32,22 @@
  * @return Compensated sum, or `+0` when `n <= 0`.
  */
 VEC_API vm_float_t vm_sum_compensated(const vm_float_t *x, int n);
+
+/**
+ * @brief Uncompensated dot product of `a` and `b`.
+ *
+ * Each product is formed in `vm_float_t` and added in order. `a` may
+ * exactly alias `b`. `n <= 0` or a null pointer returns `+0` and does not
+ * read. `vm_dot_compensated` is the Neumaier path. Small `vec2` / `vec3` /
+ * `vec4` dots stay on those types.
+ *
+ * @param a Left input; length `n`. Ignored when `n <= 0`.
+ * @param b Right input; length `n`. May exactly alias `a`.
+ * @param n Element count.
+ *
+ * @return Uncompensated dot, or `+0` when `n <= 0`.
+ */
+VEC_API vm_float_t vm_dot(const vm_float_t *a, const vm_float_t *b, int n);
 
 /**
  * @brief Neumaier dot product of `a` and `b`.

@@ -9,10 +9,11 @@
  * @file
  * @brief Dense spectral primitives.
  *
- * Matrix-vector products (`vm_matvec`, `vm_gemv`, `vm_symv`), rank-1 update
- * (`vm_ger`), Jacobi eigensolve (`vm_syev`, `vm_syev_topk`), unnormalized
- * graph Laplacian, and nearest-neighbor spacing (`vm_nn_spacing_mean`,
- * `vm_nn_spacing_hist`, `vm_pair_correlation`).
+ * Matrix-vector products (`vm_matvec`, `vm_gemv`, `vm_symv`), rank-1 updates
+ * (`vm_ger`, `vm_syr`), triangular solve (`vm_trsv`), Jacobi eigensolve
+ * (`vm_syev`, `vm_syev_topk`), unnormalized graph Laplacian, and
+ * nearest-neighbor spacing (`vm_nn_spacing_mean`, `vm_nn_spacing_hist`,
+ * `vm_pair_correlation`).
  *
  * @ingroup vecmat_extras
  */
@@ -67,6 +68,42 @@ VEC_API void vm_gemv(vm_float_t *y, vm_float_t alpha, const vm_mat *A, const vm_
  * @param y Right vector, length `cols`.
  */
 VEC_API void vm_ger(vm_mat *A, vm_float_t alpha, const vm_float_t *x, const vm_float_t *y);
+
+/**
+ * @brief Symmetric rank-1 update `A += alpha * x * xᵀ`.
+ *
+ * Only the lower triangle of `A` is written. `A` must be square. `x` has
+ * length `A->rows`. `A` must not overlap `x`. No allocation. `alpha == 0`
+ * or an empty matrix does not read `x` and does not write `A`.
+ *
+ * @param A Symmetric matrix updated in place. Lower triangle only.
+ * @param alpha Scale on the outer product.
+ * @param x Vector, length `rows`.
+ */
+VEC_API void vm_syr(vm_mat *A, vm_float_t alpha, const vm_float_t *x);
+
+/**
+ * @brief Solve a triangular system `op(A) x = b`.
+ *
+ * `x` holds `b` on entry and the solution on success. `lower` true reads
+ * the lower triangle; false reads the upper. `trans` true uses `Aᵀ`.
+ * `unit` true treats the diagonal as 1 and does not read it. Only the
+ * selected triangle is read. `A` must be square. `vm_lu_solve` and
+ * `vm_chol_solve` stay the factored dense solves.
+ *
+ * A null pointer, a non-square, or a non-unit diagonal whose absolute
+ * value is at most `n * VECMAT_EPSILON * max|diag|` returns false. On
+ * that failure `x` may already have been overwritten.
+ *
+ * @param A Triangular matrix. Not modified.
+ * @param x Right-hand side on entry, solution on success. Length `rows`.
+ * @param lower True to read the lower triangle.
+ * @param trans True to apply `Aᵀ`.
+ * @param unit True to treat the diagonal as 1.
+ *
+ * @return true when `x` holds the solution.
+ */
+VEC_API bool vm_trsv(const vm_mat *A, vm_float_t *x, bool lower, bool trans, bool unit);
 
 /**
  * @brief Symmetric matrix-vector product.

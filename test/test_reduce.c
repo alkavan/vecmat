@@ -29,6 +29,21 @@ TEST_CASE(sum_compensated_recovers_one, "[reduce]") {
     REQUIRE(vm_dot_compensated(NULL, NULL, 0) == VM_F(0.0));
 }
 
+TEST_CASE(vm_dot_uncompensated, "[reduce]") {
+    const vm_float_t a[3] = { VM_F(1.0), VM_F(2.0), VM_F(3.0) };
+    const vm_float_t b[3] = { VM_F(4.0), VM_F(-1.0), VM_F(0.5) };
+    REQUIRE(VECMAT_EQ(vm_dot(a, b, 3), VM_F(3.5), EPSILON));
+    REQUIRE(VECMAT_EQ(vm_dot(a, a, 3), VM_F(14.0), EPSILON));
+    REQUIRE(vm_dot(NULL, NULL, 0) == VM_F(0.0));
+    REQUIRE(!signbit(vm_dot(NULL, NULL, -2)));
+    REQUIRE(vm_dot(a, NULL, 3) == VM_F(0.0));
+#if VECMAT_FLOAT_BITS == 64
+    REQUIRE(vm_dot64(a, b, 3) == vm_dot(a, b, 3));
+#else
+    REQUIRE(vm_dot32(a, b, 3) == vm_dot(a, b, 3));
+#endif
+}
+
 TEST_CASE(sum_compensated_many_small_terms, "[reduce]") {
     enum { n = 1000 };
     vm_float_t x[n];

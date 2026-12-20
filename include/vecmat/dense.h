@@ -7,7 +7,7 @@
 
 /**
  * @file
- * @brief Heap `vm_mat` plus LU / QR / SVD / Cholesky. Rank-deficient work returns `false`, not a silent NaN.
+ * @brief Heap `vm_mat` plus LU / QR / SVD / Cholesky and a tridiagonal solve.
  * @ingroup vecmat_extras
  */
 
@@ -204,5 +204,30 @@ VEC_API bool vm_chol_factor(vm_mat *A);
  * @return true on success, false on error.
  */
 VEC_API bool vm_chol_solve(const vm_mat *L, const vm_float_t *b, vm_float_t *x);
+
+/**
+ * @brief Solve a tridiagonal system from three caller-owned diagonals.
+ *
+ * `diag` has length `n`. `sub` and `super` have length `n - 1` when
+ * `n > 1`; they may be NULL when `n == 1`. `sub[i]` is row `i + 1`,
+ * column `i`. `super[i]` is row `i`, column `i + 1`. The diagonals are
+ * not modified. `x` may exactly alias `b`. No pivoting. The static
+ * tridiagonal eigensolve inside Lanczos stays internal.
+ *
+ * A null pointer, `n <= 0`, or a pivot whose absolute value is at most
+ * `n * VECMAT_EPSILON * max|diag|` returns false. On that failure `x` may
+ * already have been overwritten. Allocation failure leaves `x` unchanged.
+ *
+ * @param n Order. Must be positive.
+ * @param sub Subdiagonal, length `n - 1`. Ignored when `n == 1`.
+ * @param diag Main diagonal, length `n`.
+ * @param super Superdiagonal, length `n - 1`. Ignored when `n == 1`.
+ * @param b Right-hand side, length `n`.
+ * @param x Solution, length `n`. May exactly alias `b`.
+ *
+ * @return true when `x` holds the solution.
+ */
+VEC_API bool vm_tridiag_solve(int n, const vm_float_t *sub, const vm_float_t *diag,
+                              const vm_float_t *super, const vm_float_t *b, vm_float_t *x);
 
 #endif /* VECMAT_DENSE_H */

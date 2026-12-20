@@ -128,6 +128,35 @@ TEST_CASE(array_empty_and_specials, "[array]") {
     REQUIRE(isnan(r[1]));
 }
 
+TEST_CASE(array_scal_copy_iamax, "[array]") {
+    vm_float_t x[4] = { VM_F(1.0), VM_F(-2.0), VM_F(3.5), VM_F(0.0) };
+    vm_scal(x, VM_F(2.0), 4);
+    REQUIRE(VECMAT_EQ(x[0], VM_F(2.0), EPSILON));
+    REQUIRE(VECMAT_EQ(x[1], VM_F(-4.0), EPSILON));
+    REQUIRE(VECMAT_EQ(x[2], VM_F(7.0), EPSILON));
+    REQUIRE(VECMAT_EQ(x[3], VM_F(0.0), EPSILON));
+
+    vm_float_t y[4];
+    vm_copy(y, x, 4);
+    REQUIRE(VECMAT_EQ(y[0], x[0], EPSILON));
+    REQUIRE(VECMAT_EQ(y[3], x[3], EPSILON));
+    vm_copy(y, y, 4);
+    REQUIRE(VECMAT_EQ(y[1], VM_F(-4.0), EPSILON));
+
+    const vm_float_t v[5] = { VM_F(1.0), VM_F(-4.0), VM_F(3.0), VM_F(-4.0), VM_F(2.0) };
+    REQUIRE(vm_iamax(v, 5) == 1);
+
+    const vm_float_t nans[3] = { NAN, VM_F(-2.0), NAN };
+    REQUIRE(vm_iamax(nans, 3) == 1);
+    const vm_float_t all_nan[2] = { NAN, NAN };
+    REQUIRE(vm_iamax(all_nan, 2) == -1);
+
+    vm_scal(NULL, VM_F(1.0), 0);
+    vm_copy(NULL, NULL, -1);
+    REQUIRE(vm_iamax(NULL, 0) == -1);
+    REQUIRE(vm_iamax(NULL, -3) == -1);
+}
+
 TEST_CASE(array_nrm2_asum, "[array]") {
     const vm_float_t v[3] = { VM_F(3.0), VM_F(-4.0), VM_F(0.0) };
     REQUIRE(VECMAT_EQ(vm_nrm2(v, 3), VM_F(5.0), EPSILON * VM_F(8.0)));

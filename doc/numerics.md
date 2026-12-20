@@ -51,6 +51,8 @@ then an add (not fused). Sums and dots use Neumaier compensation. `vm_sum_f32f64
 each factor before the multiply.
 
 - `vm_array_add`, `vm_array_sub`, `vm_array_mul`, `vm_array_div`, `vm_array_fma`, `vm_axpy`
+- `vm_scal` is `x[i] *= alpha`. `vm_copy` is `y[i] = x[i]`. Both are scalar.
+- `vm_iamax` is the 0-based index of the first maximum `|x[i]|`. A NaN is skipped. Empty or all-NaN returns `-1`.
 - `vm_array_silu` is elementwise `y = x * sigmoid(x)`, with
   `sigmoid(x) = 1 / (1 + exp(-x))` through `VECMAT_EXP`. A null pointer or
   `n <= 0` returns false and does not write. On a finite input the result
@@ -62,6 +64,7 @@ each factor before the multiply.
 - `vm_rsqrt_array` returns `1 / sqrt(x)` for each element using a real square root then a divide (not a cheap estimate).
   Ordinary positive numbers are accurate to within 2 ULP; `+0` → `+inf`, `−0` → `−inf`, `+inf` → `+0`, and any negative
   number → `NaN`.
+- `vm_dot` is the uncompensated Level-1 product. Small `vec2` / `vec3` / `vec4` dots stay
 - `vm_sum_compensated`, `vm_dot_compensated`, `vm_sum_f32f64`, `vm_dot_f32f64`
 - `vm_array_minmax` ignores NaNs. The minimum of `±0` is `−0` and the maximum is `+0`
 - `vm_periodic_delta_ortho` is the orthorhombic minimum image of `a − b` on `vector3` arrays, ties-to-even, in
@@ -164,6 +167,12 @@ vm_mat_free(&A);
 vm_mat_free(&inv);
 ```
 
+`vm_tridiag_solve` solves a tridiagonal system from three caller-owned
+diagonals: `sub` and `super` of length `n - 1`, and `diag` of length `n`.
+`n == 1` ignores `sub` and `super`. No pivoting. A tiny pivot returns
+false. LU and Cholesky solves stay. The static tridiagonal eigensolve
+inside Lanczos stays internal.
+
 ## 3×3 factorizations
 
 `mat3_inverse_ok` returns false on a singular matrix (scale-aware cutoff).
@@ -178,6 +187,8 @@ decomposition `F = R U` (Newton on `C = Fᵀ F`). A reflection is a failure.
 - `vm_matvec`, `vm_symv` — dense matvec (symmetric reads the lower triangle)
 - `vm_gemv` — `y = alpha * op(A) * x + beta * y`, with an optional transpose. `beta == 0` does not read `y`
 - `vm_ger` — `A += alpha * x * yᵀ`. `alpha == 0` does not read or write
+- `vm_syr` — `A += alpha * x * xᵀ`. Only the lower triangle is written
+- `vm_trsv` — solve `op(A) x = b` for a triangular `A`. `x` holds `b` on entry. LU and Cholesky solves stay
 - `vm_syev` — Jacobi symmetric eigensolve, eigenvalues descending, `A` overwritten
 - `vm_laplacian` — unnormalized graph Laplacian `L = D − A`
 - `vm_syev_topk` — thin wrapper for the leading k eigenpairs
@@ -307,9 +318,12 @@ Hermitian path, no shift-invert, no block Lanczos, and no device op.
 ## Sparse systems
 
 - `vm_spmat` — square CSR from triplets
-- `vm_spmv`, `vm_cg` (SPD), `vm_bicgstab` (nonsymmetric)
-- Left preconditioners: Jacobi, SSOR (ω = 1), IC(0) (falls back to Jacobi
-  on pivot breakdown)
+- `vm_spmv`, `vm_cg` (SPD), `vm_bicgstab` (nonsymmetric), restarted `vm_gmres`
+- `vm_gmres` is left-preconditioned GMRES(`restart`). `max_iter` is the
+  Arnoldi-step cap. `restart <= 0` defaults to `min(n, 30)`
+- Left preconditioners: Jacobi, SSOR (ω = 1), IC(0), ILU(0). IC(0) and
+  ILU(0) fall back to Jacobi on pivot breakdown. ILU(0) accepts a
+  nonsymmetric matrix
 - `vm_ksp_info` reports `iters`, `rel_res`, `ok`
 - Relative residual is `||r|| / max(||b||, ε)`
 

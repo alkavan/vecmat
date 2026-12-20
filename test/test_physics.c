@@ -110,6 +110,80 @@ TEST_CASE(vm_cg_ic0_beats_unpreconditioned_iters, "[sparse]") {
     vm_spmat_free(&A);
 }
 
+TEST_CASE(vm_gmres_nonsymmetric, "[sparse]") {
+    const int row[6] = { 0, 0, 1, 1, 1, 2 };
+    const int col[6] = { 0, 1, 0, 1, 2, 2 };
+    const vm_float_t val[6] = { 4, -1, -0.5, 4, -1, 3 };
+    vm_spmat A;
+    vm_spmat_init(&A);
+    REQUIRE(vm_spmat_from_triplets(&A, 3, 6, row, col, val));
+    const vm_float_t b[3] = { 3, 2.5, 3 };
+    vm_float_t x[3] = { 0, 0, 0 };
+    vm_ksp_info info;
+    REQUIRE(vm_gmres(&A, b, x, VM_F(1e-8), 32, 3, VM_KSP_PREC_JACOBI, &info));
+    REQUIRE(info.ok);
+    vm_float_t ax[3];
+    vm_spmv(ax, &A, x);
+    REQUIRE(VECMAT_EQ(ax[0], b[0], EPSILON * VM_F(20.0)));
+    REQUIRE(VECMAT_EQ(ax[1], b[1], EPSILON * VM_F(20.0)));
+    REQUIRE(VECMAT_EQ(ax[2], b[2], EPSILON * VM_F(20.0)));
+    vm_spmat_free(&A);
+}
+
+TEST_CASE(vm_gmres_restart_and_ilu0, "[sparse]") {
+    const vm_grid3 g = vm_grid3_make(8, 8, 1, VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    vm_spmat A;
+    vm_spmat_init(&A);
+    REQUIRE(vm_grid_laplacian(&A, g, VM_BC_DIRICHLET));
+    const int n = vm_grid_ncells(g);
+    vm_float_t *b = (vm_float_t *)calloc((size_t)n, sizeof(vm_float_t));
+    vm_float_t *x = (vm_float_t *)calloc((size_t)n, sizeof(vm_float_t));
+    REQUIRE(b && x);
+    for (int j = 1; j < 7; ++j) {
+        for (int i = 1; i < 7; ++i) {
+            b[vm_grid_cell(g, i, j, 0)] = VM_F(1.0);
+        }
+    }
+    vm_ksp_info info;
+    REQUIRE(vm_gmres(&A, b, x, VM_F(1e-6), 400, 8, VM_KSP_PREC_ILU0, &info));
+    REQUIRE(info.ok);
+    vm_float_t *ax = (vm_float_t *)malloc((size_t)n * sizeof(vm_float_t));
+    REQUIRE(ax);
+    vm_spmv(ax, &A, x);
+    vm_float_t max_err = VM_F(0.0);
+    for (int i = 0; i < n; ++i) {
+        const vm_float_t e = VECMAT_FABS(ax[i] - b[i]);
+        if (e > max_err) {
+            max_err = e;
+        }
+    }
+    REQUIRE(max_err < VM_F(1e-3));
+    free(ax);
+    free(b);
+    free(x);
+    vm_spmat_free(&A);
+}
+
+TEST_CASE(vm_bicgstab_ilu0_nonsymmetric, "[sparse]") {
+    const int row[6] = { 0, 0, 1, 1, 1, 2 };
+    const int col[6] = { 0, 1, 0, 1, 2, 2 };
+    const vm_float_t val[6] = { 4, -1, -0.5, 4, -1, 3 };
+    vm_spmat A;
+    vm_spmat_init(&A);
+    REQUIRE(vm_spmat_from_triplets(&A, 3, 6, row, col, val));
+    const vm_float_t b[3] = { 3, 2.5, 3 };
+    vm_float_t x[3] = { 0, 0, 0 };
+    vm_ksp_info info;
+    REQUIRE(vm_bicgstab(&A, b, x, VM_F(1e-8), 32, VM_KSP_PREC_ILU0, &info));
+    REQUIRE(info.ok);
+    vm_float_t ax[3];
+    vm_spmv(ax, &A, x);
+    REQUIRE(VECMAT_EQ(ax[0], b[0], EPSILON * VM_F(20.0)));
+    REQUIRE(VECMAT_EQ(ax[1], b[1], EPSILON * VM_F(20.0)));
+    REQUIRE(VECMAT_EQ(ax[2], b[2], EPSILON * VM_F(20.0)));
+    vm_spmat_free(&A);
+}
+
 TEST_CASE(vm_bicgstab_nonsymmetric, "[sparse]") {
     /* Convection–diffusion style: diag 4, right -1, left -1 + extra 0.5. */
     const int row[6] = { 0, 0, 1, 1, 1, 2 };

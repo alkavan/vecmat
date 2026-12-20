@@ -103,6 +103,89 @@ void vm_ger(vm_mat *A, const vm_float_t alpha, const vm_float_t *x, const vm_flo
     }
 }
 
+void vm_syr(vm_mat *A, const vm_float_t alpha, const vm_float_t *x)
+{
+    if (!A || !A->data || A->rows <= 0 || A->rows != A->cols || alpha == VM_F(0.0)) {
+        return;
+    }
+
+    if (!x) {
+        return;
+    }
+
+    const int n = A->rows;
+    for (int j = 0; j < n; ++j) {
+        const vm_float_t scaled = alpha * x[j];
+        for (int i = j; i < n; ++i) {
+            vm_mat_set(A, i, j, vm_mat_get(A, i, j) + x[i] * scaled);
+        }
+    }
+}
+
+bool vm_trsv(const vm_mat *A, vm_float_t *x, const bool lower, const bool trans, const bool unit)
+{
+    if (!A || !A->data || !x || A->rows <= 0 || A->rows != A->cols) {
+        return false;
+    }
+
+    const int n = A->rows;
+    vm_float_t scale = VM_F(0.0);
+    if (!unit) {
+        for (int i = 0; i < n; ++i) {
+            const vm_float_t a = VECMAT_FABS(vm_mat_get(A, i, i));
+            if (a > scale) {
+                scale = a;
+            }
+        }
+    }
+
+    const vm_float_t tol = (scale > VM_F(0.0))
+        ? VECMAT_EPSILON * (vm_float_t)n * scale
+        : VECMAT_EPSILON;
+
+    /* lower && !trans, or !lower && trans: forward substitution. */
+    const bool forward = (lower && !trans) || (!lower && trans);
+    if (forward) {
+        for (int i = 0; i < n; ++i) {
+            vm_float_t s = x[i];
+            for (int j = 0; j < i; ++j) {
+                const vm_float_t aij = (lower && !trans)
+                    ? vm_mat_get(A, i, j)
+                    : vm_mat_get(A, j, i);
+                s -= aij * x[j];
+            }
+            if (!unit) {
+                const vm_float_t di = vm_mat_get(A, i, i);
+                if (VECMAT_FABS(di) <= tol) {
+                    return false;
+                }
+                s /= di;
+            }
+            x[i] = s;
+        }
+    } else {
+        for (int i = n - 1; i >= 0; --i) {
+            vm_float_t s = x[i];
+            for (int j = i + 1; j < n; ++j) {
+                const vm_float_t aij = (!lower && !trans)
+                    ? vm_mat_get(A, i, j)
+                    : vm_mat_get(A, j, i);
+                s -= aij * x[j];
+            }
+            if (!unit) {
+                const vm_float_t di = vm_mat_get(A, i, i);
+                if (VECMAT_FABS(di) <= tol) {
+                    return false;
+                }
+                s /= di;
+            }
+            x[i] = s;
+        }
+    }
+
+    return true;
+}
+
 void vm_symv(vm_float_t *y, const vm_mat *A, const vm_float_t *x)
 {
     if (!y || !A || !A->data || !x || A->rows <= 0 || A->rows != A->cols) {

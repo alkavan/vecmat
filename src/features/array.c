@@ -173,6 +173,56 @@ void vm_axpy(vm_float_t *y, const vm_float_t alpha, const vm_float_t *x, const i
     }
 }
 
+void vm_scal(vm_float_t *x, const vm_float_t alpha, const int n)
+{
+    if (n <= 0 || !x) {
+        return;
+    }
+
+    for (int i = 0; i < n; ++i) {
+        x[i] *= alpha;
+    }
+}
+
+void vm_copy(vm_float_t *y, const vm_float_t *x, const int n)
+{
+    if (n <= 0 || !y || !x) {
+        return;
+    }
+
+    if (y == x) {
+        return;
+    }
+
+    for (int i = 0; i < n; ++i) {
+        y[i] = x[i];
+    }
+}
+
+int vm_iamax(const vm_float_t *x, const int n)
+{
+    if (n <= 0 || !x) {
+        return -1;
+    }
+
+    int best = -1;
+    vm_float_t mag = VM_F(0.0);
+    for (int i = 0; i < n; ++i) {
+        const vm_float_t xi = x[i];
+        if (isnan(xi)) {
+            continue;
+        }
+
+        const vm_float_t absxi = VECMAT_FABS(xi);
+        if (best < 0 || absxi > mag) {
+            best = i;
+            mag = absxi;
+        }
+    }
+
+    return best;
+}
+
 static vm_float_t asum_step(const vm_float_t sum, vm_float_t *comp, const vm_float_t x)
 {
     volatile vm_float_t t = sum + x;

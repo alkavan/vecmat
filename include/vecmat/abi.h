@@ -440,6 +440,7 @@
 #define vm_svd_factor vm_svd_factor64
 #define vm_chol_factor vm_chol_factor64
 #define vm_chol_solve vm_chol_solve64
+#define vm_tridiag_solve vm_tridiag_solve64
 #define elastic_oscillation elastic_oscillation64
 #define vm_elastic_oscillation vm_elastic_oscillation64
 #define poly_ease_in poly_ease_in64
@@ -571,6 +572,8 @@
 #define vm_matvec vm_matvec64
 #define vm_gemv vm_gemv64
 #define vm_ger vm_ger64
+#define vm_syr vm_syr64
+#define vm_trsv vm_trsv64
 #define vm_symv vm_symv64
 #define vm_syev vm_syev64
 #define vm_laplacian vm_laplacian64
@@ -718,6 +721,9 @@
 #define vm_array_div vm_array_div64
 #define vm_array_fma vm_array_fma64
 #define vm_axpy vm_axpy64
+#define vm_scal vm_scal64
+#define vm_copy vm_copy64
+#define vm_iamax vm_iamax64
 #define vm_nrm2 vm_nrm264
 #define vm_asum vm_asum64
 #define vm_array_add_avx2 vm_array_add64_avx2
@@ -737,6 +743,7 @@
 #define vm_rsqrt_array_neon vm_rsqrt_array64_neon
 #define vm_array_silu vm_array_silu64
 #define vm_sum_compensated vm_sum_compensated64
+#define vm_dot vm_dot64
 #define vm_dot_compensated vm_dot_compensated64
 #define vm_array_minmax vm_array_minmax64
 #define vm_periodic_delta_ortho vm_periodic_delta_ortho64
@@ -929,6 +936,7 @@
 #define vm_spmat_diag vm_spmat_diag64
 #define vm_cg vm_cg64
 #define vm_bicgstab vm_bicgstab64
+#define vm_gmres vm_gmres64
 #define vec2_add vec2_add64
 #define vec2_sub vec2_sub64
 #define vec2_mul_scalar vec2_mul_scalar64
@@ -1616,6 +1624,7 @@
 #define vm_svd_factor vm_svd_factor32
 #define vm_chol_factor vm_chol_factor32
 #define vm_chol_solve vm_chol_solve32
+#define vm_tridiag_solve vm_tridiag_solve32
 #define elastic_oscillation elastic_oscillation32
 #define vm_elastic_oscillation vm_elastic_oscillation32
 #define poly_ease_in poly_ease_in32
@@ -1747,6 +1756,8 @@
 #define vm_matvec vm_matvec32
 #define vm_gemv vm_gemv32
 #define vm_ger vm_ger32
+#define vm_syr vm_syr32
+#define vm_trsv vm_trsv32
 #define vm_symv vm_symv32
 #define vm_syev vm_syev32
 #define vm_laplacian vm_laplacian32
@@ -1894,6 +1905,9 @@
 #define vm_array_div vm_array_div32
 #define vm_array_fma vm_array_fma32
 #define vm_axpy vm_axpy32
+#define vm_scal vm_scal32
+#define vm_copy vm_copy32
+#define vm_iamax vm_iamax32
 #define vm_nrm2 vm_nrm232
 #define vm_asum vm_asum32
 #define vm_array_add_avx2 vm_array_add32_avx2
@@ -1913,6 +1927,7 @@
 #define vm_rsqrt_array_neon vm_rsqrt_array32_neon
 #define vm_array_silu vm_array_silu32
 #define vm_sum_compensated vm_sum_compensated32
+#define vm_dot vm_dot32
 #define vm_dot_compensated vm_dot_compensated32
 #define vm_array_minmax vm_array_minmax32
 #define vm_periodic_delta_ortho vm_periodic_delta_ortho32
@@ -2105,6 +2120,7 @@
 #define vm_spmat_diag vm_spmat_diag32
 #define vm_cg vm_cg32
 #define vm_bicgstab vm_bicgstab32
+#define vm_gmres vm_gmres32
 #define vec2_add vec2_add32
 #define vec2_sub vec2_sub32
 #define vec2_mul_scalar vec2_mul_scalar32

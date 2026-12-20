@@ -87,3 +87,69 @@ bool vm_mat_copy(vm_mat *dst, const vm_mat *src)
     memcpy(dst->data, src->data, (size_t)src->rows * (size_t)src->cols * sizeof(vm_float_t));
     return true;
 }
+
+bool vm_tridiag_solve(const int n, const vm_float_t *sub, const vm_float_t *diag,
+                      const vm_float_t *super, const vm_float_t *b, vm_float_t *x)
+{
+    if (n <= 0 || !diag || !b || !x) {
+        return false;
+    }
+
+    if (n > 1 && (!sub || !super)) {
+        return false;
+    }
+
+    vm_float_t scale = VM_F(0.0);
+    for (int i = 0; i < n; ++i) {
+        const vm_float_t a = VECMAT_FABS(diag[i]);
+        if (a > scale) {
+            scale = a;
+        }
+    }
+
+    const vm_float_t tol = (scale > VM_F(0.0))
+        ? VECMAT_EPSILON * (vm_float_t)n * scale
+        : VECMAT_EPSILON;
+
+    vm_float_t *cp = NULL;
+    if (n > 1) {
+        cp = (vm_float_t *)malloc((size_t)(n - 1) * sizeof(vm_float_t));
+        if (!cp) {
+            return false;
+        }
+    }
+
+    if (x != b) {
+        memcpy(x, b, (size_t)n * sizeof(vm_float_t));
+    }
+
+    vm_float_t denom = diag[0];
+    if (VECMAT_FABS(denom) <= tol) {
+        free(cp);
+        return false;
+    }
+
+    if (n > 1) {
+        cp[0] = super[0] / denom;
+    }
+    x[0] = x[0] / denom;
+
+    for (int i = 1; i < n; ++i) {
+        denom = diag[i] - sub[i - 1] * cp[i - 1];
+        if (VECMAT_FABS(denom) <= tol) {
+            free(cp);
+            return false;
+        }
+        if (i + 1 < n) {
+            cp[i] = super[i] / denom;
+        }
+        x[i] = (x[i] - sub[i - 1] * x[i - 1]) / denom;
+    }
+
+    for (int i = n - 2; i >= 0; --i) {
+        x[i] -= cp[i] * x[i + 1];
+    }
+
+    free(cp);
+    return true;
+}
