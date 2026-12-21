@@ -88,6 +88,57 @@ VEC_API bool vm_rk_adapt(vm_ode_fn f, vm_float_t *y, int n, vm_float_t *dt,
                          vm_float_t atol, vm_float_t rtol, void *ctx);
 
 /**
+ * @brief One implicit midpoint step for `y' = f(y)`.
+ *
+ * Solves `z = y + (dt / 2) f(z)` by Newton, then writes `y := 2z − y`.
+ * This is the one-stage Gauss method, order 2. `jac` fills the
+ * column-major Jacobian of `f`. `work` holds `n * n + 3 * n` floats:
+ * the Jacobian, the residual, the Newton increment, and the midpoint.
+ * `pivot` holds `n` ints for LU. Newton starts from the explicit
+ * half-step `z = y + (dt / 2) f(y)` and takes at most 16 iterations.
+ * Convergence is `max|δ_i| ≤ 64 * VECMAT_EPSILON * (1 + max|z_i|)`.
+ * `dt == 0` leaves `y` unchanged. On failure `y` is unchanged. `work`
+ * and `pivot` may already have been overwritten. No allocation.
+ *
+ * @param f     ODE right-hand side `f(y, dy, ctx)`.
+ * @param jac   Jacobian `jac(y, J, ctx)`. Column-major `n × n`.
+ * @param y     State vector (in/out); length `n`. Unchanged on failure.
+ * @param n     State dimension.
+ * @param dt    Timestep.
+ * @param ctx   User context passed to `f` and `jac`.
+ * @param work  Caller-owned workspace; length `n * n + 3 * n`.
+ * @param pivot Caller-owned LU permutation; length `n`.
+ *
+ * @return `true` on success, `false` on invalid input or Newton failure.
+ */
+VEC_API bool vm_rk_implicit(vm_ode_fn f, vm_ode_jac_fn jac, vm_float_t *y, int n,
+                            vm_float_t dt, void *ctx, vm_float_t *work, int *pivot);
+
+/**
+ * @brief One Adams–Bashforth 2 step for `y' = f(y)`.
+ *
+ * `y := y + dt * (3/2 f(y) − 1/2 fprev)`. `fprev` is the derivative at
+ * the previous state, length `n`. On success it is overwritten with
+ * `f(y)` at the incoming state, so the next call can reuse it. `work`
+ * holds `n` floats for that evaluation. The caller seeds `fprev` before
+ * the first call, typically after one starter step. `dt == 0` leaves
+ * `y` and `fprev` unchanged. On failure `y` and `fprev` are unchanged.
+ * No allocation.
+ *
+ * @param f     ODE right-hand side `f(y, dy, ctx)`.
+ * @param y     State vector (in/out); length `n`. Unchanged on failure.
+ * @param fprev Previous derivative (in/out); length `n`.
+ * @param work  Caller-owned scratch; length `n`.
+ * @param n     State dimension.
+ * @param dt    Timestep.
+ * @param ctx   User context passed to `f`.
+ *
+ * @return `true` on success, `false` on invalid input.
+ */
+VEC_API bool vm_ab2(vm_ode_fn f, vm_float_t *y, vm_float_t *fprev, vm_float_t *work,
+                    int n, vm_float_t dt, void *ctx);
+
+/**
  * @brief CFL timestep `dt = cfl * dx / (|u| + ε)`.
  *
  * @param cfl   CFL number (typically in `(0, 1]`).

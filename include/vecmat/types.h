@@ -419,6 +419,13 @@ typedef struct {
 typedef void (*vm_ode_fn)(const vm_float_t *y, vm_float_t *ydot, void *ctx);
 
 /**
+ * @brief Jacobian of `y' = f(y)`.
+ *
+ * `jac` is column-major `n × n`: `jac[i + j * n] = ∂f_i / ∂y_j`.
+ */
+typedef void (*vm_ode_jac_fn)(const vm_float_t *y, vm_float_t *jac, void *ctx);
+
+/**
  * @brief Acceleration callback `a = acc(x)` for velocity Verlet.
  */
 typedef void (*vm_acc_fn)(const vm_float_t *x, vm_float_t *a, void *ctx);

@@ -317,6 +317,148 @@ TEST_CASE(vm_rk_adapt_invalid_leaves_state, "[integrate]") {
     REQUIRE(VECMAT_EQ(dt, VM_F(0.1), EPSILON));
 }
 
+static void ode_decay_jac(const vm_float_t *y, vm_float_t *jac, void *ctx)
+{
+    (void)y;
+    (void)ctx;
+    jac[0] = VM_F(-1.0);
+}
+
+static void ode_stiff(const vm_float_t *y, vm_float_t *ydot, void *ctx)
+{
+    (void)ctx;
+    ydot[0] = VM_F(-1000.0) * y[0];
+}
+
+static void ode_stiff_jac(const vm_float_t *y, vm_float_t *jac, void *ctx)
+{
+    (void)y;
+    (void)ctx;
+    jac[0] = VM_F(-1000.0);
+}
+
+static void ode_osc(const vm_float_t *y, vm_float_t *ydot, void *ctx)
+{
+    (void)ctx;
+    ydot[0] = y[1];
+    ydot[1] = -y[0];
+}
+
+static void ode_osc_jac(const vm_float_t *y, vm_float_t *jac, void *ctx)
+{
+    (void)y;
+    (void)ctx;
+    jac[0] = VM_F(0.0);
+    jac[1] = VM_F(-1.0);
+    jac[2] = VM_F(1.0);
+    jac[3] = VM_F(0.0);
+}
+
+TEST_CASE(vm_rk_implicit_exponential_decay, "[integrate]") {
+    vm_float_t y = VM_F(1.0);
+    vm_float_t work[4];
+    int pivot[1];
+    const vm_float_t dt = VM_F(0.1);
+    for (int i = 0; i < 10; ++i) {
+        REQUIRE(vm_rk_implicit(ode_decay, ode_decay_jac, &y, 1, dt, NULL, work, pivot));
+    }
+    const vm_float_t expect = VECMAT_POW(M_E, VM_F(-1.0));
+    REQUIRE(VECMAT_EQ(y, expect, VM_F(2e-3)));
+}
+
+TEST_CASE(vm_rk_implicit_stiff_decay_stays_bounded, "[integrate]") {
+    vm_float_t y = VM_F(1.0);
+    vm_float_t work[4];
+    int pivot[1];
+    REQUIRE(vm_rk_implicit(ode_stiff, ode_stiff_jac, &y, 1, VM_F(0.1), NULL, work, pivot));
+    REQUIRE(VECMAT_FABS(y) < VM_F(1.0));
+    const vm_float_t expect = (VM_F(1.0) - VM_F(50.0)) / (VM_F(1.0) + VM_F(50.0));
+    REQUIRE(VECMAT_EQ(y, expect, VM_F(1e-4)));
+}
+
+TEST_CASE(vm_rk_implicit_harmonic, "[integrate]") {
+    vm_float_t y[2] = { VM_F(1.0), VM_F(0.0) };
+    vm_float_t work[10];
+    int pivot[2];
+    const vm_float_t dt = VM_F(0.05);
+    for (int i = 0; i < 20; ++i) {
+        REQUIRE(vm_rk_implicit(ode_osc, ode_osc_jac, y, 2, dt, NULL, work, pivot));
+    }
+    REQUIRE(VECMAT_EQ(y[0], VECMAT_COS(VM_F(1.0)), VM_F(2e-3)));
+    REQUIRE(VECMAT_EQ(y[1], -VECMAT_SIN(VM_F(1.0)), VM_F(2e-3)));
+}
+
+TEST_CASE(vm_rk_implicit_invalid_leaves_state, "[integrate]") {
+    vm_float_t y = VM_F(1.0);
+    vm_float_t work[4];
+    int pivot[1];
+    REQUIRE(!vm_rk_implicit(NULL, ode_decay_jac, &y, 1, VM_F(0.1), NULL, work, pivot));
+    REQUIRE(!vm_rk_implicit(ode_decay, NULL, &y, 1, VM_F(0.1), NULL, work, pivot));
+    REQUIRE(!vm_rk_implicit(ode_decay, ode_decay_jac, &y, 1, VM_F(0.1), NULL, NULL, pivot));
+    REQUIRE(VECMAT_EQ(y, VM_F(1.0), EPSILON));
+    REQUIRE(vm_rk_implicit(ode_decay, ode_decay_jac, &y, 1, VM_F(0.0), NULL, work, pivot));
+    REQUIRE(VECMAT_EQ(y, VM_F(1.0), EPSILON));
+}
+
+TEST_CASE(vm_ab2_exponential_decay, "[integrate]") {
+    vm_float_t y = VM_F(1.0);
+    vm_float_t fprev = VM_F(0.0);
+    vm_float_t work = VM_F(0.0);
+    const vm_float_t dt = VM_F(0.05);
+    ode_decay(&y, &fprev, NULL);
+    vm_rk2(ode_decay, &y, 1, dt, NULL);
+    for (int i = 1; i < 20; ++i) {
+        REQUIRE(vm_ab2(ode_decay, &y, &fprev, &work, 1, dt, NULL));
+    }
+    const vm_float_t expect = VECMAT_POW(M_E, VM_F(-1.0));
+    REQUIRE(VECMAT_EQ(y, expect, VM_F(2e-3)));
+}
+
+TEST_CASE(vm_ab2_invalid_leaves_state, "[integrate]") {
+    vm_float_t y = VM_F(1.0);
+    vm_float_t fprev = VM_F(-1.0);
+    vm_float_t work = VM_F(0.0);
+    REQUIRE(!vm_ab2(NULL, &y, &fprev, &work, 1, VM_F(0.1), NULL));
+    REQUIRE(!vm_ab2(ode_decay, &y, NULL, &work, 1, VM_F(0.1), NULL));
+    REQUIRE(!vm_ab2(ode_decay, &y, &fprev, NULL, 1, VM_F(0.1), NULL));
+    REQUIRE(VECMAT_EQ(y, VM_F(1.0), EPSILON));
+    REQUIRE(VECMAT_EQ(fprev, VM_F(-1.0), EPSILON));
+    REQUIRE(vm_ab2(ode_decay, &y, &fprev, &work, 1, VM_F(0.0), NULL));
+    REQUIRE(VECMAT_EQ(y, VM_F(1.0), EPSILON));
+    REQUIRE(VECMAT_EQ(fprev, VM_F(-1.0), EPSILON));
+}
+
+TEST_CASE(ode_implicit_ab2_suffixed_matches, "[integrate]") {
+    vm_float_t y_a = VM_F(1.0);
+    vm_float_t y_b = VM_F(1.0);
+    vm_float_t work_a[4];
+    vm_float_t work_b[4];
+    int pivot_a[1];
+    int pivot_b[1];
+    REQUIRE(vm_rk_implicit(ode_decay, ode_decay_jac, &y_a, 1, VM_F(0.1), NULL, work_a, pivot_a));
+#if VECMAT_FLOAT_BITS == 64
+    REQUIRE(vm_rk_implicit64(ode_decay, ode_decay_jac, &y_b, 1, VM_F(0.1), NULL, work_b, pivot_b));
+#else
+    REQUIRE(vm_rk_implicit32(ode_decay, ode_decay_jac, &y_b, 1, VM_F(0.1), NULL, work_b, pivot_b));
+#endif
+    REQUIRE(y_a == y_b);
+
+    vm_float_t fprev_a = VM_F(-1.0);
+    vm_float_t fprev_b = VM_F(-1.0);
+    vm_float_t scratch_a = VM_F(0.0);
+    vm_float_t scratch_b = VM_F(0.0);
+    y_a = VM_F(1.0);
+    y_b = VM_F(1.0);
+    REQUIRE(vm_ab2(ode_decay, &y_a, &fprev_a, &scratch_a, 1, VM_F(0.1), NULL));
+#if VECMAT_FLOAT_BITS == 64
+    REQUIRE(vm_ab264(ode_decay, &y_b, &fprev_b, &scratch_b, 1, VM_F(0.1), NULL));
+#else
+    REQUIRE(vm_ab232(ode_decay, &y_b, &fprev_b, &scratch_b, 1, VM_F(0.1), NULL));
+#endif
+    REQUIRE(y_a == y_b);
+    REQUIRE(fprev_a == fprev_b);
+}
+
 static void hooke(const vm_float_t *x, vm_float_t *a, void *ctx)
 {
     (void)ctx;

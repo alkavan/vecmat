@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ALKONTEK <git@alkontek.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 #include <vecmat.h>
@@ -266,6 +267,145 @@ bool vm_rk_adapt(const vm_ode_fn f, vm_float_t *y, const int n, vm_float_t *dt,
     free(y5);
 
     return accepted != 0;
+}
+
+static bool ode_finite_n(const vm_float_t *v, const int n)
+{
+    for (int i = 0; i < n; ++i) {
+        if (!isfinite(v[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static vm_float_t ode_max_abs(const vm_float_t *v, const int n)
+{
+    vm_float_t mag = VM_F(0.0);
+    for (int i = 0; i < n; ++i) {
+        const vm_float_t a = VECMAT_FABS(v[i]);
+        if (a > mag) {
+            mag = a;
+        }
+    }
+    return mag;
+}
+
+bool vm_rk_implicit(const vm_ode_fn f, const vm_ode_jac_fn jac, vm_float_t *y, const int n,
+                    const vm_float_t dt, void *ctx, vm_float_t *work, int *pivot)
+{
+    if (!f || !jac || !y || !work || !pivot || n <= 0 || !isfinite(dt)) {
+        return false;
+    }
+    if (dt == VM_F(0.0)) {
+        return true;
+    }
+
+    vm_float_t *jacm = work;
+    vm_float_t *resid = work + (size_t)n * (size_t)n;
+    vm_float_t *delta = resid + n;
+    vm_float_t *z = delta + n;
+    const vm_float_t half = dt * VM_F(0.5);
+
+    f(y, resid, ctx);
+    if (!ode_finite_n(resid, n) || !ode_finite_n(y, n)) {
+        return false;
+    }
+    for (int i = 0; i < n; ++i) {
+        z[i] = y[i] + half * resid[i];
+    }
+
+    vm_mat jac_view = { .rows = n, .cols = n, .data = jacm };
+    int converged = 0;
+    for (int iter = 0; iter < 16; ++iter) {
+        f(z, resid, ctx);
+        if (!ode_finite_n(resid, n) || !ode_finite_n(z, n)) {
+            return false;
+        }
+        for (int i = 0; i < n; ++i) {
+            resid[i] = z[i] - y[i] - half * resid[i];
+        }
+
+        jac(z, jacm, ctx);
+        if (!ode_finite_n(jacm, n * n)) {
+            return false;
+        }
+        for (int j = 0; j < n; ++j) {
+            for (int i = 0; i < n; ++i) {
+                const int k = i + j * n;
+                jacm[k] = -half * jacm[k];
+                if (i == j) {
+                    jacm[k] += VM_F(1.0);
+                }
+            }
+        }
+
+        if (!vm_lu_factor(&jac_view, pivot, NULL)) {
+            return false;
+        }
+        for (int i = 0; i < n; ++i) {
+            resid[i] = -resid[i];
+        }
+        if (!vm_lu_solve(&jac_view, pivot, resid, delta)) {
+            return false;
+        }
+        if (!ode_finite_n(delta, n)) {
+            return false;
+        }
+        for (int i = 0; i < n; ++i) {
+            z[i] += delta[i];
+        }
+        const vm_float_t step = ode_max_abs(delta, n);
+        const vm_float_t scale = VM_F(1.0) + ode_max_abs(z, n);
+        if (step <= VM_F(64.0) * VECMAT_EPSILON * scale) {
+            converged = 1;
+            break;
+        }
+    }
+    if (!converged || !ode_finite_n(z, n)) {
+        return false;
+    }
+    for (int i = 0; i < n; ++i) {
+        const vm_float_t yi = z[i] + z[i] - y[i];
+        if (!isfinite(yi)) {
+            return false;
+        }
+        delta[i] = yi;
+    }
+    for (int i = 0; i < n; ++i) {
+        y[i] = delta[i];
+    }
+    return true;
+}
+
+bool vm_ab2(const vm_ode_fn f, vm_float_t *y, vm_float_t *fprev, vm_float_t *work,
+            const int n, const vm_float_t dt, void *ctx)
+{
+    if (!f || !y || !fprev || !work || n <= 0 || !isfinite(dt)) {
+        return false;
+    }
+    if (dt == VM_F(0.0)) {
+        return true;
+    }
+    if (!ode_finite_n(y, n) || !ode_finite_n(fprev, n)) {
+        return false;
+    }
+
+    f(y, work, ctx);
+    if (!ode_finite_n(work, n)) {
+        return false;
+    }
+    for (int i = 0; i < n; ++i) {
+        const vm_float_t yi = y[i] + dt * (VM_F(1.5) * work[i] - VM_F(0.5) * fprev[i]);
+        if (!isfinite(yi)) {
+            return false;
+        }
+    }
+    for (int i = 0; i < n; ++i) {
+        y[i] += dt * (VM_F(1.5) * work[i] - VM_F(0.5) * fprev[i]);
+        fprev[i] = work[i];
+    }
+    return true;
 }
 
 vm_float_t vm_cfl_dt(const vm_float_t cfl, const vm_float_t dx, const vm_float_t speed)

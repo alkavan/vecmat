@@ -844,6 +844,8 @@
 #define vm_rk2 vm_rk264
 #define vm_rk4 vm_rk464
 #define vm_rk_adapt vm_rk_adapt64
+#define vm_rk_implicit vm_rk_implicit64
+#define vm_ab2 vm_ab264
 #define vm_cfl_dt vm_cfl_dt64
 #define mat3_chol mat3_chol64
 #define mat3_spd_solve mat3_spd_solve64
@@ -2029,6 +2031,8 @@
 #define vm_rk2 vm_rk232
 #define vm_rk4 vm_rk432
 #define vm_rk_adapt vm_rk_adapt32
+#define vm_rk_implicit vm_rk_implicit32
+#define vm_ab2 vm_ab232
 #define vm_cfl_dt vm_cfl_dt32
 #define mat3_chol mat3_chol32
 #define mat3_spd_solve mat3_spd_solve32

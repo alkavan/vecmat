@@ -329,13 +329,19 @@ Hermitian path, no shift-invert, no block Lanczos, and no device op.
 
 ## Time integration and grid primitives
 
-- `vm_euler_semi`, `vm_verlet`, `vm_rk2` / `vm_rk4`, `vm_rk_adapt`, `vm_cfl_dt`
+- `vm_euler_semi`, `vm_verlet`, `vm_rk2` / `vm_rk4`, `vm_rk_adapt`, `vm_rk_implicit`, `vm_ab2`, `vm_cfl_dt`
 - `vm_rigid_step` — symplectic Euler on `(x, v, q, ω)`
 - MAC operators and an assembled 5-/7-point Laplacian
 
 `vm_rk2` and `vm_rk4` take a fixed step. `vm_rk_adapt` is one Dormand–Prince
 5(4) step: it accepts and writes `y`, or rejects and leaves `y` unchanged.
 `dt` is the trial step on entry and the suggested next step on return.
+`vm_rk_implicit` is one implicit midpoint step. The caller owns the Newton
+workspace (`n * n + 3 * n` floats) and the LU pivot (`n` ints), and supplies
+the Jacobian of `f`. `vm_ab2` is one Adams–Bashforth 2 step. The caller owns
+the previous derivative and a length-`n` scratch buffer, and seeds that
+history before the first call. Neither function allocates, and neither
+advances a time loop.
 
 Semi-implicit Euler on one particle. `x`, `v`, and `a` are length `n`.
 
