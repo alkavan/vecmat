@@ -530,6 +530,9 @@
 #define vm_knot_cubic vm_knot_cubic64
 #define vec2_knot_cubic vec2_knot_cubic64
 #define vec3_knot_cubic vec3_knot_cubic64
+#define vm_path_eval vm_path_eval64
+#define vm_path_length vm_path_length64
+#define vm_path_sample vm_path_sample64
 #define vm_gemm vm_gemm64
 #define vm_gemm_ref vm_gemm_ref64
 #define vm_gemm_batch vm_gemm_batch64
@@ -935,6 +938,8 @@
 #define dquat_mul dquat_mul64
 #define dquat_normalize dquat_normalize64
 #define dquat_transform_point dquat_transform_point64
+#define dquat_blend dquat_blend64
+#define dquat_to_screw dquat_to_screw64
 #define vm_spmat_init vm_spmat_init64
 #define vm_spmat_free vm_spmat_free64
 #define vm_spmat_from_triplets vm_spmat_from_triplets64
@@ -1720,6 +1725,9 @@
 #define vm_knot_cubic vm_knot_cubic32
 #define vec2_knot_cubic vec2_knot_cubic32
 #define vec3_knot_cubic vec3_knot_cubic32
+#define vm_path_eval vm_path_eval32
+#define vm_path_length vm_path_length32
+#define vm_path_sample vm_path_sample32
 #define vm_gemm vm_gemm32
 #define vm_gemm_ref vm_gemm_ref32
 #define vm_gemm_batch vm_gemm_batch32
@@ -2125,6 +2133,8 @@
 #define dquat_mul dquat_mul32
 #define dquat_normalize dquat_normalize32
 #define dquat_transform_point dquat_transform_point32
+#define dquat_blend dquat_blend32
+#define dquat_to_screw dquat_to_screw32
 #define vm_spmat_init vm_spmat_init32
 #define vm_spmat_free vm_spmat_free32
 #define vm_spmat_from_triplets vm_spmat_from_triplets32

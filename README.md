@@ -135,12 +135,16 @@ other headers include `types.h`.
 - Float and integer matrices: 2×2, 3×3, 4×4.
 - Quaternions for rotation. Dual quaternions store a rigid transform
   (`dual_quaternion`, `dquat_from_rt`, `dquat_mul`, `dquat_normalize`,
-  `dquat_transform_point`).
+  `dquat_transform_point`), a skinning blend of a few transforms
+  (`dquat_blend`), and screw-motion extraction (`dquat_screw`,
+  `dquat_to_screw`).
 - Easing functions for animation-style interpolation (`vm_smoothstep`, `vm_quadratic_ease_in`,
   and the rest of `easing.h`). The unsuffixed names are deprecated wrappers for this release.
 - One-segment curves: quadratic and cubic Bézier, Hermite, and Catmull-Rom.
   Polyline arc-length (`vm_polyline_length`, `vm_polyline_sample`) and one
-  cubic knot span (`vm_knot_cubic`, `vec2_knot_cubic`, `vec3_knot_cubic`)
+  cubic knot span (`vm_knot_cubic`, `vec2_knot_cubic`, `vec3_knot_cubic`).
+  A multi-span path on caller-owned points or knots (`vm_path`,
+  `vm_path_kind`, `vm_path_eval`, `vm_path_length`, `vm_path_sample`)
   (`curve.h`).
 - Clip-space presets for OpenGL (`RH_NO`), Vulkan (`RH_ZO`) and Direct3D (`LH_ZO`).
 

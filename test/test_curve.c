@@ -126,3 +126,90 @@ TEST_CASE(curve_knot_cubic_matches_bezier, "[curve]") {
     const vector2 mid2 = vec2_knot_cubic(knots, c2, VM_F(0.25));
     REQUIRE(VECMAT_EQ(mid2.x, vm_knot_cubic(knots, ctrl, VM_F(0.25)), EPSILON * VM_F(8.0)));
 }
+
+TEST_CASE(curve_path_points_catmull, "[curve]") {
+    const vector3 pts[4] = {
+        vec3(VM_F(0.0), VM_F(0.0), VM_F(0.0)),
+        vec3(VM_F(1.0), VM_F(0.0), VM_F(0.0)),
+        vec3(VM_F(2.0), VM_F(0.0), VM_F(0.0)),
+        vec3(VM_F(3.0), VM_F(0.0), VM_F(0.0))
+    };
+    vm_path path;
+    path.kind = VM_PATH_POINTS;
+    path.points = pts;
+    path.n = 4;
+    path.knots = NULL;
+    path.knot_n = 0;
+
+    vector3 p;
+    REQUIRE(vm_path_eval(&p, &path, VM_F(0.0)));
+    REQUIRE(vec3_near(p, pts[0], EPSILON * VM_F(8.0)));
+    REQUIRE(vm_path_eval(&p, &path, VM_F(1.0)));
+    REQUIRE(vec3_near(p, pts[3], EPSILON * VM_F(8.0)));
+    REQUIRE(vm_path_eval(&p, &path, VM_F(1.0) / VM_F(3.0)));
+    REQUIRE(vec3_near(p, pts[1], EPSILON * VM_F(8.0)));
+    REQUIRE(vm_path_eval(&p, &path, VM_F(0.5)));
+    REQUIRE(VECMAT_EQ(p.y, VM_F(0.0), EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(p.z, VM_F(0.0), EPSILON * VM_F(8.0)));
+
+    REQUIRE(VECMAT_EQ(vm_path_length(&path), VM_F(3.0), VM_F(0.05)));
+    REQUIRE(vm_path_sample(&p, &path, VM_F(0.0)));
+    REQUIRE(vec3_near(p, pts[0], EPSILON * VM_F(8.0)));
+    REQUIRE(vm_path_sample(&p, &path, vm_path_length(&path)));
+    REQUIRE(vec3_near(p, pts[3], VM_F(0.05)));
+    REQUIRE(!vm_path_eval(&p, NULL, VM_F(0.0)));
+    REQUIRE(VECMAT_EQ(vm_polyline_length(pts, 4), VM_F(3.0), EPSILON * VM_F(8.0)));
+}
+
+TEST_CASE(curve_path_knots_matches_span, "[curve]") {
+    const vm_float_t knots[8] = {
+        VM_F(0.0), VM_F(0.0), VM_F(0.0), VM_F(0.0),
+        VM_F(1.0), VM_F(1.0), VM_F(1.0), VM_F(1.0)
+    };
+    const vector3 ctrl[4] = {
+        vec3(VM_F(0.0), VM_F(0.0), VM_F(0.0)),
+        vec3(VM_F(1.0), VM_F(2.0), VM_F(0.0)),
+        vec3(VM_F(2.0), VM_F(2.0), VM_F(1.0)),
+        vec3(VM_F(3.0), VM_F(0.0), VM_F(1.0))
+    };
+    vm_path path;
+    path.kind = VM_PATH_KNOTS;
+    path.points = ctrl;
+    path.n = 4;
+    path.knots = knots;
+    path.knot_n = 8;
+
+    const vm_float_t span_knots[6] = {
+        VM_F(0.0), VM_F(0.0), VM_F(0.0), VM_F(1.0), VM_F(1.0), VM_F(1.0)
+    };
+    vector3 p;
+    REQUIRE(vm_path_eval(&p, &path, VM_F(0.5)));
+    const vector3 span = vec3_knot_cubic(span_knots, ctrl, VM_F(0.5));
+    REQUIRE(vec3_near(p, span, EPSILON * VM_F(8.0)));
+    REQUIRE(vm_path_eval(&p, &path, VM_F(0.0)));
+    REQUIRE(vec3_near(p, ctrl[0], EPSILON * VM_F(8.0)));
+    REQUIRE(vm_path_eval(&p, &path, VM_F(1.0)));
+    REQUIRE(vec3_near(p, ctrl[3], EPSILON * VM_F(8.0)));
+
+    const vm_float_t two_knots[9] = {
+        VM_F(0.0), VM_F(0.0), VM_F(0.0), VM_F(0.0), VM_F(0.5),
+        VM_F(1.0), VM_F(1.0), VM_F(1.0), VM_F(1.0)
+    };
+    const vector3 two_ctrl[5] = {
+        ctrl[0], ctrl[1], ctrl[2], ctrl[3],
+        vec3(VM_F(4.0), VM_F(0.0), VM_F(0.0))
+    };
+    path.points = two_ctrl;
+    path.n = 5;
+    path.knots = two_knots;
+    path.knot_n = 9;
+    REQUIRE(vm_path_eval(&p, &path, VM_F(0.25)));
+    const vm_float_t first_span[6] = {
+        two_knots[1], two_knots[2], two_knots[3],
+        two_knots[4], two_knots[5], two_knots[6]
+    };
+    const vector3 first_ctrl[4] = { two_ctrl[0], two_ctrl[1], two_ctrl[2], two_ctrl[3] };
+    REQUIRE(vec3_near(p, vec3_knot_cubic(first_span, first_ctrl, VM_F(0.25)), EPSILON * VM_F(8.0)));
+    REQUIRE(vm_path_length(&path) > VM_F(0.0));
+    REQUIRE(vm_path_sample(&p, &path, VM_F(0.0)));
+}

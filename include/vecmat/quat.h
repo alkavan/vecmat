@@ -7,11 +7,13 @@
 
 /**
  * @file
- * @brief Rotation quaternions and dual-quaternion rigid transforms.
+ * @brief Rotation quaternions, dual-quaternion transforms, skinning, and screws.
  * @ingroup vecmat_core
  *
  * Unsuffixed angles are radians. A dual quaternion stores a rotation and a
  * translation. `quat_mul` stays the Hamilton product of two rotations.
+ * Skinning blends a few rigid transforms. Screw extraction reads the axis,
+ * angle, pitch, and a point on the axis.
  */
 
 #include "vecmat/types.h"
@@ -653,6 +655,50 @@ VEC_API dual_quaternion dquat_normalize(dual_quaternion q);
  * @return Transformed point.
  */
 VEC_API vector3 dquat_transform_point(dual_quaternion q, vector3 p);
+
+/**
+ * @brief Dual-quaternion linear blend of a few rigid transforms.
+ *
+ * Each input is normalized. Signs follow the first transform so the blend
+ * stays on one hemisphere. Weights need not sum to `1`. A zero weight sum,
+ * `n < 1`, or a null pointer returns the identity.
+ *
+ * @param qs Rigid transforms.
+ * @param weights Blend weights, length `n`.
+ * @param n Transform count.
+ *
+ * @return Blended dual quaternion.
+ */
+VEC_API dual_quaternion dquat_blend(const dual_quaternion *qs, const vm_float_t *weights, int n);
+
+/**
+ * @brief Screw parameters of a dual-quaternion rigid transform.
+ *
+ * `axis` is unit. `angle` is radians in `[0, π]`. `pitch` is translation
+ * along `axis`. `point` lies on the screw axis. A pure translation uses
+ * the translation direction as `axis` and `angle = 0`.
+ */
+typedef struct {
+    bool ok;            /**< false if the real part is zero. */
+    vector3 axis;       /**< Unit screw axis. */
+    vm_float_t angle;   /**< Rotation around `axis`, radians. */
+    vm_float_t pitch;   /**< Translation along `axis`. */
+    vector3 point;      /**< Point on the screw axis. */
+} dquat_screw;
+
+/**
+ * @brief Extracts the screw motion of a dual quaternion.
+ *
+ * The dual quaternion is normalized first. `q` and `-q` are the same
+ * transform.
+ *
+ * @param out Screw parameters.
+ * @param q Rigid transform.
+ *
+ * @return false if `out` is null or the real part is zero (`out->ok` is
+ * also false).
+ */
+VEC_API bool dquat_to_screw(dquat_screw *out, dual_quaternion q);
 
 /** @} */
 

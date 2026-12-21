@@ -244,3 +244,146 @@ vector3 dquat_transform_point(const dual_quaternion q, const vector3 p)
     const vector3 rotated = quat_rotate_vec3(n.real, p);
     return vec3(rotated.x + tq.x, rotated.y + tq.y, rotated.z + tq.z);
 }
+
+static dual_quaternion dquat_identity(void)
+{
+    dual_quaternion q;
+    q.real = quat_identity();
+    q.dual.x = VM_F(0.0);
+    q.dual.y = VM_F(0.0);
+    q.dual.z = VM_F(0.0);
+    q.dual.w = VM_F(0.0);
+    return q;
+}
+
+static dual_quaternion dquat_negate(const dual_quaternion q)
+{
+    dual_quaternion n;
+    n.real.x = -q.real.x;
+    n.real.y = -q.real.y;
+    n.real.z = -q.real.z;
+    n.real.w = -q.real.w;
+    n.dual.x = -q.dual.x;
+    n.dual.y = -q.dual.y;
+    n.dual.z = -q.dual.z;
+    n.dual.w = -q.dual.w;
+    return n;
+}
+
+static dual_quaternion dquat_scale(const dual_quaternion q, const vm_float_t s)
+{
+    dual_quaternion n;
+    n.real = quat_scale(q.real, s);
+    n.dual = quat_scale(q.dual, s);
+    return n;
+}
+
+static dual_quaternion dquat_add(const dual_quaternion a, const dual_quaternion b)
+{
+    dual_quaternion q;
+    q.real = quat_add(a.real, b.real);
+    q.dual = quat_add(a.dual, b.dual);
+    return q;
+}
+
+dual_quaternion dquat_blend(const dual_quaternion *qs, const vm_float_t *weights, const int n)
+{
+    if (!qs || !weights || n < 1) {
+        return dquat_identity();
+    }
+
+    dual_quaternion acc = dquat_identity();
+    acc.real.w = VM_F(0.0);
+    quaternion pivot = quat_identity();
+    bool have_pivot = false;
+    vm_float_t weight_sum = VM_F(0.0);
+
+    for (int i = 0; i < n; ++i) {
+        if (weights[i] == VM_F(0.0)) {
+            continue;
+        }
+
+        dual_quaternion qi = dquat_normalize(qs[i]);
+        if (!have_pivot) {
+            pivot = qi.real;
+            have_pivot = true;
+        } else if (quat_dot(qi.real, pivot) < VM_F(0.0)) {
+            qi = dquat_negate(qi);
+        }
+
+        acc = dquat_add(acc, dquat_scale(qi, weights[i]));
+        weight_sum += weights[i];
+    }
+
+    if (!have_pivot || VECMAT_FABS(weight_sum) <= VECMAT_EPSILON) {
+        return dquat_identity();
+    }
+
+    return dquat_normalize(acc);
+}
+
+bool dquat_to_screw(dquat_screw *out, const dual_quaternion q)
+{
+    if (!out) {
+        return false;
+    }
+
+    out->ok = false;
+    out->axis = vec3(VM_F(1.0), VM_F(0.0), VM_F(0.0));
+    out->angle = VM_F(0.0);
+    out->pitch = VM_F(0.0);
+    out->point = vec3_zero();
+
+    const vm_float_t mag = VECMAT_SQRT(quat_dot(q.real, q.real));
+    if (mag <= VM_F(0.0)) {
+        return false;
+    }
+
+    dual_quaternion n = dquat_normalize(q);
+    if (n.real.w < VM_F(0.0)) {
+        n = dquat_negate(n);
+    }
+
+    const quaternion tq = quat_scale(quat_mul(n.dual, quat_conjugate(n.real)), VM_F(2.0));
+    const vector3 translation = vec3(tq.x, tq.y, tq.z);
+    const vm_float_t v_len = VECMAT_SQRT(n.real.x * n.real.x + n.real.y * n.real.y + n.real.z * n.real.z);
+    const vm_float_t angle = VM_F(2.0) * VECMAT_ATAN2(v_len, n.real.w);
+
+    vector3 axis = vec3(VM_F(1.0), VM_F(0.0), VM_F(0.0));
+    if (v_len > VECMAT_EPSILON) {
+        axis = vec3(n.real.x / v_len, n.real.y / v_len, n.real.z / v_len);
+    }
+
+    if (v_len <= VECMAT_EPSILON) {
+        const vm_float_t t_len = vec3_length(translation);
+        out->ok = true;
+        out->angle = VM_F(0.0);
+        out->point = vec3_zero();
+        if (t_len <= VECMAT_EPSILON) {
+            out->axis = vec3(VM_F(1.0), VM_F(0.0), VM_F(0.0));
+            out->pitch = VM_F(0.0);
+        } else {
+            out->axis = vec3_mul_scalar(translation, VM_F(1.0) / t_len);
+            out->pitch = t_len;
+        }
+        return true;
+    }
+
+    const vm_float_t pitch = vec3_dot(translation, axis);
+    const vector3 t_perp = vec3_sub(translation, vec3_mul_scalar(axis, pitch));
+    const vm_float_t half = angle * VM_F(0.5);
+    const vm_float_t s = VECMAT_SIN(half);
+    vector3 point = vec3_mul_scalar(t_perp, VM_F(0.5));
+
+    if (VECMAT_FABS(s) > VECMAT_EPSILON) {
+        const vm_float_t cot = VECMAT_COS(half) / s;
+        point = vec3_add(point, vec3_mul_scalar(vec3_cross(axis, t_perp), VM_F(0.5) * cot));
+    }
+
+    out->ok = true;
+    out->axis = axis;
+    out->angle = angle;
+    out->pitch = pitch;
+    out->point = point;
+    return true;
+}

@@ -180,3 +180,72 @@ TEST_CASE(dquat_rigid_transform, "[quaternion]") {
     const quaternion prod = quat_mul(yaw, quat_identity());
     REQUIRE(quat_near(prod, yaw, EPSILON));
 }
+
+TEST_CASE(dquat_skinning_blend, "[quaternion]") {
+    const vector3 t = { .x = VM_F(2.0), .y = VM_F(0.0), .z = VM_F(0.0) };
+    const dual_quaternion shift = dquat_from_rt(quat_identity(), t);
+    const dual_quaternion id = dquat_from_rt(quat_identity(), vec3_zero());
+    const dual_quaternion one[1] = { shift };
+    const vm_float_t w1[1] = { VM_F(1.0) };
+    const vector3 p = { .x = VM_F(1.0), .y = VM_F(0.0), .z = VM_F(0.0) };
+    REQUIRE(vec3_near(dquat_transform_point(dquat_blend(one, w1, 1), p),
+                      dquat_transform_point(shift, p), EPSILON * VM_F(8.0)));
+
+    const dual_quaternion pair[2] = { id, shift };
+    const vm_float_t half[2] = { VM_F(0.5), VM_F(0.5) };
+    const vector3 mid = dquat_transform_point(dquat_blend(pair, half, 2), vec3_zero());
+    REQUIRE(vec3_near(mid, vec3(VM_F(1.0), VM_F(0.0), VM_F(0.0)), EPSILON * VM_F(8.0)));
+
+    dual_quaternion flipped = shift;
+    flipped.real.x = -flipped.real.x;
+    flipped.real.y = -flipped.real.y;
+    flipped.real.z = -flipped.real.z;
+    flipped.real.w = -flipped.real.w;
+    flipped.dual.x = -flipped.dual.x;
+    flipped.dual.y = -flipped.dual.y;
+    flipped.dual.z = -flipped.dual.z;
+    flipped.dual.w = -flipped.dual.w;
+    const dual_quaternion anti[2] = { shift, flipped };
+    REQUIRE(vec3_near(dquat_transform_point(dquat_blend(anti, half, 2), p),
+                      dquat_transform_point(shift, p), EPSILON * VM_F(8.0)));
+
+    const dual_quaternion empty = dquat_blend(NULL, half, 2);
+    REQUIRE(vec3_near(dquat_transform_point(empty, p), p, EPSILON * VM_F(8.0)));
+
+    const quaternion prod = quat_mul(quat_identity(), quat_identity());
+    REQUIRE(quat_near(prod, quat_identity(), EPSILON));
+}
+
+TEST_CASE(dquat_screw_extract, "[quaternion]") {
+    const vector3 t = { .x = VM_F(1.0), .y = VM_F(2.0), .z = VM_F(3.0) };
+    dquat_screw screw;
+    REQUIRE(dquat_to_screw(&screw, dquat_from_rt(quat_identity(), t)));
+    REQUIRE(screw.ok);
+    REQUIRE(VECMAT_EQ(screw.angle, VM_F(0.0), EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(screw.pitch, vec3_length(t), EPSILON * VM_F(8.0)));
+
+    const quaternion yaw = quat_from_axis_angle((vector3){ .x = 0, .y = 0, .z = VM_F(1.0) },
+                                                VM_RAD(M_PI_2));
+    REQUIRE(dquat_to_screw(&screw, dquat_from_rt(yaw, vec3_zero())));
+    REQUIRE(screw.ok);
+    REQUIRE(VECMAT_EQ(screw.angle, VM_RAD(M_PI_2), EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(screw.pitch, VM_F(0.0), EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(VECMAT_FABS(screw.axis.z), VM_F(1.0), EPSILON * VM_F(8.0)));
+
+    const dual_quaternion offset = dquat_from_rt(yaw, (vector3){ .x = VM_F(2.0), .y = 0, .z = 0 });
+    REQUIRE(dquat_to_screw(&screw, offset));
+    REQUIRE(VECMAT_EQ(screw.point.x, VM_F(1.0), EPSILON * VM_F(16.0)));
+    REQUIRE(VECMAT_EQ(screw.point.y, VM_F(1.0), EPSILON * VM_F(16.0)));
+
+    const vector3 p = { .x = VM_F(1.0), .y = 0, .z = 0 };
+    const vector3 local = vec3_sub(p, screw.point);
+    const quaternion spin = quat_from_axis_angle(screw.axis, screw.angle);
+    const vector3 turned = vec3_add(quat_rotate_vec3(spin, local), screw.point);
+    const vector3 moved = vec3_add(turned, vec3_mul_scalar(screw.axis, screw.pitch));
+    REQUIRE(vec3_near(moved, dquat_transform_point(offset, p), EPSILON * VM_F(16.0)));
+
+    REQUIRE(!dquat_to_screw(NULL, offset));
+    dual_quaternion zero = offset;
+    zero.real.x = zero.real.y = zero.real.z = zero.real.w = VM_F(0.0);
+    REQUIRE(!dquat_to_screw(&screw, zero));
+}

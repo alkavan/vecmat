@@ -204,3 +204,230 @@ vector3 vec3_knot_cubic(const vm_float_t *knots, const vector3 *ctrl, const vm_f
                 vm_knot_cubic(knots, cy, t),
                 vm_knot_cubic(knots, cz, t));
 }
+
+enum { VM_PATH_SPAN_SAMPLES = 16 };
+
+static bool path_ready(const vm_path *path)
+{
+    if (!path || !path->points) {
+        return false;
+    }
+
+    if (path->kind == VM_PATH_POINTS) {
+        return path->n >= 1;
+    }
+
+    if (path->kind == VM_PATH_KNOTS) {
+        return path->knots && path->n >= 4 && path->knot_n == path->n + 4;
+    }
+
+    return false;
+}
+
+static int path_span_count(const vm_path *path)
+{
+    if (path->kind == VM_PATH_POINTS) {
+        return path->n > 1 ? path->n - 1 : 1;
+    }
+
+    int spans = 0;
+    const int last = path->n;
+    for (int i = 3; i < last; ++i) {
+        if (path->knots[i + 1] > path->knots[i]) {
+            ++spans;
+        }
+    }
+
+    return spans > 0 ? spans : 1;
+}
+
+static vector3 path_catmull(const vector3 *points, const int n, const vm_float_t t)
+{
+    if (n == 1) {
+        return points[0];
+    }
+
+    const int spans = n - 1;
+    const vm_float_t u = t * (vm_float_t)spans;
+    int i = 0;
+    vm_float_t local = u;
+    if (u >= (vm_float_t)spans) {
+        i = spans - 1;
+        local = u - (vm_float_t)i;
+    } else if (u > VM_F(0.0)) {
+        i = (int)u;
+        if (i >= spans) {
+            i = spans - 1;
+        }
+        local = u - (vm_float_t)i;
+    }
+
+    const vector3 p0 = points[i == 0 ? 0 : i - 1];
+    const vector3 p1 = points[i];
+    const vector3 p2 = points[i + 1];
+    const vector3 p3 = points[i + 2 < n ? i + 2 : n - 1];
+    return vec3_catmull_rom(p0, p1, p2, p3, local);
+}
+
+static int path_knot_span(const vm_path *path, const vm_float_t t)
+{
+    const int last = path->n - 1;
+    if (t <= path->knots[3]) {
+        return 3;
+    }
+    if (t >= path->knots[path->n]) {
+        int i = last;
+        while (i > 3 && path->knots[i] >= path->knots[path->n]) {
+            --i;
+        }
+        return i;
+    }
+
+    for (int i = 3; i < path->n; ++i) {
+        if (t >= path->knots[i] && t < path->knots[i + 1]) {
+            return i;
+        }
+    }
+
+    return last;
+}
+
+static vector3 path_knots(const vm_path *path, const vm_float_t t)
+{
+    const int span = path_knot_span(path, t);
+    const vm_float_t local_knots[6] = {
+        path->knots[span - 2], path->knots[span - 1], path->knots[span],
+        path->knots[span + 1], path->knots[span + 2], path->knots[span + 3]
+    };
+    const vector3 ctrl[4] = {
+        path->points[span - 3], path->points[span - 2],
+        path->points[span - 1], path->points[span]
+    };
+    return vec3_knot_cubic(local_knots, ctrl, t);
+}
+
+static bool path_eval_unchecked(vector3 *out, const vm_path *path, const vm_float_t t)
+{
+    if (path->kind == VM_PATH_POINTS) {
+        *out = path_catmull(path->points, path->n, t);
+        return true;
+    }
+
+    *out = path_knots(path, t);
+    return true;
+}
+
+static vm_float_t path_param_at(const vm_path *path, const int span, const int sample, const int samples)
+{
+    const vm_float_t u = (vm_float_t)sample / (vm_float_t)samples;
+    if (path->kind == VM_PATH_POINTS) {
+        const int spans = path->n > 1 ? path->n - 1 : 1;
+        return ((vm_float_t)span + u) / (vm_float_t)spans;
+    }
+
+    int seen = 0;
+    for (int i = 3; i < path->n; ++i) {
+        if (path->knots[i + 1] <= path->knots[i]) {
+            continue;
+        }
+        if (seen == span) {
+            return path->knots[i] + u * (path->knots[i + 1] - path->knots[i]);
+        }
+        ++seen;
+    }
+
+    return path->knots[path->n];
+}
+
+bool vm_path_eval(vector3 *out, const vm_path *path, const vm_float_t t)
+{
+    if (!out || !path_ready(path)) {
+        return false;
+    }
+
+    return path_eval_unchecked(out, path, t);
+}
+
+vm_float_t vm_path_length(const vm_path *path)
+{
+    if (!path_ready(path)) {
+        return VM_F(0.0);
+    }
+
+    const int spans = path_span_count(path);
+    vector3 prev;
+    if (!path_eval_unchecked(&prev, path, path_param_at(path, 0, 0, VM_PATH_SPAN_SAMPLES))) {
+        return VM_F(0.0);
+    }
+
+    vm_float_t length = VM_F(0.0);
+    for (int span = 0; span < spans; ++span) {
+        for (int s = 1; s <= VM_PATH_SPAN_SAMPLES; ++s) {
+            vector3 cur;
+            path_eval_unchecked(&cur, path, path_param_at(path, span, s, VM_PATH_SPAN_SAMPLES));
+            length += vec3_distance(prev, cur);
+            prev = cur;
+        }
+    }
+
+    return length;
+}
+
+bool vm_path_sample(vector3 *out, const vm_path *path, const vm_float_t distance)
+{
+    if (!out || !path_ready(path)) {
+        return false;
+    }
+
+    const vm_float_t length = vm_path_length(path);
+    vm_float_t s = distance;
+    if (s < VM_F(0.0)) {
+        s = VM_F(0.0);
+    }
+    if (s > length) {
+        s = length;
+    }
+
+    if (s <= VM_F(0.0) || length <= VM_F(0.0)) {
+        return path_eval_unchecked(out, path, path_param_at(path, 0, 0, VM_PATH_SPAN_SAMPLES));
+    }
+
+    const int spans = path_span_count(path);
+    vector3 prev;
+    path_eval_unchecked(&prev, path, path_param_at(path, 0, 0, VM_PATH_SPAN_SAMPLES));
+    vm_float_t walked = VM_F(0.0);
+    vm_float_t prev_t = path_param_at(path, 0, 0, VM_PATH_SPAN_SAMPLES);
+
+    for (int span = 0; span < spans; ++span) {
+        for (int i = 1; i <= VM_PATH_SPAN_SAMPLES; ++i) {
+            const vm_float_t t = path_param_at(path, span, i, VM_PATH_SPAN_SAMPLES);
+            vector3 cur;
+            path_eval_unchecked(&cur, path, t);
+            const vm_float_t seg = vec3_distance(prev, cur);
+            if (seg <= VM_F(0.0)) {
+                prev = cur;
+                prev_t = t;
+                continue;
+            }
+
+            if (walked + seg >= s || (span == spans - 1 && i == VM_PATH_SPAN_SAMPLES)) {
+                vm_float_t local = (s - walked) / seg;
+                if (local < VM_F(0.0)) {
+                    local = VM_F(0.0);
+                }
+                if (local > VM_F(1.0)) {
+                    local = VM_F(1.0);
+                }
+                const vm_float_t u = prev_t + local * (t - prev_t);
+                return path_eval_unchecked(out, path, u);
+            }
+
+            walked += seg;
+            prev = cur;
+            prev_t = t;
+        }
+    }
+
+    return path_eval_unchecked(out, path, path_param_at(path, spans - 1, VM_PATH_SPAN_SAMPLES,
+                                                        VM_PATH_SPAN_SAMPLES));
+}

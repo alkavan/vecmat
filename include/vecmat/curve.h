@@ -7,13 +7,14 @@
 
 /**
  * @file
- * @brief One-segment curves, polyline arc-length, and one cubic knot span.
+ * @brief One-segment curves, polyline arc-length, knot spans, and multi-span paths.
  * @ingroup vecmat_extras
  *
  * `t` is not clamped. `0` and `1` are the segment ends. Easing stays the
  * 1D remap; these functions evaluate a position. Bézier, Hermite, and
  * Catmull-Rom stay one segment. A polyline uses caller-owned points.
- * A cubic knot span takes six knots and four controls.
+ * A cubic knot span takes six knots and four controls. A multi-span path
+ * reads caller-owned points or a knot vector and does not copy them.
  */
 
 #include "vecmat/types.h"
@@ -133,5 +134,71 @@ VEC_API vector2 vec2_knot_cubic(const vm_float_t *knots, const vector2 *ctrl, vm
  * @return Position on the span. Null input returns the zero vector.
  */
 VEC_API vector3 vec3_knot_cubic(const vm_float_t *knots, const vector3 *ctrl, vm_float_t t);
+
+/**
+ * @brief Source of a multi-span path.
+ *
+ * `VM_PATH_POINTS` is a uniform Catmull-Rom through `points`.
+ * `VM_PATH_KNOTS` is a cubic B-spline on `knots` and `points` as controls.
+ */
+typedef enum {
+    VM_PATH_POINTS = 0,  /**< Catmull-Rom through caller-owned points. */
+    VM_PATH_KNOTS = 1    /**< Cubic B-spline on caller-owned knots. */
+} vm_path_kind;
+
+/**
+ * @brief Multi-span spline on caller-owned points or knots.
+ *
+ * The arrays stay with the caller. Polyline length and sample, and one
+ * cubic knot span, stay the existing functions.
+ */
+typedef struct {
+    vm_path_kind kind;         /**< Points or knots. */
+    const vector3 *points;     /**< Path points, or B-spline controls. */
+    int n;                     /**< Point or control count. */
+    const vm_float_t *knots;   /**< Knot vector. Unused for `VM_PATH_POINTS`. */
+    int knot_n;                /**< Knot count. Unused for `VM_PATH_POINTS`. */
+} vm_path;
+
+/**
+ * @brief Position on a multi-span path at parameter `t`.
+ *
+ * `t` is not clamped. For points, `t = 0` is the first point and `t = 1`
+ * is the last. For knots, `t` is the knot-vector parameter. A knot path
+ * needs `n >= 4` controls and `knot_n == n + 4`.
+ *
+ * @param out Sampled position.
+ * @param path Caller-owned path view.
+ * @param t Path parameter.
+ *
+ * @return false if `out` or `path` is null, or the arrays are incomplete.
+ */
+VEC_API bool vm_path_eval(vector3 *out, const vm_path *path, vm_float_t t);
+
+/**
+ * @brief Arc length of a multi-span path.
+ *
+ * The length is the chord sum of a fixed sample of each span. A failed
+ * path returns `0`.
+ *
+ * @param path Caller-owned path view.
+ *
+ * @return Approximate arc length.
+ */
+VEC_API vm_float_t vm_path_length(const vm_path *path);
+
+/**
+ * @brief Point on a multi-span path at arc-length `distance`.
+ *
+ * `distance` is clamped to `[0, length]`. The walk uses the same span
+ * samples as `vm_path_length`.
+ *
+ * @param out Sampled position.
+ * @param path Caller-owned path view.
+ * @param distance Arc length from the start of the path.
+ *
+ * @return false if `out` or `path` is null, or the arrays are incomplete.
+ */
+VEC_API bool vm_path_sample(vector3 *out, const vm_path *path, vm_float_t distance);
 
 #endif /* VECMAT_CURVE_H */
