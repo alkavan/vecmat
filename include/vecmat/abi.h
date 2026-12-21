@@ -585,6 +585,9 @@
 #define vm_gue vm_gue64
 #define vm_fft vm_fft64
 #define vm_ifft vm_ifft64
+#define vm_fft_work_len vm_fft_work_len64
+#define vm_fft_any vm_fft_any64
+#define vm_ifft_any vm_ifft_any64
 #define vm_nn_spacing_mean vm_nn_spacing_mean64
 #define vm_nn_spacing_hist vm_nn_spacing_hist64
 #define vm_pair_correlation vm_pair_correlation64
@@ -1772,6 +1775,9 @@
 #define vm_gue vm_gue32
 #define vm_fft vm_fft32
 #define vm_ifft vm_ifft32
+#define vm_fft_work_len vm_fft_work_len32
+#define vm_fft_any vm_fft_any32
+#define vm_ifft_any vm_ifft_any32
 #define vm_nn_spacing_mean vm_nn_spacing_mean32
 #define vm_nn_spacing_hist vm_nn_spacing_hist32
 #define vm_pair_correlation vm_pair_correlation32

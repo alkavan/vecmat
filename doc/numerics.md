@@ -240,24 +240,40 @@ vm_mat_free(&A);
 
 ## FFT
 
-`include/vecmat/fft.h`. Radix-2 complex transform. CPU, f32 and f64. Scalar.
+`include/vecmat/fft.h`. Complex transform. CPU, f32 and f64. Scalar.
 In-place. Caller-owned buffers. No allocation. No device op.
 
-Real and imaginary parts are two length-`n` buffers. `n` is a power of two
-and at least 1.
+Real and imaginary parts are two length-`n` buffers.
 
 - `vm_fft` — `X[k] = sum_j x[j] exp(−2 π i j k / n)`. Unnormalized.
+  Radix-2. `n` is a power of two and at least 1.
 - `vm_ifft` — the inverse, with the 1/n scale after the butterflies, so a
-  round trip recovers the input within rounding.
+  round trip recovers the input within rounding. Same length rule.
+- `vm_fft_any` / `vm_ifft_any` — the same pair for any `n >= 1`. A
+  power-of-two `n` uses the radix-2 path above and ignores the workspace.
+  Any other length uses Bluestein's algorithm.
+- `vm_fft_work_len` — 0 when `n` is a power of two. Otherwise `2 m`,
+  where `m` is the smallest power of two at least `2 n - 1`. Each of
+  `work_re` and `work_im` has that length.
 
-`n == 1` leaves the sample unchanged. A null pointer, `n < 1`, or an `n`
-that is not a power of two returns false and does not write.
+`n == 1` leaves the sample unchanged. For `vm_fft` and `vm_ifft`, a null
+pointer, `n < 1`, or an `n` that is not a power of two returns false and
+does not write. For `vm_fft_any` and `vm_ifft_any`, a null `re` or `im`,
+`n < 1`, or a missing or short workspace on a length that is not a power
+of two returns false and does not write `re` or `im`.
 
 ```c
 vm_float_t re[8] = {1, 0, 0, 0, 0, 0, 0, 0};
 vm_float_t im[8] = {0};
 bool ok = vm_fft(re, im, 8);
 ok = vm_ifft(re, im, 8);
+
+vm_float_t re6[6] = {1, 0, 0, 0, 0, 0};
+vm_float_t im6[6] = {0};
+vm_float_t work_re[32];
+vm_float_t work_im[32];
+ok = vm_fft_any(re6, im6, 6, work_re, work_im, 32);
+ok = vm_ifft_any(re6, im6, 6, work_re, work_im, 32);
 ```
 
 ## Spectral spacing
