@@ -366,6 +366,20 @@ typedef struct {
 } vm_spmat;
 
 /**
+ * @brief Heap sparse matrix in compressed sparse column (CSC) form.
+ *
+ * Square `n × n`. Column `j` owns `row[k]`, `val[k]` for
+ * `col_ptr[j] <= k < col_ptr[j + 1]`. CSR `vm_spmat` stays.
+ */
+typedef struct {
+    int n;            /**< Matrix order (`n × n`) */
+    int nnz;          /**< Number of stored non-zeros */
+    int *col_ptr;     /**< Column starts; length `n + 1`, `col_ptr[n] == nnz` */
+    int *row;         /**< Row indices; length `nnz` */
+    vm_float_t *val;  /**< Nonzero values; length `nnz` */
+} vm_cscmat;
+
+/**
  * @brief Iteration stats from `vm_cg` / `vm_bicgstab` / `vm_gmres`.
  */
 typedef struct {
@@ -378,15 +392,16 @@ typedef struct {
  * @brief Left preconditioner for the Krylov solvers.
  *
  * `IC0` is incomplete Cholesky with no fill. `ILU0` is incomplete LU with
- * no fill. On IC0 or ILU0 breakdown the solver falls back to Jacobi for
- * that call.
+ * no fill. `AMG` is one two-level aggregation cycle. On IC0, ILU0, or AMG
+ * breakdown the solver falls back to Jacobi for that call.
  */
 typedef enum {
     VM_KSP_PREC_NONE   = 0,  /**< No preconditioning */
     VM_KSP_PREC_JACOBI = 1,  /**< Diagonal (Jacobi) scaling */
     VM_KSP_PREC_SSOR   = 2,  /**< Symmetric successive over-relaxation */
     VM_KSP_PREC_IC0    = 3,  /**< Incomplete Cholesky, zero fill */
-    VM_KSP_PREC_ILU0   = 4   /**< Incomplete LU, zero fill */
+    VM_KSP_PREC_ILU0   = 4,  /**< Incomplete LU, zero fill */
+    VM_KSP_PREC_AMG    = 5   /**< Two-level aggregation AMG */
 } vm_ksp_prec_t;
 
 /**

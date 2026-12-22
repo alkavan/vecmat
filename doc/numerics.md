@@ -173,6 +173,11 @@ diagonals: `sub` and `super` of length `n - 1`, and `diag` of length `n`.
 false. LU and Cholesky solves stay. The static tridiagonal eigensolve
 inside Lanczos stays internal.
 
+`vm_band_solve` solves a banded system from packed column-major storage
+with leading dimension `kl + ku + 1`. Entry `A(i, j)` lives at
+`ab[j * (kl + ku + 1) + (ku + i - j)]`. No pivoting. A tiny pivot
+returns false. `vm_tridiag_solve` stays.
+
 ## 3×3 factorizations
 
 `mat3_inverse_ok` returns false on a singular matrix (scale-aware cutoff).
@@ -334,12 +339,16 @@ Hermitian path, no shift-invert, no block Lanczos, and no device op.
 ## Sparse systems
 
 - `vm_spmat` — square CSR from triplets
+- `vm_cscmat` — square CSC from triplets, or from a CSR matrix.
+  `vm_cscmv` is the CSC matvec. CSR `vm_spmv` stays
 - `vm_spmv`, `vm_cg` (SPD), `vm_bicgstab` (nonsymmetric), restarted `vm_gmres`
 - `vm_gmres` is left-preconditioned GMRES(`restart`). `max_iter` is the
   Arnoldi-step cap. `restart <= 0` defaults to `min(n, 30)`
-- Left preconditioners: Jacobi, SSOR (ω = 1), IC(0), ILU(0). IC(0) and
-  ILU(0) fall back to Jacobi on pivot breakdown. ILU(0) accepts a
-  nonsymmetric matrix
+- Left preconditioners: Jacobi, SSOR (ω = 1), IC(0), ILU(0), AMG.
+  IC(0), ILU(0), and AMG fall back to Jacobi on breakdown. ILU(0) and
+  AMG accept a nonsymmetric matrix. AMG is one two-level aggregation
+  cycle: strength `(1/4)`, piecewise-constant prolongation, Galerkin
+  coarse operator, Jacobi smoothing
 - `vm_ksp_info` reports `iters`, `rel_res`, `ok`
 - Relative residual is `||r|| / max(||b||, ε)`
 

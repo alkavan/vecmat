@@ -9,7 +9,7 @@ machine learning, physics, and science.
 * Clip-space (OpenGL, Vulkan, D3D)
 * Dense algebra and GEMM
 * Softmax, SiLU, and RMSNorm
-* Sparse and dense solvers, including GMRES and a tridiagonal solve
+* Sparse and dense solvers, including GMRES, AMG, CSC, and banded solves
 * Lanczos, spectral spacing, uniform and normal draws, GOE/GUE, and FFT
 * Integrators
 
@@ -78,7 +78,7 @@ them. The header can also be included on its own.
 | **Core**            | `vector2/3/4`, `matrix2/3/4`, `quaternion`, clip-space, transforms, easing. Called every frame.               |
 | **Fast path**       | `_ptr` kernels, `vm_cpu_*`, runtime dispatch, `vm_backend_register`. Out-of-tree backends attach here.        |
 | **Device**          | Buffers, one in-order queue, and a few ops. Device 0 is the CPU. Other devices call `vm_device_register`.     |
-| **Numerics extras** | `vm_gemm`, heap `vm_mat`, LU / QR / SVD / Cholesky, Lanczos, CSR / KSP, softmax, SiLU, RMSNorm, uniform and normal draws, GOE/GUE, FFT, spacing, integrators, grid primitives. |
+| **Numerics extras** | `vm_gemm`, heap `vm_mat`, LU / QR / SVD / Cholesky, Lanczos, CSR / CSC / KSP, softmax, SiLU, RMSNorm, uniform and normal draws, GOE/GUE, FFT, spacing, integrators, grid primitives. |
 
 Include one header:
 

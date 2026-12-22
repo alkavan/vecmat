@@ -221,6 +221,208 @@ bool vm_spmat_diag(const vm_spmat *A, vm_float_t *d)
     return true;
 }
 
+void vm_cscmat_init(vm_cscmat *A)
+{
+    if (!A) {
+        return;
+    }
+    A->n = 0;
+    A->nnz = 0;
+    A->col_ptr = NULL;
+    A->row = NULL;
+    A->val = NULL;
+}
+
+void vm_cscmat_free(vm_cscmat *A)
+{
+    if (!A) {
+        return;
+    }
+    free(A->col_ptr);
+    free(A->row);
+    free(A->val);
+    vm_cscmat_init(A);
+}
+
+/**
+ * @brief Compare triplets by (col, row) for qsort.
+ *
+ * @param pa First triplet.
+ * @param pb Second triplet.
+ * @return -1, 0, or 1.
+ */
+static int trip_cmp_csc(const void *pa, const void *pb)
+{
+    const vm_trip *a = (const vm_trip *)pa;
+    const vm_trip *b = (const vm_trip *)pb;
+    if (a->c != b->c) {
+        return (a->c < b->c) ? -1 : 1;
+    }
+    if (a->r != b->r) {
+        return (a->r < b->r) ? -1 : 1;
+    }
+    return 0;
+}
+
+bool vm_cscmat_from_triplets(vm_cscmat *A, const int n, const int nnz,
+                             const int *row, const int *col, const vm_float_t *val)
+{
+    if (!A || n <= 0 || nnz < 0 || (nnz > 0 && (!row || !col || !val))) {
+        return false;
+    }
+
+    vm_trip *t = NULL;
+    if (nnz > 0) {
+        t = (vm_trip *)malloc((size_t)nnz * sizeof(vm_trip));
+        if (!t) {
+            return false;
+        }
+    }
+
+    int kept = 0;
+    for (int k = 0; k < nnz; ++k) {
+        if (row[k] < 0 || row[k] >= n || col[k] < 0 || col[k] >= n) {
+            continue;
+        }
+        t[kept].r = row[k];
+        t[kept].c = col[k];
+        t[kept].v = val[k];
+        ++kept;
+    }
+
+    if (kept > 1) {
+        qsort(t, (size_t)kept, sizeof(vm_trip), trip_cmp_csc);
+    }
+
+    int uniq = 0;
+    for (int k = 0; k < kept; ++k) {
+        if (uniq > 0 && t[k].r == t[uniq - 1].r && t[k].c == t[uniq - 1].c) {
+            t[uniq - 1].v += t[k].v;
+        } else {
+            t[uniq++] = t[k];
+        }
+    }
+
+    int *col_ptr = calloc((size_t)n + 1u, sizeof(int));
+    int *ridx = NULL;
+    vm_float_t *aval = NULL;
+
+    if (uniq > 0) {
+        ridx = (int *)malloc((size_t)uniq * sizeof(int));
+        aval = malloc((size_t)uniq * sizeof(vm_float_t));
+    }
+
+    if (!col_ptr || (uniq > 0 && (!ridx || !aval))) {
+        free(t);
+        free(col_ptr);
+        free(ridx);
+        free(aval);
+        return false;
+    }
+
+    for (int k = 0; k < uniq; ++k) {
+        ridx[k] = t[k].r;
+        aval[k] = t[k].v;
+        col_ptr[t[k].c + 1] += 1;
+    }
+    for (int j = 0; j < n; ++j) {
+        col_ptr[j + 1] += col_ptr[j];
+    }
+
+    free(t);
+    vm_cscmat_free(A);
+    A->n = n;
+    A->nnz = uniq;
+    A->col_ptr = col_ptr;
+    A->row = ridx;
+    A->val = aval;
+    return true;
+}
+
+bool vm_cscmat_from_csr(vm_cscmat *C, const vm_spmat *A)
+{
+    if (!C || !A || !A->row_ptr || A->n <= 0) {
+        return false;
+    }
+
+    const int n = A->n;
+    const int nnz = A->nnz;
+    int *col_ptr = calloc((size_t)n + 1u, sizeof(int));
+    int *row = NULL;
+    vm_float_t *val = NULL;
+    int *next = NULL;
+
+    if (nnz > 0) {
+        row = (int *)malloc((size_t)nnz * sizeof(int));
+        val = (vm_float_t *)malloc((size_t)nnz * sizeof(vm_float_t));
+        next = (int *)malloc((size_t)n * sizeof(int));
+    }
+
+    if (!col_ptr || (nnz > 0 && (!row || !val || !next))) {
+        free(col_ptr);
+        free(row);
+        free(val);
+        free(next);
+        return false;
+    }
+
+    for (int i = 0; i < n; ++i) {
+        const int end = A->row_ptr[i + 1];
+        for (int k = A->row_ptr[i]; k < end; ++k) {
+            const int j = A->col[k];
+            if (j < 0 || j >= n) {
+                free(col_ptr);
+                free(row);
+                free(val);
+                free(next);
+                return false;
+            }
+            col_ptr[j + 1] += 1;
+        }
+    }
+    for (int j = 0; j < n; ++j) {
+        col_ptr[j + 1] += col_ptr[j];
+    }
+
+    if (nnz > 0) {
+        memcpy(next, col_ptr, (size_t)n * sizeof(int));
+        for (int i = 0; i < n; ++i) {
+            const int end = A->row_ptr[i + 1];
+            for (int k = A->row_ptr[i]; k < end; ++k) {
+                const int j = A->col[k];
+                const int dst = next[j]++;
+                row[dst] = i;
+                val[dst] = A->val[k];
+            }
+        }
+    }
+
+    free(next);
+    vm_cscmat_free(C);
+    C->n = n;
+    C->nnz = nnz;
+    C->col_ptr = col_ptr;
+    C->row = row;
+    C->val = val;
+    return true;
+}
+
+void vm_cscmv(vm_float_t *y, const vm_cscmat *A, const vm_float_t *x)
+{
+    if (!y || !A || !A->col_ptr || !x || A->n <= 0) {
+        return;
+    }
+    const int n = A->n;
+    vec_zero(y, n);
+    for (int j = 0; j < n; ++j) {
+        const vm_float_t xj = x[j];
+        const int end = A->col_ptr[j + 1];
+        for (int k = A->col_ptr[j]; k < end; ++k) {
+            y[A->row[k]] += A->val[k] * xj;
+        }
+    }
+}
+
 /**
  * @brief Apply Jacobi preconditioner: z_i = r_i / d_i.
  *
@@ -646,16 +848,315 @@ static void ilu0_apply(vm_float_t *z, const vm_ilu0 *ilu, const vm_float_t *r, v
     }
 }
 
+enum {
+    VM_AMG_DENSE_MAX = 64
+};
+
+/**
+ * @brief Two-level aggregation AMG used as a KSP preconditioner.
+ */
+typedef struct {
+    int n;                 /**< Fine order */
+    int nc;                /**< Coarse order */
+    const vm_spmat *A;     /**< Fine matrix (not owned) */
+    int *agg;              /**< Aggregate id of each fine unknown */
+    vm_spmat Ac;           /**< Galerkin coarse operator */
+    vm_float_t *diag;      /**< Fine diagonal */
+    vm_float_t *rf;        /**< Fine residual workspace */
+    vm_float_t *ax;        /**< Fine matvec workspace */
+    vm_float_t *rc;        /**< Coarse residual */
+    vm_float_t *ec;        /**< Coarse correction */
+    vm_float_t *ctmp;      /**< Coarse workspace */
+    vm_mat coarse_lu;      /**< Dense coarse factor when `nc` is small */
+    int *coarse_pivot;     /**< Pivot of `coarse_lu` */
+    vm_ilu0 coarse_ilu;    /**< ILU(0) coarse factor when `nc` is large */
+    bool dense_ok;         /**< true when the dense coarse factor is valid */
+    bool ok;               /**< true if setup succeeded */
+} vm_amg;
+
+/**
+ * @brief Free AMG data.
+ *
+ * @param amg AMG handle (can be NULL).
+ */
+static void amg_free(vm_amg *amg)
+{
+    if (!amg) {
+        return;
+    }
+    free(amg->agg);
+    free(amg->diag);
+    free(amg->rf);
+    free(amg->ax);
+    free(amg->rc);
+    free(amg->ec);
+    free(amg->ctmp);
+    free(amg->coarse_pivot);
+    vm_spmat_free(&amg->Ac);
+    vm_mat_free(&amg->coarse_lu);
+    ilu0_free(&amg->coarse_ilu);
+    amg->A = NULL;
+    amg->agg = NULL;
+    amg->diag = NULL;
+    amg->rf = NULL;
+    amg->ax = NULL;
+    amg->rc = NULL;
+    amg->ec = NULL;
+    amg->ctmp = NULL;
+    amg->coarse_pivot = NULL;
+    amg->n = 0;
+    amg->nc = 0;
+    amg->dense_ok = false;
+    amg->ok = false;
+}
+
+/**
+ * @brief Weighted Jacobi sweep: x += ω D⁻¹ (r − A x).
+ *
+ * @param x Current iterate, updated in place.
+ * @param A Fine CSR matrix.
+ * @param d Diagonal of A.
+ * @param r Right-hand side of the correction equation.
+ * @param ax Workspace for A x.
+ * @param n Length.
+ * @param omega Relaxation weight.
+ */
+static void amg_jacobi_smooth(vm_float_t *x, const vm_spmat *A, const vm_float_t *d,
+                              const vm_float_t *r, vm_float_t *ax, const int n,
+                              const vm_float_t omega)
+{
+    vm_spmv(ax, A, x);
+    for (int i = 0; i < n; ++i) {
+        const vm_float_t di = d[i];
+        if (VECMAT_FABS(di) > VECMAT_EPSILON) {
+            x[i] += omega * (r[i] - ax[i]) / di;
+        }
+    }
+}
+
+/**
+ * @brief Build a two-level aggregation hierarchy of A.
+ *
+ * Strength uses `|a_ij| >= (1/4) max_{k≠i} |a_ik|`. Prolongation is
+ * piecewise constant. The coarse operator is Galerkin `Pᵀ A P`.
+ *
+ * @param amg Output AMG handle.
+ * @param A CSR matrix with a usable diagonal.
+ * @return true on success, false on breakdown or error.
+ */
+static bool amg_setup(vm_amg *amg, const vm_spmat *A)
+{
+    memset(amg, 0, sizeof(*amg));
+    vm_spmat_init(&amg->Ac);
+    vm_spmat_init(&amg->coarse_ilu.LU);
+    amg->coarse_lu.rows = 0;
+    amg->coarse_lu.cols = 0;
+    amg->coarse_lu.data = NULL;
+
+    if (!A || !A->row_ptr || A->n <= 1) {
+        return false;
+    }
+
+    const int n = A->n;
+    amg->n = n;
+    amg->A = A;
+    amg->agg = (int *)malloc((size_t)n * sizeof(int));
+    amg->diag = (vm_float_t *)malloc((size_t)n * sizeof(vm_float_t));
+    amg->rf = (vm_float_t *)malloc((size_t)n * sizeof(vm_float_t));
+    amg->ax = (vm_float_t *)malloc((size_t)n * sizeof(vm_float_t));
+    if (!amg->agg || !amg->diag || !amg->rf || !amg->ax || !vm_spmat_diag(A, amg->diag)) {
+        amg_free(amg);
+        return false;
+    }
+
+    for (int i = 0; i < n; ++i) {
+        amg->agg[i] = -1;
+        if (VECMAT_FABS(amg->diag[i]) <= VECMAT_EPSILON) {
+            amg_free(amg);
+            return false;
+        }
+    }
+
+    int nc = 0;
+    for (int i = 0; i < n; ++i) {
+        if (amg->agg[i] >= 0) {
+            continue;
+        }
+
+        vm_float_t max_off = VM_F(0.0);
+        const int end = A->row_ptr[i + 1];
+        for (int k = A->row_ptr[i]; k < end; ++k) {
+            if (A->col[k] != i) {
+                const vm_float_t a = VECMAT_FABS(A->val[k]);
+                if (a > max_off) {
+                    max_off = a;
+                }
+            }
+        }
+
+        amg->agg[i] = nc;
+        const vm_float_t thresh = VM_F(0.25) * max_off;
+        for (int k = A->row_ptr[i]; k < end; ++k) {
+            const int j = A->col[k];
+            if (j == i || amg->agg[j] >= 0) {
+                continue;
+            }
+            if (VECMAT_FABS(A->val[k]) >= thresh) {
+                amg->agg[j] = nc;
+            }
+        }
+        ++nc;
+    }
+
+    if (nc <= 0 || nc >= n) {
+        amg_free(amg);
+        return false;
+    }
+
+    amg->nc = nc;
+    amg->rc = (vm_float_t *)malloc((size_t)nc * sizeof(vm_float_t));
+    amg->ec = (vm_float_t *)malloc((size_t)nc * sizeof(vm_float_t));
+    amg->ctmp = (vm_float_t *)malloc((size_t)nc * sizeof(vm_float_t));
+    if (!amg->rc || !amg->ec || !amg->ctmp) {
+        amg_free(amg);
+        return false;
+    }
+
+    int *c_row = NULL;
+    int *c_col = NULL;
+    vm_float_t *c_val = NULL;
+    if (A->nnz > 0) {
+        c_row = (int *)malloc((size_t)A->nnz * sizeof(int));
+        c_col = (int *)malloc((size_t)A->nnz * sizeof(int));
+        c_val = (vm_float_t *)malloc((size_t)A->nnz * sizeof(vm_float_t));
+        if (!c_row || !c_col || !c_val) {
+            free(c_row);
+            free(c_col);
+            free(c_val);
+            amg_free(amg);
+            return false;
+        }
+    }
+
+    int ct = 0;
+    for (int i = 0; i < n; ++i) {
+        const int end = A->row_ptr[i + 1];
+        for (int k = A->row_ptr[i]; k < end; ++k) {
+            c_row[ct] = amg->agg[i];
+            c_col[ct] = amg->agg[A->col[k]];
+            c_val[ct] = A->val[k];
+            ++ct;
+        }
+    }
+
+    const bool coarse_ok = vm_spmat_from_triplets(&amg->Ac, nc, ct, c_row, c_col, c_val);
+    free(c_row);
+    free(c_col);
+    free(c_val);
+    if (!coarse_ok) {
+        amg_free(amg);
+        return false;
+    }
+
+    if (nc <= VM_AMG_DENSE_MAX) {
+        amg->coarse_lu = vm_mat_alloc(nc, nc);
+        amg->coarse_pivot = (int *)malloc((size_t)nc * sizeof(int));
+        if (!amg->coarse_lu.data || !amg->coarse_pivot) {
+            amg_free(amg);
+            return false;
+        }
+        for (int i = 0; i < nc; ++i) {
+            const int end = amg->Ac.row_ptr[i + 1];
+            for (int k = amg->Ac.row_ptr[i]; k < end; ++k) {
+                vm_mat_set(&amg->coarse_lu, i, amg->Ac.col[k], amg->Ac.val[k]);
+            }
+        }
+        if (vm_lu_factor(&amg->coarse_lu, amg->coarse_pivot, NULL)) {
+            amg->dense_ok = true;
+        }
+    }
+
+    if (!amg->dense_ok && !ilu0_factor(&amg->coarse_ilu, &amg->Ac)) {
+        /* Coarse Jacobi still applies when both factors fail. */
+        amg->dense_ok = false;
+    }
+
+    amg->ok = true;
+    return true;
+}
+
+/**
+ * @brief Solve the coarse correction `Ac e = r`.
+ *
+ * @param amg AMG handle.
+ * @param e Coarse correction.
+ * @param r Coarse residual.
+ */
+static void amg_coarse_solve(const vm_amg *amg, vm_float_t *e, const vm_float_t *r)
+{
+    const int nc = amg->nc;
+    if (amg->dense_ok && vm_lu_solve(&amg->coarse_lu, amg->coarse_pivot, r, e)) {
+        return;
+    }
+    if (amg->coarse_ilu.ok) {
+        ilu0_apply(e, &amg->coarse_ilu, r, amg->ctmp);
+        return;
+    }
+
+    if (!vm_spmat_diag(&amg->Ac, amg->ctmp)) {
+        vec_copy(e, r, nc);
+        return;
+    }
+    jacobi_apply(e, amg->ctmp, r, nc);
+}
+
+/**
+ * @brief Apply one AMG V-cycle: z ≈ M⁻¹ r, starting from z = 0.
+ *
+ * @param z Output vector.
+ * @param amg AMG handle.
+ * @param r Residual.
+ */
+static void amg_apply(vm_float_t *z, const vm_amg *amg, const vm_float_t *r)
+{
+    const int n = amg->n;
+    const int nc = amg->nc;
+    const vm_float_t omega = VM_F(2.0) / VM_F(3.0);
+
+    vec_zero(z, n);
+    amg_jacobi_smooth(z, amg->A, amg->diag, r, amg->ax, n, omega);
+    amg_jacobi_smooth(z, amg->A, amg->diag, r, amg->ax, n, omega);
+
+    vm_spmv(amg->ax, amg->A, z);
+    for (int i = 0; i < n; ++i) {
+        amg->rf[i] = r[i] - amg->ax[i];
+    }
+
+    vec_zero(amg->rc, nc);
+    for (int i = 0; i < n; ++i) {
+        amg->rc[amg->agg[i]] += amg->rf[i];
+    }
+
+    amg_coarse_solve(amg, amg->ec, amg->rc);
+    for (int i = 0; i < n; ++i) {
+        z[i] += amg->ec[amg->agg[i]];
+    }
+
+    amg_jacobi_smooth(z, amg->A, amg->diag, r, amg->ax, n, omega);
+    amg_jacobi_smooth(z, amg->A, amg->diag, r, amg->ax, n, omega);
+}
+
 /**
  * @brief Left preconditioner for iterative solvers (CG / BiCGSTAB / GMRES).
  */
 typedef struct {
-    vm_ksp_prec_t kind;  /**< NONE, JACOBI, SSOR, IC0, or ILU0 */
+    vm_ksp_prec_t kind;  /**< NONE, JACOBI, SSOR, IC0, ILU0, or AMG */
     const vm_spmat *A;   /**< matrix being preconditioned (not owned) */
-    vm_float_t *diag;    /**< diagonal of A (Jacobi / SSOR / IC0 / ILU0 fallback) */
+    vm_float_t *diag;    /**< diagonal of A (Jacobi / SSOR / IC0 / ILU0 / AMG fallback) */
     vm_float_t *tmp;     /**< workspace for SSOR / IC0 / ILU0 (length A->n) */
     vm_ic0 ic;           /**< IC(0) factor when kind is IC0 */
     vm_ilu0 ilu;         /**< ILU(0) factor when kind is ILU0 */
+    vm_amg amg;          /**< two-level AMG when kind is AMG */
 } vm_prec;
 
 /**
@@ -672,6 +1173,7 @@ static void prec_free(vm_prec *p)
     free(p->tmp);
     ic0_free(&p->ic);
     ilu0_free(&p->ilu);
+    amg_free(&p->amg);
     p->diag = NULL;
     p->tmp = NULL;
 }
@@ -679,11 +1181,11 @@ static void prec_free(vm_prec *p)
 /**
  * @brief Set up a left preconditioner for A.
  *
- * IC(0) or ILU(0) breakdown falls back to Jacobi.
+ * IC(0), ILU(0), or AMG breakdown falls back to Jacobi.
  *
  * @param p Output preconditioner.
  * @param A CSR matrix.
- * @param kind NONE, JACOBI, SSOR, IC0, or ILU0.
+ * @param kind NONE, JACOBI, SSOR, IC0, ILU0, or AMG.
  * @return true on success, false on allocation/setup failure.
  */
 static bool prec_setup(vm_prec *p, const vm_spmat *A, const vm_ksp_prec_t kind)
@@ -693,6 +1195,8 @@ static bool prec_setup(vm_prec *p, const vm_spmat *A, const vm_ksp_prec_t kind)
     p->A = A;
     vm_spmat_init(&p->ic.L);
     vm_spmat_init(&p->ilu.LU);
+    vm_spmat_init(&p->amg.Ac);
+    vm_spmat_init(&p->amg.coarse_ilu.LU);
     if (kind == VM_KSP_PREC_NONE) {
         return true;
     }
@@ -730,7 +1234,12 @@ static bool prec_setup(vm_prec *p, const vm_spmat *A, const vm_ksp_prec_t kind)
         return true;
     }
 
-    /* IC(0) or ILU(0) breakdown → Jacobi */
+    if (kind == VM_KSP_PREC_AMG && amg_setup(&p->amg, A)) {
+        p->kind = VM_KSP_PREC_AMG;
+        return true;
+    }
+
+    /* IC(0), ILU(0), or AMG breakdown → Jacobi */
     p->kind = VM_KSP_PREC_JACOBI;
     return true;
 }
@@ -757,6 +1266,9 @@ static void prec_apply(vm_float_t *z, const vm_prec *p, const vm_float_t *r)
         break;
     case VM_KSP_PREC_ILU0:
         ilu0_apply(z, &p->ilu, r, p->tmp);
+        break;
+    case VM_KSP_PREC_AMG:
+        amg_apply(z, &p->amg, r);
         break;
     default:
         vec_copy(z, r, n);

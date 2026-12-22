@@ -153,3 +153,86 @@ bool vm_tridiag_solve(const int n, const vm_float_t *sub, const vm_float_t *diag
     free(cp);
     return true;
 }
+
+/**
+ * @brief Packed-band index of A(i, j).
+ *
+ * @param ldab Leading dimension `kl + ku + 1`.
+ * @param ku Superdiagonals.
+ * @param i Row.
+ * @param j Column.
+ * @return Offset into the packed band.
+ */
+static int band_at(const int ldab, const int ku, const int i, const int j)
+{
+    return j * ldab + (ku + i - j);
+}
+
+bool vm_band_solve(const int n, const int kl, const int ku, const vm_float_t *ab,
+                   const vm_float_t *b, vm_float_t *x)
+{
+    if (n <= 0 || kl < 0 || ku < 0 || kl >= n || ku >= n || !ab || !b || !x) {
+        return false;
+    }
+
+    const int ldab = kl + ku + 1;
+    vm_float_t scale = VM_F(0.0);
+    for (int j = 0; j < n; ++j) {
+        const vm_float_t a = VECMAT_FABS(ab[band_at(ldab, ku, j, j)]);
+        if (a > scale) {
+            scale = a;
+        }
+    }
+
+    const vm_float_t tol = (scale > VM_F(0.0))
+        ? VECMAT_EPSILON * (vm_float_t)n * scale
+        : VECMAT_EPSILON;
+
+    vm_float_t *fact = (vm_float_t *)malloc((size_t)ldab * (size_t)n * sizeof(vm_float_t));
+    if (!fact) {
+        return false;
+    }
+    memcpy(fact, ab, (size_t)ldab * (size_t)n * sizeof(vm_float_t));
+
+    if (x != b) {
+        memcpy(x, b, (size_t)n * sizeof(vm_float_t));
+    }
+
+    for (int k = 0; k < n; ++k) {
+        const vm_float_t akk = fact[band_at(ldab, ku, k, k)];
+        if (VECMAT_FABS(akk) <= tol) {
+            free(fact);
+            return false;
+        }
+
+        const int i_max = (k + kl < n) ? (k + kl) : (n - 1);
+        const int j_max = (k + ku < n) ? (k + ku) : (n - 1);
+        for (int i = k + 1; i <= i_max; ++i) {
+            const int lik_at = band_at(ldab, ku, i, k);
+            fact[lik_at] /= akk;
+            const vm_float_t lik = fact[lik_at];
+            for (int j = k + 1; j <= j_max; ++j) {
+                fact[band_at(ldab, ku, i, j)] -= lik * fact[band_at(ldab, ku, k, j)];
+            }
+        }
+    }
+
+    for (int k = 0; k < n; ++k) {
+        const int i_max = (k + kl < n) ? (k + kl) : (n - 1);
+        for (int i = k + 1; i <= i_max; ++i) {
+            x[i] -= fact[band_at(ldab, ku, i, k)] * x[k];
+        }
+    }
+
+    for (int k = n - 1; k >= 0; --k) {
+        vm_float_t s = x[k];
+        const int j_max = (k + ku < n) ? (k + ku) : (n - 1);
+        for (int j = k + 1; j <= j_max; ++j) {
+            s -= fact[band_at(ldab, ku, k, j)] * x[j];
+        }
+        x[k] = s / fact[band_at(ldab, ku, k, k)];
+    }
+
+    free(fact);
+    return true;
+}

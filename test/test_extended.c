@@ -185,6 +185,82 @@ TEST_CASE(vm_tridiag_solve_thomas, "[dense]") {
     REQUIRE(!vm_tridiag_solve(3, NULL, diag, super, b, x));
 }
 
+TEST_CASE(vm_band_solve_tridiag_and_penta, "[dense]") {
+    /* Same T as vm_tridiag_solve_thomas, packed with kl = ku = 1. */
+    const vm_float_t ab[9] = {
+        VM_F(0.0), VM_F(2.0), VM_F(-1.0),
+        VM_F(-1.0), VM_F(2.0), VM_F(-1.0),
+        VM_F(-1.0), VM_F(2.0), VM_F(0.0)
+    };
+    const vm_float_t b[3] = { VM_F(1.0), VM_F(0.0), VM_F(1.0) };
+    vm_float_t x[3];
+    REQUIRE(vm_band_solve(3, 1, 1, ab, b, x));
+    REQUIRE(VECMAT_EQ(x[0], VM_F(1.0), EPSILON * VM_F(20.0)));
+    REQUIRE(VECMAT_EQ(x[1], VM_F(1.0), EPSILON * VM_F(20.0)));
+    REQUIRE(VECMAT_EQ(x[2], VM_F(1.0), EPSILON * VM_F(20.0)));
+
+    vm_float_t alias[3] = { VM_F(1.0), VM_F(0.0), VM_F(1.0) };
+    REQUIRE(vm_band_solve(3, 1, 1, ab, alias, alias));
+    REQUIRE(VECMAT_EQ(alias[1], VM_F(1.0), EPSILON * VM_F(20.0)));
+
+    const vm_float_t d1[1] = { VM_F(4.0) };
+    const vm_float_t b1[1] = { VM_F(8.0) };
+    vm_float_t x1[1];
+    REQUIRE(vm_band_solve(1, 0, 0, d1, b1, x1));
+    REQUIRE(VECMAT_EQ(x1[0], VM_F(2.0), EPSILON));
+
+    /* Pentadiagonal: diag 4, ±1 bands ±1, ±2 bands 0.5. x = 1. */
+    const int n = 4;
+    const int kl = 2;
+    const int ku = 2;
+    const int ldab = 5;
+    vm_float_t pab[20];
+    for (int k = 0; k < 20; ++k) {
+        pab[k] = VM_F(0.0);
+    }
+    vm_float_t pb[4];
+    for (int j = 0; j < n; ++j) {
+        for (int i = 0; i < n; ++i) {
+            const int d = i - j;
+            vm_float_t v = VM_F(0.0);
+            if (d == 0) {
+                v = VM_F(4.0);
+            } else if (d == 1 || d == -1) {
+                v = VM_F(-1.0);
+            } else if (d == 2 || d == -2) {
+                v = VM_F(0.5);
+            } else {
+                continue;
+            }
+            pab[j * ldab + (ku + i - j)] = v;
+        }
+        pb[j] = VM_F(0.0);
+        for (int i = 0; i < n; ++i) {
+            const int d = j - i;
+            if (d == 0) {
+                pb[j] += VM_F(4.0);
+            } else if (d == 1 || d == -1) {
+                pb[j] += VM_F(-1.0);
+            } else if (d == 2 || d == -2) {
+                pb[j] += VM_F(0.5);
+            }
+        }
+    }
+    vm_float_t px[4];
+    REQUIRE(vm_band_solve(n, kl, ku, pab, pb, px));
+    REQUIRE(VECMAT_EQ(px[0], VM_F(1.0), EPSILON * VM_F(40.0)));
+    REQUIRE(VECMAT_EQ(px[1], VM_F(1.0), EPSILON * VM_F(40.0)));
+    REQUIRE(VECMAT_EQ(px[2], VM_F(1.0), EPSILON * VM_F(40.0)));
+    REQUIRE(VECMAT_EQ(px[3], VM_F(1.0), EPSILON * VM_F(40.0)));
+
+    const vm_float_t zdiag[1] = { VM_F(0.0) };
+    vm_float_t zx[1] = { VM_F(1.0) };
+    REQUIRE(!vm_band_solve(1, 0, 0, zdiag, zx, zx));
+    REQUIRE(!vm_band_solve(0, 0, 0, d1, b1, x1));
+    REQUIRE(!vm_band_solve(3, -1, 1, ab, b, x));
+    REQUIRE(!vm_band_solve(3, 1, 1, NULL, b, x));
+}
+
 TEST_CASE(vm_mat_lu_solve_2x2, "[dense]") {
     vm_mat A = vm_mat_alloc(2, 2);
     vm_mat_set(&A, 0, 0, 4);

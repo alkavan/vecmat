@@ -441,6 +441,7 @@
 #define vm_chol_factor vm_chol_factor64
 #define vm_chol_solve vm_chol_solve64
 #define vm_tridiag_solve vm_tridiag_solve64
+#define vm_band_solve vm_band_solve64
 #define elastic_oscillation elastic_oscillation64
 #define vm_elastic_oscillation vm_elastic_oscillation64
 #define poly_ease_in poly_ease_in64
@@ -948,6 +949,11 @@
 #define vm_cg vm_cg64
 #define vm_bicgstab vm_bicgstab64
 #define vm_gmres vm_gmres64
+#define vm_cscmat_init vm_cscmat_init64
+#define vm_cscmat_free vm_cscmat_free64
+#define vm_cscmat_from_triplets vm_cscmat_from_triplets64
+#define vm_cscmat_from_csr vm_cscmat_from_csr64
+#define vm_cscmv vm_cscmv64
 #define vec2_add vec2_add64
 #define vec2_sub vec2_sub64
 #define vec2_mul_scalar vec2_mul_scalar64
@@ -1636,6 +1642,7 @@
 #define vm_chol_factor vm_chol_factor32
 #define vm_chol_solve vm_chol_solve32
 #define vm_tridiag_solve vm_tridiag_solve32
+#define vm_band_solve vm_band_solve32
 #define elastic_oscillation elastic_oscillation32
 #define vm_elastic_oscillation vm_elastic_oscillation32
 #define poly_ease_in poly_ease_in32
@@ -2143,6 +2150,11 @@
 #define vm_cg vm_cg32
 #define vm_bicgstab vm_bicgstab32
 #define vm_gmres vm_gmres32
+#define vm_cscmat_init vm_cscmat_init32
+#define vm_cscmat_free vm_cscmat_free32
+#define vm_cscmat_from_triplets vm_cscmat_from_triplets32
+#define vm_cscmat_from_csr vm_cscmat_from_csr32
+#define vm_cscmv vm_cscmv32
 #define vec2_add vec2_add32
 #define vec2_sub vec2_sub32
 #define vec2_mul_scalar vec2_mul_scalar32
