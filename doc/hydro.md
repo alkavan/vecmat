@@ -51,8 +51,8 @@ A nonzero byte is solid. Domain-boundary faces stay as the caller left
 them. A face that touches a solid cell is written 0, and a missing
 neighbor there is 0.
 
-AVX2 and NEON, in f32 and f64, cover the Laplacian and the advection. Curl
-and sample stay scalar.
+AVX2, AVX-512, NEON, and SVE, in f32 and f64, cover the Laplacian and the
+advection. Curl and sample stay scalar.
 
 ## SPH
 

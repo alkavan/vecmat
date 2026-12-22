@@ -1181,9 +1181,10 @@ static void check_laplacian_against_scalar(const mac_buf *b, const uint8_t *soli
     }
 }
 
-TEST_CASE(mac_seeded_matches_scalar, "[mac]") {
-    const int sizes[][3] = { { 4, 3, 1 }, { 9, 5, 1 }, { 19, 7, 1 }, { 5, 4, 3 }, { 9, 5, 4 }, { 19, 6, 4 } };
-    for (int s = 0; s < 6; ++s) {
+static void mac_seeded_compare(void)
+{
+    const int sizes[][3] = { { 4, 3, 1 }, { 9, 5, 1 }, { 19, 7, 1 }, { 5, 4, 3 }, { 9, 5, 4 }, { 19, 6, 4 }, { 33, 6, 4 } };
+    for (int s = 0; s < 7; ++s) {
         mac_buf b = mac_new(sizes[s][0], sizes[s][1], sizes[s][2], VM_F(1.0));
         mac_require(&b);
         fill_seed(&b);
@@ -1222,4 +1223,21 @@ TEST_CASE(mac_seeded_matches_scalar, "[mac]") {
         free(zeros);
         mac_release(&b);
     }
+}
+
+TEST_CASE(mac_seeded_matches_scalar, "[mac]") {
+    mac_seeded_compare();
+}
+
+/* Public dispatch takes AVX-512 or SVE when that kernel is compiled and the
+ * CPU can run it. SVE stays compile-tested on a host that cannot run it. */
+TEST_CASE(mac_avx512_sve_matches_scalar, "[mac]") {
+    const vm_cpu_features_t compiled = vm_cpu_compiled_features();
+    const int avx512 = (compiled & VM_CPU_AVX512F) != 0 && vm_cpu_has(VM_CPU_AVX512F);
+    const int sve = (compiled & VM_CPU_SVE) != 0 && vm_cpu_has(VM_CPU_SVE);
+    if (!avx512 && !sve) {
+        return;
+    }
+
+    mac_seeded_compare();
 }

@@ -16,9 +16,19 @@
 
 #include "features/mac_stencil.h"
 
-/* The AVX2 kernels check plain VM_CPU_AVX2, not VM_LEVEL_AVX2: their TU is
- * built with -mfma but disables contraction and uses no fma intrinsics, so
- * it emits no FMA instructions. Use VM_LEVEL_AVX2 if that ever changes. */
+/* The AVX2 and AVX-512 kernels check the plain ISA bit, not the FMA level:
+ * their TU is built with -mfma but disables contraction and uses no fma
+ * intrinsics, so it emits no FMA instructions. Use the FMA level if that
+ * ever changes. */
+#if defined(VECMAT_ENABLE_AVX512F)
+void vm_mac_laplacian_avx512(vm_float_t *lu, vm_float_t *lv, vm_float_t *lw,
+                             const vm_float_t *u, const vm_float_t *v, const vm_float_t *w,
+                             const uint8_t *solid, vm_grid3 g);
+void vm_mac_advect_avx512(vm_float_t *au, vm_float_t *av, vm_float_t *aw,
+                          const vm_float_t *u, const vm_float_t *v, const vm_float_t *w,
+                          const uint8_t *solid, vm_grid3 g);
+#endif
+
 #if defined(VECMAT_ENABLE_AVX2)
 void vm_mac_laplacian_avx2(vm_float_t *lu, vm_float_t *lv, vm_float_t *lw,
                            const vm_float_t *u, const vm_float_t *v, const vm_float_t *w,
@@ -26,6 +36,15 @@ void vm_mac_laplacian_avx2(vm_float_t *lu, vm_float_t *lv, vm_float_t *lw,
 void vm_mac_advect_avx2(vm_float_t *au, vm_float_t *av, vm_float_t *aw,
                         const vm_float_t *u, const vm_float_t *v, const vm_float_t *w,
                         const uint8_t *solid, vm_grid3 g);
+#endif
+
+#if defined(VECMAT_ENABLE_SVE) || defined(VECMAT_ENABLE_SVE2)
+void vm_mac_laplacian_sve(vm_float_t *lu, vm_float_t *lv, vm_float_t *lw,
+                          const vm_float_t *u, const vm_float_t *v, const vm_float_t *w,
+                          const uint8_t *solid, vm_grid3 g);
+void vm_mac_advect_sve(vm_float_t *au, vm_float_t *av, vm_float_t *aw,
+                       const vm_float_t *u, const vm_float_t *v, const vm_float_t *w,
+                       const uint8_t *solid, vm_grid3 g);
 #endif
 
 #if defined(VECMAT_ENABLE_NEON)
@@ -291,9 +310,23 @@ bool vm_mac_laplacian(vm_float_t *lu, vm_float_t *lv, vm_float_t *lw,
         return false;
     }
 
+#if defined(VECMAT_ENABLE_AVX512F)
+    if (vm_cpu_has(VM_CPU_AVX512F)) {
+        vm_mac_laplacian_avx512(lu, lv, lw, u, v, w, solid, g);
+        return true;
+    }
+#endif
+
 #if defined(VECMAT_ENABLE_AVX2)
     if (vm_cpu_has(VM_CPU_AVX2)) {
         vm_mac_laplacian_avx2(lu, lv, lw, u, v, w, solid, g);
+        return true;
+    }
+#endif
+
+#if defined(VECMAT_ENABLE_SVE) || defined(VECMAT_ENABLE_SVE2)
+    if (vm_cpu_has(VM_LEVEL_SVE)) { /* the SVE2 probe implies SVE */
+        vm_mac_laplacian_sve(lu, lv, lw, u, v, w, solid, g);
         return true;
     }
 #endif
@@ -363,9 +396,23 @@ bool vm_mac_advect(vm_float_t *au, vm_float_t *av, vm_float_t *aw,
         return false;
     }
 
+#if defined(VECMAT_ENABLE_AVX512F)
+    if (vm_cpu_has(VM_CPU_AVX512F)) {
+        vm_mac_advect_avx512(au, av, aw, u, v, w, solid, g);
+        return true;
+    }
+#endif
+
 #if defined(VECMAT_ENABLE_AVX2)
     if (vm_cpu_has(VM_CPU_AVX2)) {
         vm_mac_advect_avx2(au, av, aw, u, v, w, solid, g);
+        return true;
+    }
+#endif
+
+#if defined(VECMAT_ENABLE_SVE) || defined(VECMAT_ENABLE_SVE2)
+    if (vm_cpu_has(VM_LEVEL_SVE)) { /* the SVE2 probe implies SVE */
+        vm_mac_advect_sve(au, av, aw, u, v, w, solid, g);
         return true;
     }
 #endif

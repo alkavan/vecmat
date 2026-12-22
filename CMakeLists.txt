@@ -489,7 +489,8 @@ function(vecmat_add_float_objects name bits extra_private_defs)
                 src/simd/avx512/matrix4_ptr.c
                 src/simd/avx512/gemm.c
                 src/simd/avx512/gemm_16x14.c
-                src/simd/avx512/sph.c)
+                src/simd/avx512/sph.c
+                src/simd/avx512/mac.c)
         if(MSVC)
             set(_opts /arch:AVX512)
         else()
@@ -501,6 +502,7 @@ function(vecmat_add_float_objects name bits extra_private_defs)
                 src/simd/avx512/gemm.c
                 src/simd/avx512/gemm_16x14.c
                 src/simd/avx512/sph.c
+                src/simd/avx512/mac.c
                 TARGET_DIRECTORY ${name}
                 PROPERTIES COMPILE_OPTIONS "${_opts}")
         target_compile_definitions(${name} PRIVATE VECMAT_ENABLE_AVX512F)
@@ -538,12 +540,14 @@ function(vecmat_add_float_objects name bits extra_private_defs)
                 src/simd/sve/vector4_ptr.c
                 src/simd/sve/matrix4_ptr.c
                 src/simd/sve/gemm.c
-                src/simd/sve/sph.c)
+                src/simd/sve/sph.c
+                src/simd/sve/mac.c)
         set_source_files_properties(
                 src/simd/sve/vector4_ptr.c
                 src/simd/sve/matrix4_ptr.c
                 src/simd/sve/gemm.c
                 src/simd/sve/sph.c
+                src/simd/sve/mac.c
                 TARGET_DIRECTORY ${name}
                 PROPERTIES COMPILE_OPTIONS "-march=armv8-a+sve")
         target_compile_definitions(${name} PRIVATE VECMAT_ENABLE_SVE)
@@ -561,8 +565,8 @@ function(vecmat_add_float_objects name bits extra_private_defs)
                 PROPERTIES COMPILE_OPTIONS "-march=armv8-a+sve2")
         target_compile_definitions(${name} PRIVATE VECMAT_ENABLE_SVE2)
         if(NOT VECMAT_ENABLE_SVE)
-            target_sources(${name} PRIVATE src/simd/sve/sph.c)
-            set_source_files_properties(src/simd/sve/sph.c
+            target_sources(${name} PRIVATE src/simd/sve/sph.c src/simd/sve/mac.c)
+            set_source_files_properties(src/simd/sve/sph.c src/simd/sve/mac.c
                     TARGET_DIRECTORY ${name}
                     PROPERTIES COMPILE_OPTIONS "-march=armv8-a+sve2")
         endif()

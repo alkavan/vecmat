@@ -7,11 +7,13 @@
  * @brief SIMD MAC Laplacian and upwind, one x-row at a time.
  *
  * The including TU defines MAC_LANES, mac_vec, mac_mask, and the macv_*
- * helpers, with contraction off. `i` is the fast index. A full-width window
- * that sits inside a row is one contiguous load. A window that hangs off
- * the row (the x-centered components at the ends) fills those lanes with 0
- * and does not read the next row. The remainder of a row is the scalar
- * stencil.
+ * helpers, with contraction off. MAC_LANES is the stack buffer width.
+ * MAC_CHUNK is the walk width: the same as MAC_LANES on a fixed ISA, or
+ * the runtime vector length on SVE. `i` is the fast index. A full-width
+ * window that sits inside a row is one contiguous load. A window that
+ * hangs off the row (the x-centered components at the ends) fills those
+ * lanes with 0 and does not read the next row. The remainder of a row is
+ * the scalar stencil.
  */
 
 #ifndef VECMAT_SIMD_MAC_ROW_H
@@ -23,14 +25,19 @@
 #error MAC_LANES must be defined
 #endif
 
+#ifndef MAC_CHUNK
+#define MAC_CHUNK MAC_LANES
+#endif
+
 static mac_vec macv_load_row(const vm_float_t *row, const int n, const int i0)
 {
-    if (i0 >= 0 && i0 + MAC_LANES <= n) {
+    const int lanes = MAC_CHUNK;
+    if (i0 >= 0 && i0 + lanes <= n) {
         return macv_load(row + i0);
     }
 
     vm_float_t tmp[MAC_LANES];
-    for (int s = 0; s < MAC_LANES; ++s) {
+    for (int s = 0; s < lanes; ++s) {
         const int i = i0 + s;
         tmp[s] = (i >= 0 && i < n) ? row[i] : VM_F(0.0);
     }
@@ -46,7 +53,8 @@ static mac_vec macv_zero_solid_u(const mac_vec v, const uint8_t *solid, const vm
     }
 
     uint8_t m[MAC_LANES];
-    for (int s = 0; s < MAC_LANES; ++s) {
+    const int lanes = MAC_CHUNK;
+    for (int s = 0; s < lanes; ++s) {
         m[s] = (uint8_t)mac_u_solid(solid, g, i0 + s, j, k);
     }
 
@@ -61,7 +69,8 @@ static mac_vec macv_zero_solid_v(const mac_vec v, const uint8_t *solid, const vm
     }
 
     uint8_t m[MAC_LANES];
-    for (int s = 0; s < MAC_LANES; ++s) {
+    const int lanes = MAC_CHUNK;
+    for (int s = 0; s < lanes; ++s) {
         m[s] = (uint8_t)mac_v_solid(solid, g, i0 + s, j, k);
     }
 
@@ -76,7 +85,8 @@ static mac_vec macv_zero_solid_w(const mac_vec v, const uint8_t *solid, const vm
     }
 
     uint8_t m[MAC_LANES];
-    for (int s = 0; s < MAC_LANES; ++s) {
+    const int lanes = MAC_CHUNK;
+    for (int s = 0; s < lanes; ++s) {
         m[s] = (uint8_t)mac_w_solid(solid, g, i0 + s, j, k);
     }
 
@@ -141,7 +151,7 @@ static void mac_row_lap_u(vm_float_t *lu, const vm_float_t *u, const uint8_t *so
             const vm_float_t *above = (dim3 && k + 1 < nz) ? u + vm_mac_u(g, 0, j, k + 1) : NULL;
 
             int i = 1;
-            for (; i + MAC_LANES <= g.nx; i += MAC_LANES) {
+            for (; i + MAC_CHUNK <= g.nx; i += MAC_CHUNK) {
                 const mac_vec uc = macv_load_row(row, u_len, i);
                 const mac_vec uw = macv_zero_solid_u(macv_load_row(row, u_len, i - 1), solid, g, i - 1, j, k);
                 const mac_vec ue = macv_zero_solid_u(macv_load_row(row, u_len, i + 1), solid, g, i + 1, j, k);
@@ -194,7 +204,7 @@ static void mac_row_lap_v(vm_float_t *lv, const vm_float_t *v, const uint8_t *so
             const vm_float_t *above = (dim3 && k + 1 < nz) ? v + vm_mac_v(g, 0, j, k + 1) : NULL;
 
             int i = 0;
-            for (; i + MAC_LANES <= n; i += MAC_LANES) {
+            for (; i + MAC_CHUNK <= n; i += MAC_CHUNK) {
                 const mac_vec vc = macv_load_row(row, n, i);
                 const mac_vec vw = macv_zero_solid_v(macv_load_row(row, n, i - 1), solid, g, i - 1, j, k);
                 const mac_vec ve = macv_zero_solid_v(macv_load_row(row, n, i + 1), solid, g, i + 1, j, k);
@@ -240,7 +250,7 @@ static void mac_row_lap_w(vm_float_t *lw, const vm_float_t *w, const uint8_t *so
             const vm_float_t *above = w + vm_mac_w(g, 0, j, k + 1);
 
             int i = 0;
-            for (; i + MAC_LANES <= n; i += MAC_LANES) {
+            for (; i + MAC_CHUNK <= n; i += MAC_CHUNK) {
                 const mac_vec wc = macv_load_row(row, n, i);
                 const mac_vec ww = macv_zero_solid_w(macv_load_row(row, n, i - 1), solid, g, i - 1, j, k);
                 const mac_vec we = macv_zero_solid_w(macv_load_row(row, n, i + 1), solid, g, i + 1, j, k);
@@ -303,7 +313,7 @@ static void mac_row_adv_u(vm_float_t *au, const vm_float_t *u, const vm_float_t 
             const vm_float_t *wk1 = dim3 ? w + vm_mac_w(g, 0, j, k + 1) : NULL;
 
             int i = 1;
-            for (; i + MAC_LANES <= g.nx; i += MAC_LANES) {
+            for (; i + MAC_CHUNK <= g.nx; i += MAC_CHUNK) {
                 const mac_vec uc = macv_load_row(row, u_len, i);
                 const mac_vec uw = macv_zero_solid_u(macv_load_row(row, u_len, i - 1), solid, g, i - 1, j, k);
                 const mac_vec ue = macv_zero_solid_u(macv_load_row(row, u_len, i + 1), solid, g, i + 1, j, k);
@@ -380,7 +390,7 @@ static void mac_row_adv_v(vm_float_t *av, const vm_float_t *u, const vm_float_t 
             const vm_float_t *wjm1 = dim3 ? w + vm_mac_w(g, 0, j - 1, k + 1) : NULL;
             const vm_float_t *wj1 = dim3 ? w + vm_mac_w(g, 0, j, k + 1) : NULL;
             int i = 0;
-            for (; i + MAC_LANES <= n; i += MAC_LANES) {
+            for (; i + MAC_CHUNK <= n; i += MAC_CHUNK) {
                 const mac_vec vc = macv_load_row(row, n, i);
                 const mac_vec vw = macv_zero_solid_v(macv_load_row(row, n, i - 1), solid, g, i - 1, j, k);
                 const mac_vec ve = macv_zero_solid_v(macv_load_row(row, n, i + 1), solid, g, i + 1, j, k);
@@ -453,7 +463,7 @@ static void mac_row_adv_w(vm_float_t *aw, const vm_float_t *u, const vm_float_t 
             const vm_float_t *vk1 = v + vm_mac_v(g, 0, j + 1, k);
 
             int i = 0;
-            for (; i + MAC_LANES <= n; i += MAC_LANES) {
+            for (; i + MAC_CHUNK <= n; i += MAC_CHUNK) {
                 const mac_vec wc = macv_load_row(row, n, i);
                 const mac_vec ww = macv_zero_solid_w(macv_load_row(row, n, i - 1), solid, g, i - 1, j, k);
                 const mac_vec we = macv_zero_solid_w(macv_load_row(row, n, i + 1), solid, g, i + 1, j, k);

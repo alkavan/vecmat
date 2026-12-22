@@ -889,8 +889,12 @@
 #define vm_mac_advect vm_mac_advect64
 #define vm_mac_laplacian_avx2 vm_mac_laplacian64_avx2
 #define vm_mac_advect_avx2 vm_mac_advect64_avx2
+#define vm_mac_laplacian_avx512 vm_mac_laplacian64_avx512
+#define vm_mac_advect_avx512 vm_mac_advect64_avx512
 #define vm_mac_laplacian_neon vm_mac_laplacian64_neon
 #define vm_mac_advect_neon vm_mac_advect64_neon
+#define vm_mac_laplacian_sve vm_mac_laplacian64_sve
+#define vm_mac_advect_sve vm_mac_advect64_sve
 #define quat_identity quat_identity64
 #define quat_mul quat_mul64
 #define quat_normalize quat_normalize64
@@ -2097,8 +2101,12 @@
 #define vm_mac_advect vm_mac_advect32
 #define vm_mac_laplacian_avx2 vm_mac_laplacian32_avx2
 #define vm_mac_advect_avx2 vm_mac_advect32_avx2
+#define vm_mac_laplacian_avx512 vm_mac_laplacian32_avx512
+#define vm_mac_advect_avx512 vm_mac_advect32_avx512
 #define vm_mac_laplacian_neon vm_mac_laplacian32_neon
 #define vm_mac_advect_neon vm_mac_advect32_neon
+#define vm_mac_laplacian_sve vm_mac_laplacian32_sve
+#define vm_mac_advect_sve vm_mac_advect32_sve
 #define quat_identity quat_identity32
 #define quat_mul quat_mul32
 #define quat_normalize quat_normalize32
