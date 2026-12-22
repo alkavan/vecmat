@@ -1,7 +1,7 @@
 # Radiation
 
-Scalar primitives. No grid, no solver. The caller owns the quadrature and the
-transport step.
+Scalar primitives. No transport engine. The caller owns the quadrature,
+the source, and any iteration. Planck, ray march, and Rosseland stay.
 
 ## Planck
 
@@ -40,3 +40,18 @@ Level-symmetric `S_N` tables for `S2`, `S4`, `S6`, and `S8`. Weights sum to
   `D = 1` matches the assembled grid Laplacian.
 
 The limited coefficient is `D λ(R)`. The solve stays `vm_cg`.
+
+## Discrete ordinates
+
+Moments and one diamond-difference sweep on the existing `S_N` tables.
+Cell-major layout `I[cell * nord + m]`. A NULL boundary face is vacuum.
+No source iteration.
+
+- `vm_ordinates_phi` is `φ = Σ w_m I_m`
+- `vm_ordinates_current` is the first moment `J`
+- `vm_ordinates_diamond` is the one-cell slab update
+- `vm_ordinates_step` is the one-cell step characteristic; it uses the ray
+  transmit and emit
+- `vm_ordinates_sweep_slab` marches a 1-D slab; only `μ` streams
+- `vm_ordinates_sweep` marches a Cartesian grid. `nz <= 1` is 2-D.
+  `vm_ordinates_sweep_work` is the caller-owned face workspace length

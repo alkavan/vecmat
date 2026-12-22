@@ -296,6 +296,7 @@ set(VECMAT_FLOAT_SOURCES
         src/features/angular.c
         src/features/ray.c
         src/features/raddiff.c
+        src/features/ordinates.c
         src/features/sph.c
         src/features/batch3.c
         src/features/array.c

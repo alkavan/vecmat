@@ -32,8 +32,8 @@ machine learning, physics, and science.
   efflux, fountain height, and Bernoulli pressure.
 - **SPH** — cubic and Wendland kernels, linked-cell neighbors, artificial
   viscosity, and a fused pressure-plus-viscosity force.
-- **Radiation** — Planck spectrum, angular quadrature, ray transport, and
-  Rosseland diffusion.
+- **Radiation** — Planck spectrum, angular quadrature, ray transport,
+  Rosseland diffusion, and a discrete-ordinates sweep.
 - **Geometry and tensors** — closest point on a triangle, barycentric
   coordinates, edge and segment gaps, ray hits, triangle AABB, OBB SAT overlap,
   and Voigt-6 symmetric-tensor algebra.

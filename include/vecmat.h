@@ -87,6 +87,7 @@
 #include "vecmat/angular.h"
 #include "vecmat/ray.h"
 #include "vecmat/raddiff.h"
+#include "vecmat/ordinates.h"
 #include "vecmat/sph.h"
 #include "vecmat/batch3.h"
 #include "vecmat/array.h"

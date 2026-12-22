@@ -41,6 +41,7 @@ add_executable(vecmat_tests
         test_mac.c
         test_radiation.c
         test_raddiff.c
+        test_ordinates.c
         test_sph.c
         test_batch3.c
         test_array.c

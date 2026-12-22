@@ -684,6 +684,13 @@
 #define vm_raddiff_ratio vm_raddiff_ratio64
 #define vm_raddiff_residual vm_raddiff_residual64
 #define vm_raddiff_laplacian vm_raddiff_laplacian64
+#define vm_ordinates_phi vm_ordinates_phi64
+#define vm_ordinates_current vm_ordinates_current64
+#define vm_ordinates_diamond vm_ordinates_diamond64
+#define vm_ordinates_step vm_ordinates_step64
+#define vm_ordinates_sweep_slab vm_ordinates_sweep_slab64
+#define vm_ordinates_sweep_work vm_ordinates_sweep_work64
+#define vm_ordinates_sweep vm_ordinates_sweep64
 #define vm_sph_w vm_sph_w64
 #define vm_sph_dw vm_sph_dw64
 #define vm_sph_density vm_sph_density64
@@ -1885,6 +1892,13 @@
 #define vm_raddiff_ratio vm_raddiff_ratio32
 #define vm_raddiff_residual vm_raddiff_residual32
 #define vm_raddiff_laplacian vm_raddiff_laplacian32
+#define vm_ordinates_phi vm_ordinates_phi32
+#define vm_ordinates_current vm_ordinates_current32
+#define vm_ordinates_diamond vm_ordinates_diamond32
+#define vm_ordinates_step vm_ordinates_step32
+#define vm_ordinates_sweep_slab vm_ordinates_sweep_slab32
+#define vm_ordinates_sweep_work vm_ordinates_sweep_work32
+#define vm_ordinates_sweep vm_ordinates_sweep32
 #define vm_sph_w vm_sph_w32
 #define vm_sph_dw vm_sph_dw32
 #define vm_sph_density vm_sph_density32
