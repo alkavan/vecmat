@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ALKONTEK <git@alkontek.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 #include <vecmat.h>

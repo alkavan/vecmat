@@ -404,8 +404,8 @@ and `VECMAT_GEMM_THREADS` are environment variables, not CMake options.
 * [Basic usage](doc/basic-usage.md) — include, values, and an affine model matrix.
 * [Vector usage](doc/vector-usage.md) — constructors, slide / reflect, a particle step.
 * [Matrix usage](doc/matrix-usage.md) — column-major layout, `mat4_trs`, a camera.
-* [Explicit mechanics](doc/explicit.md) — strain, Hooke, geometry, and batch 3×3.
+* [Explicit mechanics](doc/explicit.md) — strain, Hooke, J2, geometry, and batch 3×3.
 * [Hydrodynamics](doc/hydro.md) — EOS, one-cell hydro, projection, and MAC.
 * [Bernoulli](doc/bernoulli.md) — continuity and streamline pressure.
-* [Radiation](doc/radiation.md) — Planck, quadrature, transport, and diffusion.
+* [Radiation](doc/radiation.md) — Planck, quadrature, transport, diffusion, and a discrete-ordinates sweep.
 * [Comments](doc/comments.md) — public comment order.

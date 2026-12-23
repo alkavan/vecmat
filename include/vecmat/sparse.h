@@ -18,7 +18,7 @@
 #include "vecmat/abi.h"
 
 /**
- * @brief Sparse matrix triplet (row, column, value).
+ * @brief Initialize a sparse matrix to empty.
  *
  * Initialize a sparse matrix to empty.
  *
@@ -144,7 +144,7 @@ VEC_API bool vm_gmres(const vm_spmat *A, const vm_float_t *b, vm_float_t *x,
     vm_float_t tol, int max_iter, int restart, vm_ksp_prec_t pre_cond, vm_ksp_info *info);
 
 /**
- * @brief Sparse matrix triplet (row, column, value).
+ * @brief Initialize a CSC matrix to empty.
  *
  * Initialize a CSC matrix to empty.
  *

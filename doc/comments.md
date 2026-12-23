@@ -26,5 +26,18 @@ description, do not insert those blank lines:
 @return ...
 ```
 
+When a comment has just one `@param` and `@return`, there must be no
+blank line between them. That holds even when an extra description is
+present:
+
+```
+@brief <short_description>
+
+<optional_extra_description>
+
+@param ...
+@return ...
+```
+
 A file block keeps `@file` and `@ingroup` with the brief. An extra
 description still follows a blank line.

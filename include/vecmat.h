@@ -33,7 +33,7 @@
 
 /**
  * @defgroup vecmat_extras Numerics extras
- * @brief GEMM, heap `vm_mat`, factorizations, CSR/KSP, integrators.
+ * @brief GEMM, heap `vm_mat`, factorizations, CSR/CSC/KSP, integrators.
  */
 
 /**
