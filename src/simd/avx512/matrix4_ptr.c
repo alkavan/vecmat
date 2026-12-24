@@ -7,6 +7,18 @@
 #include <vecmat.h>
 #include "simd/poszero.h"
 
+#if defined(VECMAT_STRICT_MATH)
+#define VM_FMADD_PD(a, b, c) _mm256_add_pd((c), _mm256_mul_pd((a), (b)))
+#define VM_FMADD512_PD(a, b, c) _mm512_add_pd((c), _mm512_mul_pd((a), (b)))
+#define VM_FMADD_PS(a, b, c) _mm_add_ps((c), _mm_mul_ps((a), (b)))
+#define VM_FMADD512_PS(a, b, c) _mm512_add_ps((c), _mm512_mul_ps((a), (b)))
+#else
+#define VM_FMADD_PD(a, b, c) _mm256_fmadd_pd((a), (b), (c))
+#define VM_FMADD512_PD(a, b, c) _mm512_fmadd_pd((a), (b), (c))
+#define VM_FMADD_PS(a, b, c) _mm_fmadd_ps((a), (b), (c))
+#define VM_FMADD512_PS(a, b, c) _mm512_fmadd_ps((a), (b), (c))
+#endif
+
 #if defined(VECMAT_USE_F64)
 
 /* One f64 column is 256 bits. Duplicate it into both halves of a ZMM so two
@@ -34,9 +46,9 @@ void mat4_mul_ptr_avx512(matrix4 *res, const matrix4 *a, const matrix4 *b)
         /* Start from 0.0 so an all -0 product sum is +0, matching scalar. */
         __m512d acc = _mm512_set1_pd(vm_poszero_f64());
         acc = _mm512_add_pd(acc, _mm512_mul_pd(a0, avx512_dup2(b->v[c * 4 + 0], b->v[(c + 1) * 4 + 0])));
-        acc = _mm512_fmadd_pd(a1, avx512_dup2(b->v[c * 4 + 1], b->v[(c + 1) * 4 + 1]), acc);
-        acc = _mm512_fmadd_pd(a2, avx512_dup2(b->v[c * 4 + 2], b->v[(c + 1) * 4 + 2]), acc);
-        acc = _mm512_fmadd_pd(a3, avx512_dup2(b->v[c * 4 + 3], b->v[(c + 1) * 4 + 3]), acc);
+        acc = VM_FMADD512_PD(a1, avx512_dup2(b->v[c * 4 + 1], b->v[(c + 1) * 4 + 1]), acc);
+        acc = VM_FMADD512_PD(a2, avx512_dup2(b->v[c * 4 + 2], b->v[(c + 1) * 4 + 2]), acc);
+        acc = VM_FMADD512_PD(a3, avx512_dup2(b->v[c * 4 + 3], b->v[(c + 1) * 4 + 3]), acc);
         _mm512_storeu_pd(&tmp.v[c * 4], acc);
     }
     memcpy(res->v, tmp.v, sizeof(tmp.v));
@@ -61,18 +73,18 @@ void mat4_transpose_ptr_avx512(matrix4 *res, const matrix4 *m)
 void mat4_mul_vec4_ptr_avx512(vector4 *res, const matrix4 *m, const vector4 *v)
 {
     __m256d r = _mm256_mul_pd(_mm256_loadu_pd(&m->v[0]), _mm256_set1_pd(v->x));
-    r = _mm256_fmadd_pd(_mm256_loadu_pd(&m->v[4]), _mm256_set1_pd(v->y), r);
-    r = _mm256_fmadd_pd(_mm256_loadu_pd(&m->v[8]), _mm256_set1_pd(v->z), r);
-    r = _mm256_fmadd_pd(_mm256_loadu_pd(&m->v[12]), _mm256_set1_pd(v->w), r);
+    r = VM_FMADD_PD(_mm256_loadu_pd(&m->v[4]), _mm256_set1_pd(v->y), r);
+    r = VM_FMADD_PD(_mm256_loadu_pd(&m->v[8]), _mm256_set1_pd(v->z), r);
+    r = VM_FMADD_PD(_mm256_loadu_pd(&m->v[12]), _mm256_set1_pd(v->w), r);
     _mm256_storeu_pd(res->v, r);
 }
 
 void mat4_mul_vec3_ptr_avx512(vector3 *res, const matrix4 *m, const vector3 *v, const vm_float_t w)
 {
     __m256d r = _mm256_mul_pd(_mm256_loadu_pd(&m->v[0]), _mm256_set1_pd(v->x));
-    r = _mm256_fmadd_pd(_mm256_loadu_pd(&m->v[4]), _mm256_set1_pd(v->y), r);
-    r = _mm256_fmadd_pd(_mm256_loadu_pd(&m->v[8]), _mm256_set1_pd(v->z), r);
-    r = _mm256_fmadd_pd(_mm256_loadu_pd(&m->v[12]), _mm256_set1_pd(w), r);
+    r = VM_FMADD_PD(_mm256_loadu_pd(&m->v[4]), _mm256_set1_pd(v->y), r);
+    r = VM_FMADD_PD(_mm256_loadu_pd(&m->v[8]), _mm256_set1_pd(v->z), r);
+    r = VM_FMADD_PD(_mm256_loadu_pd(&m->v[12]), _mm256_set1_pd(w), r);
     double t[4];
     _mm256_storeu_pd(t, r);
     res->x = t[0];
@@ -96,21 +108,21 @@ void mat4_mul_ptr_avx512(matrix4 *res, const matrix4 *a, const matrix4 *b)
         _mm512_permutexvar_ps(_mm512_setr_epi32(
             0, 0, 0, 0, 4, 4, 4, 4, 8, 8, 8, 8, 12, 12, 12, 12), B)));
 
-    acc = _mm512_fmadd_ps(
+    acc = VM_FMADD512_PS(
         _mm512_permutexvar_ps(_mm512_setr_epi32(
             4, 5, 6, 7, 4, 5, 6, 7, 4, 5, 6, 7, 4, 5, 6, 7), A),
         _mm512_permutexvar_ps(_mm512_setr_epi32(
             1, 1, 1, 1, 5, 5, 5, 5, 9, 9, 9, 9, 13, 13, 13, 13), B),
         acc);
 
-    acc = _mm512_fmadd_ps(
+    acc = VM_FMADD512_PS(
         _mm512_permutexvar_ps(_mm512_setr_epi32(
             8, 9, 10, 11, 8, 9, 10, 11, 8, 9, 10, 11, 8, 9, 10, 11), A),
         _mm512_permutexvar_ps(_mm512_setr_epi32(
             2, 2, 2, 2, 6, 6, 6, 6, 10, 10, 10, 10, 14, 14, 14, 14), B),
         acc);
 
-    acc = _mm512_fmadd_ps(
+    acc = VM_FMADD512_PS(
         _mm512_permutexvar_ps(_mm512_setr_epi32(
             12, 13, 14, 15, 12, 13, 14, 15, 12, 13, 14, 15, 12, 13, 14, 15), A),
         _mm512_permutexvar_ps(_mm512_setr_epi32(
@@ -135,18 +147,18 @@ void mat4_transpose_ptr_avx512(matrix4 *res, const matrix4 *m)
 void mat4_mul_vec4_ptr_avx512(vector4 *res, const matrix4 *m, const vector4 *v)
 {
     __m128 r = _mm_mul_ps(_mm_loadu_ps(&m->v[0]), _mm_set1_ps(v->x));
-    r = _mm_fmadd_ps(_mm_loadu_ps(&m->v[4]), _mm_set1_ps(v->y), r);
-    r = _mm_fmadd_ps(_mm_loadu_ps(&m->v[8]), _mm_set1_ps(v->z), r);
-    r = _mm_fmadd_ps(_mm_loadu_ps(&m->v[12]), _mm_set1_ps(v->w), r);
+    r = VM_FMADD_PS(_mm_loadu_ps(&m->v[4]), _mm_set1_ps(v->y), r);
+    r = VM_FMADD_PS(_mm_loadu_ps(&m->v[8]), _mm_set1_ps(v->z), r);
+    r = VM_FMADD_PS(_mm_loadu_ps(&m->v[12]), _mm_set1_ps(v->w), r);
     _mm_storeu_ps(res->v, r);
 }
 
 void mat4_mul_vec3_ptr_avx512(vector3 *res, const matrix4 *m, const vector3 *v, const vm_float_t w)
 {
     __m128 r = _mm_mul_ps(_mm_loadu_ps(&m->v[0]), _mm_set1_ps(v->x));
-    r = _mm_fmadd_ps(_mm_loadu_ps(&m->v[4]), _mm_set1_ps(v->y), r);
-    r = _mm_fmadd_ps(_mm_loadu_ps(&m->v[8]), _mm_set1_ps(v->z), r);
-    r = _mm_fmadd_ps(_mm_loadu_ps(&m->v[12]), _mm_set1_ps(w), r);
+    r = VM_FMADD_PS(_mm_loadu_ps(&m->v[4]), _mm_set1_ps(v->y), r);
+    r = VM_FMADD_PS(_mm_loadu_ps(&m->v[8]), _mm_set1_ps(v->z), r);
+    r = VM_FMADD_PS(_mm_loadu_ps(&m->v[12]), _mm_set1_ps(w), r);
     float t[4];
     _mm_storeu_ps(t, r);
     res->x = t[0];

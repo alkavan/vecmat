@@ -3,6 +3,19 @@
 Scientific work defines `VECMAT_USE_F64` before the include. `-DVECMAT_USE_F64=ON`
 does that for this build's tests and benchmarks; it does not drop `name32`.
 
+## Strict math
+
+By default AVX2 / AVX-512 / NEON / SVE kernels use FMA; scalar does not.
+Last bits may differ. Set `-DVECMAT_STRICT_MATH=ON` for bit-identical
+results across all backends on the fixed-size kernels (`mat2` / `mat3` /
+`mat4` multiply, `mat4_mul_vec*`, `quat_mul`, `vec4_lerp`). The same flag
+also compiles the library with contraction off, so operations such as
+`vec3_cross`, `vec3_dot`, and `mat4_determinant` stay unfused on AArch64. The flag is
+compile-time only. Fast FMA remains the default. Larger GEMM, reductions,
+and solvers stay best-effort even in strict mode: accumulation order and
+blocking are harder. `vec4_normalize` / `quat_normalize` keep their
+existing ISA schedules.
+
 ## GEMM
 
 BLAS-style dense multiply `C = alpha * op(A) * op(B) + beta * C`.

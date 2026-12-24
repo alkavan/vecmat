@@ -27,6 +27,7 @@ add_executable(vecmat_tests
         test_easing.c
         test_curve.c
         test_cpu.c
+        test_strict_math.c
         test_extended.c
         test_lanczos.c
         test_gemm_tile.c

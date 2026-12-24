@@ -132,7 +132,11 @@ void vec4_lerp_ptr_sve2(vector4 *res, const vector4 *a, const vector4 *b, vm_flo
         const svbool_t pg = pg_at(i);
         const svfloat64_t va = svld1_f64(pg, a->v + i);
         const svfloat64_t d = svsub_f64_z(pg, svld1_f64(pg, b->v + i), va);
+#if defined(VECMAT_STRICT_MATH)
+        svst1_f64(pg, res->v + i, svadd_f64_z(pg, va, svmul_n_f64_z(pg, d, t)));
+#else
         svst1_f64(pg, res->v + i, svmla_n_f64_z(pg, va, d, t));
+#endif
     }
 }
 
@@ -363,7 +367,11 @@ void vec4_lerp_ptr_sve2(vector4 *res, const vector4 *a, const vector4 *b, vm_flo
     const svbool_t pg = pg4();
     const svfloat32_t va = svld1_f32(pg, a->v);
     const svfloat32_t d = svsub_f32_z(pg, svld1_f32(pg, b->v), va);
+#if defined(VECMAT_STRICT_MATH)
+    svst1_f32(pg, res->v, svadd_f32_z(pg, va, svmul_n_f32_z(pg, d, t)));
+#else
     svst1_f32(pg, res->v, svmla_n_f32_z(pg, va, d, t));
+#endif
 }
 
 void vec4_clamp_ptr_sve2(vector4 *res, const vector4 *v, const vector4 *min, const vector4 *max)
@@ -469,9 +477,15 @@ static svfloat32_t quat_mul4(svbool_t pg, svfloat32_t a, svfloat32_t b)
     float aa[4];
     svst1_f32(pg, aa, a);
     svfloat32_t r = svmul_n_f32_z(pg, b, aa[3]);
+#if defined(VECMAT_STRICT_MATH)
+    r = svadd_f32_z(pg, r, svmul_n_f32_z(pg, t1, aa[0]));
+    r = svadd_f32_z(pg, r, svmul_n_f32_z(pg, t2, aa[1]));
+    r = svadd_f32_z(pg, r, svmul_n_f32_z(pg, t3, aa[2]));
+#else
     r = svmla_n_f32_z(pg, r, t1, aa[0]);
     r = svmla_n_f32_z(pg, r, t2, aa[1]);
     r = svmla_n_f32_z(pg, r, t3, aa[2]);
+#endif
     return r;
 }
 

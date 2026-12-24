@@ -116,8 +116,13 @@ void vec4_lerp_ptr_neon(vector4 *res, const vector4 *a, const vector4 *b, const 
     const float64x2_t tt = vdupq_n_f64(t);
     const float64x2_t a0 = load2(a->v + 0);
     const float64x2_t a1 = load2(a->v + 2);
+#if defined(VECMAT_STRICT_MATH)
+    store2(res->v + 0, vaddq_f64(a0, vmulq_f64(vsubq_f64(load2(b->v + 0), a0), tt)));
+    store2(res->v + 2, vaddq_f64(a1, vmulq_f64(vsubq_f64(load2(b->v + 2), a1), tt)));
+#else
     store2(res->v + 0, vfmaq_f64(a0, vsubq_f64(load2(b->v + 0), a0), tt));
     store2(res->v + 2, vfmaq_f64(a1, vsubq_f64(load2(b->v + 2), a1), tt));
+#endif
 }
 
 void vec4_clamp_ptr_neon(vector4 *res, const vector4 *v,
@@ -321,7 +326,11 @@ void vec4_max_ptr_neon(vector4 *res, const vector4 *a, const vector4 *b)
 void vec4_lerp_ptr_neon(vector4 *res, const vector4 *a, const vector4 *b, const vm_float_t t)
 {
     const float32x4_t va = load4(a);
+#if defined(VECMAT_STRICT_MATH)
+    store4(res, vaddq_f32(va, vmulq_n_f32(vsubq_f32(load4(b), va), t)));
+#else
     store4(res, vfmaq_n_f32(va, vsubq_f32(load4(b), va), t));
+#endif
 }
 
 void vec4_clamp_ptr_neon(vector4 *res, const vector4 *v,

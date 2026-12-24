@@ -7,6 +7,14 @@
 #include <vecmat.h>
 #include "simd/poszero.h"
 
+#if defined(VECMAT_STRICT_MATH)
+#define VM_FMAQ_N_F64(acc, a, n) vaddq_f64((acc), vmulq_n_f64((a), (n)))
+#define VM_FMAQ_N_F32(acc, a, n) vaddq_f32((acc), vmulq_n_f32((a), (n)))
+#else
+#define VM_FMAQ_N_F64(acc, a, n) vfmaq_n_f64((acc), (a), (n))
+#define VM_FMAQ_N_F32(acc, a, n) vfmaq_n_f32((acc), (a), (n))
+#endif
+
 #if defined(VECMAT_USE_F64)
 
 void mat4_mul_ptr_neon(matrix4 *res, const matrix4 *a, const matrix4 *b)
@@ -26,12 +34,12 @@ void mat4_mul_ptr_neon(matrix4 *res, const matrix4 *a, const matrix4 *b)
         float64x2_t col_h = vdupq_n_f64(vm_poszero_f64());
         col_l = vaddq_f64(col_l, vmulq_n_f64(a0l, b->v[c * 4 + 0]));
         col_h = vaddq_f64(col_h, vmulq_n_f64(a0h, b->v[c * 4 + 0]));
-        col_l = vfmaq_n_f64(col_l, a1l, b->v[c * 4 + 1]);
-        col_h = vfmaq_n_f64(col_h, a1h, b->v[c * 4 + 1]);
-        col_l = vfmaq_n_f64(col_l, a2l, b->v[c * 4 + 2]);
-        col_h = vfmaq_n_f64(col_h, a2h, b->v[c * 4 + 2]);
-        col_l = vfmaq_n_f64(col_l, a3l, b->v[c * 4 + 3]);
-        col_h = vfmaq_n_f64(col_h, a3h, b->v[c * 4 + 3]);
+        col_l = VM_FMAQ_N_F64(col_l, a1l, b->v[c * 4 + 1]);
+        col_h = VM_FMAQ_N_F64(col_h, a1h, b->v[c * 4 + 1]);
+        col_l = VM_FMAQ_N_F64(col_l, a2l, b->v[c * 4 + 2]);
+        col_h = VM_FMAQ_N_F64(col_h, a2h, b->v[c * 4 + 2]);
+        col_l = VM_FMAQ_N_F64(col_l, a3l, b->v[c * 4 + 3]);
+        col_h = VM_FMAQ_N_F64(col_h, a3h, b->v[c * 4 + 3]);
         vst1q_f64(&tmp.v[c * 4 + 0], col_l);
         vst1q_f64(&tmp.v[c * 4 + 2], col_h);
     }
@@ -75,12 +83,12 @@ void mat4_mul_vec4_ptr_neon(vector4 *res, const matrix4 *m, const vector4 *v)
 {
     float64x2_t rl = vmulq_n_f64(vld1q_f64(&m->v[0]), v->x);
     float64x2_t rh = vmulq_n_f64(vld1q_f64(&m->v[2]), v->x);
-    rl = vfmaq_n_f64(rl, vld1q_f64(&m->v[4]), v->y);
-    rh = vfmaq_n_f64(rh, vld1q_f64(&m->v[6]), v->y);
-    rl = vfmaq_n_f64(rl, vld1q_f64(&m->v[8]), v->z);
-    rh = vfmaq_n_f64(rh, vld1q_f64(&m->v[10]), v->z);
-    rl = vfmaq_n_f64(rl, vld1q_f64(&m->v[12]), v->w);
-    rh = vfmaq_n_f64(rh, vld1q_f64(&m->v[14]), v->w);
+    rl = VM_FMAQ_N_F64(rl, vld1q_f64(&m->v[4]), v->y);
+    rh = VM_FMAQ_N_F64(rh, vld1q_f64(&m->v[6]), v->y);
+    rl = VM_FMAQ_N_F64(rl, vld1q_f64(&m->v[8]), v->z);
+    rh = VM_FMAQ_N_F64(rh, vld1q_f64(&m->v[10]), v->z);
+    rl = VM_FMAQ_N_F64(rl, vld1q_f64(&m->v[12]), v->w);
+    rh = VM_FMAQ_N_F64(rh, vld1q_f64(&m->v[14]), v->w);
     vst1q_f64(&res->v[0], rl);
     vst1q_f64(&res->v[2], rh);
 }
@@ -89,12 +97,12 @@ void mat4_mul_vec3_ptr_neon(vector3 *res, const matrix4 *m, const vector3 *v, co
 {
     float64x2_t rl = vmulq_n_f64(vld1q_f64(&m->v[0]), v->x);
     float64x2_t rh = vmulq_n_f64(vld1q_f64(&m->v[2]), v->x);
-    rl = vfmaq_n_f64(rl, vld1q_f64(&m->v[4]), v->y);
-    rh = vfmaq_n_f64(rh, vld1q_f64(&m->v[6]), v->y);
-    rl = vfmaq_n_f64(rl, vld1q_f64(&m->v[8]), v->z);
-    rh = vfmaq_n_f64(rh, vld1q_f64(&m->v[10]), v->z);
-    rl = vfmaq_n_f64(rl, vld1q_f64(&m->v[12]), w);
-    rh = vfmaq_n_f64(rh, vld1q_f64(&m->v[14]), w);
+    rl = VM_FMAQ_N_F64(rl, vld1q_f64(&m->v[4]), v->y);
+    rh = VM_FMAQ_N_F64(rh, vld1q_f64(&m->v[6]), v->y);
+    rl = VM_FMAQ_N_F64(rl, vld1q_f64(&m->v[8]), v->z);
+    rh = VM_FMAQ_N_F64(rh, vld1q_f64(&m->v[10]), v->z);
+    rl = VM_FMAQ_N_F64(rl, vld1q_f64(&m->v[12]), w);
+    rh = VM_FMAQ_N_F64(rh, vld1q_f64(&m->v[14]), w);
     double t[4];
     vst1q_f64(t + 0, rl);
     vst1q_f64(t + 2, rh);
@@ -116,9 +124,9 @@ void mat4_mul_ptr_neon(matrix4 *res, const matrix4 *a, const matrix4 *b)
         /* Start from 0.0 so an all -0 product sum is +0, matching scalar. */
         float32x4_t col = vdupq_n_f32(vm_poszero_f32());
         col = vaddq_f32(col, vmulq_n_f32(a0, b->v[c * 4 + 0]));
-        col = vfmaq_n_f32(col, a1, b->v[c * 4 + 1]);
-        col = vfmaq_n_f32(col, a2, b->v[c * 4 + 2]);
-        col = vfmaq_n_f32(col, a3, b->v[c * 4 + 3]);
+        col = VM_FMAQ_N_F32(col, a1, b->v[c * 4 + 1]);
+        col = VM_FMAQ_N_F32(col, a2, b->v[c * 4 + 2]);
+        col = VM_FMAQ_N_F32(col, a3, b->v[c * 4 + 3]);
         vst1q_f32(&tmp.v[c * 4], col);
     }
     memcpy(res->v, tmp.v, sizeof(tmp.v));
@@ -149,18 +157,18 @@ void mat4_transpose_ptr_neon(matrix4 *res, const matrix4 *m)
 void mat4_mul_vec4_ptr_neon(vector4 *res, const matrix4 *m, const vector4 *v)
 {
     float32x4_t r = vmulq_n_f32(vld1q_f32(&m->v[0]), v->x);
-    r = vfmaq_n_f32(r, vld1q_f32(&m->v[4]), v->y);
-    r = vfmaq_n_f32(r, vld1q_f32(&m->v[8]), v->z);
-    r = vfmaq_n_f32(r, vld1q_f32(&m->v[12]), v->w);
+    r = VM_FMAQ_N_F32(r, vld1q_f32(&m->v[4]), v->y);
+    r = VM_FMAQ_N_F32(r, vld1q_f32(&m->v[8]), v->z);
+    r = VM_FMAQ_N_F32(r, vld1q_f32(&m->v[12]), v->w);
     vst1q_f32(res->v, r);
 }
 
 void mat4_mul_vec3_ptr_neon(vector3 *res, const matrix4 *m, const vector3 *v, const vm_float_t w)
 {
     float32x4_t r = vmulq_n_f32(vld1q_f32(&m->v[0]), v->x);
-    r = vfmaq_n_f32(r, vld1q_f32(&m->v[4]), v->y);
-    r = vfmaq_n_f32(r, vld1q_f32(&m->v[8]), v->z);
-    r = vfmaq_n_f32(r, vld1q_f32(&m->v[12]), w);
+    r = VM_FMAQ_N_F32(r, vld1q_f32(&m->v[4]), v->y);
+    r = VM_FMAQ_N_F32(r, vld1q_f32(&m->v[8]), v->z);
+    r = VM_FMAQ_N_F32(r, vld1q_f32(&m->v[12]), w);
     float t[4];
     vst1q_f32(t, r);
     res->x = t[0];
