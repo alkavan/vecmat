@@ -281,6 +281,84 @@ TEST_CASE(vm_mat_lu_solve_2x2, "[dense]") {
     vm_mat_free(&A);
 }
 
+TEST_CASE(vm_gemv_ger_trsv_square, "[spectral]") {
+    enum { n = 8 };
+    vm_mat A = vm_mat_alloc(n, n);
+    vm_float_t x[n];
+    vm_float_t y[n];
+    vm_float_t yref[n];
+    for (int j = 0; j < n; ++j) {
+        x[j] = (vm_float_t)(j + 1);
+        y[j] = VM_F(0.0);
+        yref[j] = VM_F(0.0);
+        for (int i = 0; i < n; ++i) {
+            vm_mat_set(&A, i, j, (vm_float_t)(i + 2 * j + 1));
+        }
+    }
+    vm_gemv(y, VM_F(1.0), &A, x, VM_F(0.0), false);
+    for (int i = 0; i < n; ++i) {
+        vm_float_t s = VM_F(0.0);
+        for (int j = 0; j < n; ++j) {
+            s += vm_mat_get(&A, i, j) * x[j];
+        }
+        yref[i] = s;
+        REQUIRE(VECMAT_EQ(y[i], yref[i], EPSILON * VM_F(32.0)));
+    }
+
+    vm_mat G = vm_mat_alloc(n, n);
+    vm_ger(&G, VM_F(1.0), x, x);
+    for (int j = 0; j < n; ++j) {
+        for (int i = 0; i < n; ++i) {
+            REQUIRE(VECMAT_EQ(vm_mat_get(&G, i, j), x[i] * x[j], EPSILON));
+        }
+    }
+
+    vm_mat L = vm_mat_alloc(n, n);
+    for (int j = 0; j < n; ++j) {
+        for (int i = 0; i < n; ++i) {
+            vm_mat_set(&L, i, j, (i == j) ? VM_F(4.0) : (i > j ? VM_F(1.0) : VM_F(0.0)));
+        }
+        y[j] = VM_F(0.0);
+        for (int i = j; i < n; ++i) {
+            y[j] += vm_mat_get(&L, i, j) * x[i];
+        }
+    }
+    REQUIRE(vm_trsv(&L, y, true, true, false));
+    for (int i = 0; i < n; ++i) {
+        REQUIRE(VECMAT_EQ(y[i], x[i], EPSILON * VM_F(32.0)));
+    }
+
+    vm_mat_free(&A);
+    vm_mat_free(&G);
+    vm_mat_free(&L);
+}
+
+TEST_CASE(vm_lu_factor_solve_medium, "[dense]") {
+    enum { n = 16 };
+    vm_mat A = vm_mat_alloc(n, n);
+    vm_float_t b[n];
+    vm_float_t x[n];
+    for (int j = 0; j < n; ++j) {
+        x[j] = VM_F(1.0);
+        for (int i = 0; i < n; ++i) {
+            vm_mat_set(&A, i, j, (i == j) ? VM_F(8.0) : VM_F(0.25));
+        }
+    }
+    for (int i = 0; i < n; ++i) {
+        b[i] = VM_F(0.0);
+        for (int j = 0; j < n; ++j) {
+            b[i] += vm_mat_get(&A, i, j) * x[j];
+        }
+    }
+    int pivot[n];
+    REQUIRE(vm_lu_factor(&A, pivot, NULL));
+    REQUIRE(vm_lu_solve(&A, pivot, b, x));
+    for (int i = 0; i < n; ++i) {
+        REQUIRE(VECMAT_EQ(x[i], VM_F(1.0), EPSILON * VM_F(64.0)));
+    }
+    vm_mat_free(&A);
+}
+
 TEST_CASE(vm_mat_inverse_roundtrip, "[dense]") {
     vm_mat A = vm_mat_alloc(3, 3);
     vm_mat_set(&A, 0, 0, 2); vm_mat_set(&A, 1, 0, 0); vm_mat_set(&A, 2, 0, 1);

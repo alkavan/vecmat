@@ -95,9 +95,11 @@ bool vm_lu_factor(vm_mat *A, int *pivot, int *sign)
         const vm_float_t akk = *mat_at(A, k, k);
         for (int i = k + 1; i < n; ++i) {
             *mat_at(A, i, k) /= akk;
-            const vm_float_t lik = *mat_at(A, i, k);
+        }
+        if (k + 1 < n) {
             for (int j = k + 1; j < n; ++j) {
-                *mat_at(A, i, j) -= lik * *mat_at(A, k, j);
+                vm_axpy(mat_at(A, k + 1, j), -*mat_at(A, k, j),
+                        mat_at(A, k + 1, k), n - k - 1);
             }
         }
     }
@@ -127,24 +129,21 @@ bool vm_lu_solve(const vm_mat *LU, const int *pivot, const vm_float_t *b, vm_flo
         x[i] = b[pivot[i]];
     }
 
-    for (int i = 0; i < n; ++i) {
-        vm_float_t s = x[i];
-        for (int j = 0; j < i; ++j) {
-            s -= *mat_at(LU, i, j) * x[j];
+    for (int j = 0; j < n; ++j) {
+        if (j + 1 < n) {
+            vm_axpy(x + j + 1, -x[j], mat_at(LU, j + 1, j), n - j - 1);
         }
-        x[i] = s;
     }
 
-    for (int i = n - 1; i >= 0; --i) {
-        vm_float_t s = x[i];
-        for (int j = i + 1; j < n; ++j) {
-            s -= *mat_at(LU, i, j) * x[j];
-        }
-        const vm_float_t uii = *mat_at(LU, i, i);
-        if (VECMAT_FABS(uii) <= tol) {
+    for (int j = n - 1; j >= 0; --j) {
+        const vm_float_t ujj = *mat_at(LU, j, j);
+        if (VECMAT_FABS(ujj) <= tol) {
             return false;
         }
-        x[i] = s / uii;
+        x[j] /= ujj;
+        if (j > 0) {
+            vm_axpy(x, -x[j], mat_at(LU, 0, j), j);
+        }
     }
     return true;
 }

@@ -37,6 +37,17 @@ TEST_CASE(vm_dot_uncompensated, "[reduce]") {
     REQUIRE(vm_dot(NULL, NULL, 0) == VM_F(0.0));
     REQUIRE(!signbit(vm_dot(NULL, NULL, -2)));
     REQUIRE(vm_dot(a, NULL, 3) == VM_F(0.0));
+
+    enum { n = 1024 };
+    vm_float_t ones[n];
+    vm_float_t ramp[n];
+    for (int i = 0; i < n; ++i) {
+        ones[i] = VM_F(1.0);
+        ramp[i] = (vm_float_t)(i + 1);
+    }
+    REQUIRE(VECMAT_EQ(vm_dot(ones, ones, n), (vm_float_t)n, EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(vm_dot(ones, ramp, n), (vm_float_t)n * (vm_float_t)(n + 1) / VM_F(2.0),
+                      EPSILON * (vm_float_t)n * (vm_float_t)n));
 #if VECMAT_FLOAT_BITS == 64
     REQUIRE(vm_dot64(a, b, 3) == vm_dot(a, b, 3));
 #else

@@ -114,6 +114,7 @@ VEC_API bool vm_mat_inverse(vm_mat *out, const vm_mat *A);
  *
  * On success `A` holds L (unit diagonal, strictly below) and U (on and
  * above the diagonal). `pivot[i]` is the original row now at position `i`.
+ * The trailing rank-1 update is one `vm_axpy` per remaining column.
  *
  * @param A Square matrix, overwritten with L and U.
  * @param pivot Row permutation; length `A->rows`.

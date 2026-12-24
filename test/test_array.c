@@ -173,6 +173,28 @@ TEST_CASE(array_nrm2_asum, "[array]") {
     REQUIRE(isinf(vm_nrm2(infv, 2)) && !signbit(vm_nrm2(infv, 2)));
 }
 
+TEST_CASE(array_nrm2_asum_long, "[array]") {
+    enum { n = 1024 };
+    vm_float_t ones[n];
+    vm_float_t mixed[n];
+    vm_float_t tiny[n];
+    for (int i = 0; i < n; ++i) {
+        ones[i] = VM_F(1.0);
+        mixed[i] = VM_F(1.0);
+        tiny[i] = VM_F(0.1);
+    }
+    mixed[n / 2] = VM_F(1e20);
+
+    REQUIRE(VECMAT_EQ(vm_nrm2(ones, n), VECMAT_SQRT((vm_float_t)n), EPSILON * VM_F(32.0)));
+    const vm_float_t mixed_n = vm_nrm2(mixed, n);
+    const vm_float_t mixed_expect = VM_F(1e20);
+    REQUIRE(isfinite(mixed_n));
+    REQUIRE(VECMAT_EQ(mixed_n, mixed_expect, mixed_expect * EPSILON * VM_F(32.0)));
+
+    REQUIRE(VECMAT_EQ(vm_asum(ones, n), (vm_float_t)n, EPSILON * VM_F(8.0)));
+    REQUIRE(VECMAT_EQ(vm_asum(tiny, n), VM_F(0.1) * (vm_float_t)n, EPSILON * VM_F(64.0)));
+}
+
 TEST_CASE(array_suffix_matches_unsuffixed, "[array]") {
     const vm_float_t a[2] = { VM_F(1.0), VM_F(2.0) };
     const vm_float_t b[2] = { VM_F(3.0), VM_F(4.0) };

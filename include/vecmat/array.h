@@ -148,7 +148,9 @@ VEC_API int vm_iamax(const vm_float_t *x, int n);
  * @brief Euclidean norm of `x`, scaled so a finite result does not overflow early.
  *
  * `n <= 0` or a null `x` returns `+0` and does not read. A NaN in `x`
- * returns a NaN. An infinity returns `+inf`. No allocation.
+ * returns a NaN. An infinity returns `+inf`. Finite values in a safe
+ * exponent band may use a SIMD sum of squares. Any other input uses the
+ * scaled loop. No allocation.
  *
  * @param x Input; length `n`.
  * @param n Element count.
@@ -159,7 +161,9 @@ VEC_API vm_float_t vm_nrm2(const vm_float_t *x, int n);
 /**
  * @brief Sum of absolute values, Neumaier compensated.
  *
- * `n <= 0` or a null `x` returns `+0` and does not read. No allocation.
+ * `n <= 0` or a null `x` returns `+0` and does not read. SIMD takes the
+ * absolute value of a block and Neumaier-combines the block sums. No
+ * allocation.
  *
  * @param x Input; length `n`.
  * @param n Element count.

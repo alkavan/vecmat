@@ -43,38 +43,22 @@ vm_gemm(C, n, A, n, B, n, n, n, n,
 
 ## Contiguous arrays
 
-Scalar loops on length-`n` buffers. `n <= 0` does not read. An elementwise
-result may exactly alias an input. `vm_array_add`, `vm_array_sub`, `vm_array_mul`, `vm_array_div`,
-`vm_array_fma`, and `vm_axpy` use AVX2 or NEON when the runtime CPU has it;
-the scalar path remains the fallback. `vm_array_fma` is one rounding through
-`VECMAT_FMA` (`fma` / `fmaf`). `vm_axpy` is `y += alpha * x`, a multiply
-then an add (not fused). Sums and dots use Neumaier compensation. `vm_sum_f32f64` and
-`vm_dot_f32f64` are compiled once and are not width-remapped; the dot widens
-each factor before the multiply.
+Scalar loops on length-`n` buffers. `n <= 0` does not read. An elementwise result may exactly alias an input. `vm_array_add`, `vm_array_sub`, `vm_array_mul`, `vm_array_div`, `vm_array_fma`, `vm_axpy`, `vm_dot`, `vm_asum`, and the safe `vm_nrm2` path use AVX2 or NEON when the runtime CPU has it; the scalar path remains the fallback. `vm_array_fma` is one rounding through `VECMAT_FMA` (`fma` / `fmaf`). `vm_axpy` is `y += alpha * x`, a multiply then an add (not fused). Compensated sums stay Neumaier. `vm_sum_f32f64` and `vm_dot_f32f64` are compiled once and are not width-remapped; the dot widens each factor before the multiply.
 
 - `vm_array_add`, `vm_array_sub`, `vm_array_mul`, `vm_array_div`, `vm_array_fma`, `vm_axpy`
 - `vm_scal` is `x[i] *= alpha`. `vm_copy` is `y[i] = x[i]`. Both are scalar.
 - `vm_iamax` is the 0-based index of the first maximum `|x[i]|`. A NaN is skipped. Empty or all-NaN returns `-1`.
-- `vm_array_silu` is elementwise `y = x * sigmoid(x)`, with
-  `sigmoid(x) = 1 / (1 + exp(-x))` through `VECMAT_EXP`. A null pointer or
-  `n <= 0` returns false and does not write. On a finite input the result
-  differs from the same steps in IEEE-754 double by less than
-  `16 * VECMAT_EPSILON * (1 + |x|)` absolute. `+inf` stays `+inf`. `-inf`
-  and a NaN yield a NaN. Scalar only: no SIMD path, fp16, bf16, or device op.
-- `vm_nrm2` is the Euclidean norm, scaled so a finite result does not overflow early
-- `vm_asum` is the Neumaier sum of absolute values
-- `vm_rsqrt_array` returns `1 / sqrt(x)` for each element using a real square root then a divide (not a cheap estimate).
-  Ordinary positive numbers are accurate to within 2 ULP; `+0` → `+inf`, `−0` → `−inf`, `+inf` → `+0`, and any negative
-  number → `NaN`.
-- `vm_dot` is the uncompensated Level-1 product. Small `vec2` / `vec3` / `vec4` dots stay
+- `vm_array_silu` is elementwise `y = x * sigmoid(x)`, with `sigmoid(x) = 1 / (1 + exp(-x))` through `VECMAT_EXP`. A null pointer or `n <= 0` returns false and does not write. On a finite input the result differs from the same steps in IEEE-754 double by less than `16 * VECMAT_EPSILON * (1 + |x|)` absolute. `+inf` stays `+inf`. `-inf` and a NaN yield a NaN. Scalar only: no SIMD path, fp16, bf16, or device op.
+- `vm_nrm2` is the Euclidean norm. Finite values in a safe exponent band use a SIMD sum of squares. A NaN, an infinity, or a magnitude outside that band uses the scaled loop so a finite result does not overflow early.
+- `vm_asum` is a compensated sum of absolute values. SIMD takes the absolute value of a block and Neumaier-combines the block sums. The scalar path stays element-wise Neumaier.
+- `vm_rsqrt_array` returns `1 / sqrt(x)` for each element using a real square root then a divide (not a cheap estimate). Ordinary positive numbers are accurate to within 2 ULP; `+0` → `+inf`, `−0` → `−inf`, `+inf` → `+0`, and any negative number → `NaN`.
+- `vm_dot` is the uncompensated Level-1 product. SIMD may add the products in a different order from the scalar loop. `vm_dot_compensated` stays the accurate path. Small `vec2` / `vec3` / `vec4` dots stay
 - `vm_sum_compensated`, `vm_dot_compensated`, `vm_sum_f32f64`, `vm_dot_f32f64`
 - `vm_array_minmax` ignores NaNs. The minimum of `±0` is `−0` and the maximum is `+0`
-- `vm_periodic_delta_ortho` is the orthorhombic minimum image of `a − b` on `vector3` arrays, ties-to-even, in
-  `[-L/2, L/2]`
+- `vm_periodic_delta_ortho` is the orthorhombic minimum image of `a − b` on `vector3` arrays, ties-to-even, in `[-L/2, L/2]`
 - `vm_wrap_ortho` folds a `vector3` array into `[0, L)`
 
-`VECMAT_REMAINDER` is `remainder` / `remainderf`. These are not a force
-field. They do not change `vm_verlet` or `vm_gemm`.
+`VECMAT_REMAINDER` is `remainder` / `remainderf`. These are not a force field. They do not change `vm_verlet` or `vm_gemm`.
 
 ## Softmax
 
@@ -156,7 +140,9 @@ Heap `vm_mat` (M×N, column-major). LU with partial pivoting, Householder
 QR, thin one-sided Jacobi SVD, Cholesky. Scale-aware cutoffs
 `tol = n * VECMAT_EPSILON * max|A|`. Rank-deficient work returns `false`
 (an `ok` flag), not a silent NaN. Integer `matNi_inverse` is **truncated**,
-not modular inverse — the declaration says so.
+not modular inverse — the declaration says so. Unblocked LU keeps partial
+pivoting and applies the trailing rank-1 update with one `vm_axpy` per
+remaining column. The triangular solve uses the same column updates.
 
 ```c
 vm_mat A = vm_mat_alloc(3, 3);
@@ -191,11 +177,11 @@ decomposition `F = R U` (Newton on `C = Fᵀ F`). A reflection is a failure.
 
 `include/vecmat/spectral.h`:
 
-- `vm_matvec`, `vm_symv` — dense matvec (symmetric reads the lower triangle)
-- `vm_gemv` — `y = alpha * op(A) * x + beta * y`, with an optional transpose. `beta == 0` does not read `y`
-- `vm_ger` — `A += alpha * x * yᵀ`. `alpha == 0` does not read or write
-- `vm_syr` — `A += alpha * x * xᵀ`. Only the lower triangle is written
-- `vm_trsv` — solve `op(A) x = b` for a triangular `A`. `x` holds `b` on entry. LU and Cholesky solves stay
+- `vm_matvec`, `vm_symv` — dense matvec (symmetric reads the lower triangle). Column-major storage is indexed directly. No-transpose work reuses `vm_axpy`.
+- `vm_gemv` — `y = alpha * op(A) * x + beta * y`, with an optional transpose. `beta == 0` does not read `y`. No-transpose is one `vm_axpy` per column. Transpose is a contiguous column `vm_dot`.
+- `vm_ger` — `A += alpha * x * yᵀ`. `alpha == 0` does not read or write. One `vm_axpy` per column.
+- `vm_syr` — `A += alpha * x * xᵀ`. Only the lower triangle is written. Each column tail is one `vm_axpy`.
+- `vm_trsv` — solve `op(A) x = b` for a triangular `A`. `x` holds `b` on entry. Contiguous triangle updates use `vm_axpy`. The singularity cutoff is unchanged. LU and Cholesky solves stay
 - `vm_syev` — Jacobi symmetric eigensolve, eigenvalues descending, `A` overwritten
 - `vm_laplacian` — unnormalized graph Laplacian `L = D − A`
 - `vm_syev_topk` — thin wrapper for the leading k eigenpairs
