@@ -8,6 +8,21 @@
 #include <string.h>
 #include <vecmat.h>
 
+/**
+ * @brief Column-major element pointer `data[r + c * rows]`.
+ *
+ * Callers already checked the matrix and the indices.
+ *
+ * @param m Matrix.
+ * @param r Row index.
+ * @param c Column index.
+ * @return Pointer to element (r, c).
+ */
+static vm_float_t *mat_at(const vm_mat *m, const int r, const int c)
+{
+    return &m->data[r + c * m->rows];
+}
+
 void vm_matvec(vm_float_t *y, const vm_mat *A, const vm_float_t *x)
 {
     if (!y || !A || !A->data || !x || A->rows <= 0 || A->cols <= 0) {
@@ -17,11 +32,10 @@ void vm_matvec(vm_float_t *y, const vm_mat *A, const vm_float_t *x)
     const int m = A->rows;
     const int n = A->cols;
     for (int i = 0; i < m; ++i) {
-        vm_float_t s = VM_F(0.0);
-        for (int j = 0; j < n; ++j) {
-            s += vm_mat_get(A, i, j) * x[j];
-        }
-        y[i] = s;
+        y[i] = VM_F(0.0);
+    }
+    for (int j = 0; j < n; ++j) {
+        vm_axpy(y, x[j], mat_at(A, 0, j), m);
     }
 }
 
@@ -64,20 +78,12 @@ void vm_gemv(vm_float_t *y, const vm_float_t alpha, const vm_mat *A, const vm_fl
 
     if (alpha != VM_F(0.0)) {
         if (!trans) {
-            for (int i = 0; i < m; ++i) {
-                vm_float_t sum = VM_F(0.0);
-                for (int j = 0; j < n; ++j) {
-                    sum += vm_mat_get(A, i, j) * x_use[j];
-                }
-                y[i] += alpha * sum;
+            for (int j = 0; j < n; ++j) {
+                vm_axpy(y, alpha * x_use[j], mat_at(A, 0, j), m);
             }
         } else {
             for (int j = 0; j < n; ++j) {
-                vm_float_t sum = VM_F(0.0);
-                for (int i = 0; i < m; ++i) {
-                    sum += vm_mat_get(A, i, j) * x_use[i];
-                }
-                y[j] += alpha * sum;
+                y[j] += alpha * vm_dot(mat_at(A, 0, j), x_use, m);
             }
         }
     }
@@ -96,10 +102,7 @@ void vm_ger(vm_mat *A, const vm_float_t alpha, const vm_float_t *x, const vm_flo
     }
 
     for (int j = 0; j < A->cols; ++j) {
-        const vm_float_t scaled = alpha * y[j];
-        for (int i = 0; i < A->rows; ++i) {
-            vm_mat_set(A, i, j, vm_mat_get(A, i, j) + x[i] * scaled);
-        }
+        vm_axpy(mat_at(A, 0, j), alpha * y[j], x, A->rows);
     }
 }
 
@@ -115,10 +118,7 @@ void vm_syr(vm_mat *A, const vm_float_t alpha, const vm_float_t *x)
 
     const int n = A->rows;
     for (int j = 0; j < n; ++j) {
-        const vm_float_t scaled = alpha * x[j];
-        for (int i = j; i < n; ++i) {
-            vm_mat_set(A, i, j, vm_mat_get(A, i, j) + x[i] * scaled);
-        }
+        vm_axpy(mat_at(A, j, j), alpha * x[j], x + j, n - j);
     }
 }
 
@@ -132,7 +132,7 @@ bool vm_trsv(const vm_mat *A, vm_float_t *x, const bool lower, const bool trans,
     vm_float_t scale = VM_F(0.0);
     if (!unit) {
         for (int i = 0; i < n; ++i) {
-            const vm_float_t a = VECMAT_FABS(vm_mat_get(A, i, i));
+            const vm_float_t a = VECMAT_FABS(*mat_at(A, i, i));
             if (a > scale) {
                 scale = a;
             }
@@ -146,40 +146,42 @@ bool vm_trsv(const vm_mat *A, vm_float_t *x, const bool lower, const bool trans,
     /* lower && !trans, or !lower && trans: forward substitution. */
     const bool forward = (lower && !trans) || (!lower && trans);
     if (forward) {
-        for (int i = 0; i < n; ++i) {
-            vm_float_t s = x[i];
-            for (int j = 0; j < i; ++j) {
-                const vm_float_t aij = (lower && !trans)
-                    ? vm_mat_get(A, i, j)
-                    : vm_mat_get(A, j, i);
-                s -= aij * x[j];
-            }
+        for (int j = 0; j < n; ++j) {
             if (!unit) {
-                const vm_float_t di = vm_mat_get(A, i, i);
-                if (VECMAT_FABS(di) <= tol) {
+                const vm_float_t dj = *mat_at(A, j, j);
+                if (VECMAT_FABS(dj) <= tol) {
                     return false;
                 }
-                s /= di;
+                x[j] /= dj;
             }
-            x[i] = s;
+            if (j + 1 < n) {
+                if (lower && !trans) {
+                    vm_axpy(x + j + 1, -x[j], mat_at(A, j + 1, j), n - j - 1);
+                } else {
+                    for (int i = j + 1; i < n; ++i) {
+                        x[i] -= *mat_at(A, j, i) * x[j];
+                    }
+                }
+            }
         }
     } else {
-        for (int i = n - 1; i >= 0; --i) {
-            vm_float_t s = x[i];
-            for (int j = i + 1; j < n; ++j) {
-                const vm_float_t aij = (!lower && !trans)
-                    ? vm_mat_get(A, i, j)
-                    : vm_mat_get(A, j, i);
-                s -= aij * x[j];
-            }
+        for (int j = n - 1; j >= 0; --j) {
             if (!unit) {
-                const vm_float_t di = vm_mat_get(A, i, i);
-                if (VECMAT_FABS(di) <= tol) {
+                const vm_float_t dj = *mat_at(A, j, j);
+                if (VECMAT_FABS(dj) <= tol) {
                     return false;
                 }
-                s /= di;
+                x[j] /= dj;
             }
-            x[i] = s;
+            if (j > 0) {
+                if (!lower && !trans) {
+                    vm_axpy(x, -x[j], mat_at(A, 0, j), j);
+                } else {
+                    for (int i = 0; i < j; ++i) {
+                        x[i] -= *mat_at(A, j, i) * x[j];
+                    }
+                }
+            }
         }
     }
 
@@ -199,14 +201,9 @@ void vm_symv(vm_float_t *y, const vm_mat *A, const vm_float_t *x)
 
     /* Lower triangle only. */
     for (int j = 0; j < n; ++j) {
-        const vm_float_t xj = x[j];
-        for (int i = j; i < n; ++i) {
-            const vm_float_t aij = vm_mat_get(A, i, j);
-            y[i] += aij * xj;
-
-            if (i != j) {
-                y[j] += aij * x[i];
-            }
+        vm_axpy(y + j, x[j], mat_at(A, j, j), n - j);
+        if (j + 1 < n) {
+            y[j] += vm_dot(mat_at(A, j + 1, j), x + j + 1, n - j - 1);
         }
     }
 }
