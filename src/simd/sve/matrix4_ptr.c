@@ -20,7 +20,9 @@ void mat4_mul_ptr_sve(matrix4 *res, const matrix4 *a, const matrix4 *b)
         const svfloat64_t a2 = svld1_f64(pg, &a->v[8 + i]);
         const svfloat64_t a3 = svld1_f64(pg, &a->v[12 + i]);
         for (int c = 0; c < 4; c++) {
-            svfloat64_t col = svmul_n_f64_z(pg, a0, b->v[c * 4 + 0]);
+            /* Start from 0.0 so an all -0 product sum is +0, matching scalar. */
+            svfloat64_t col = svdup_n_f64_z(pg, 0.0);
+            col = svadd_f64_z(pg, col, svmul_n_f64_z(pg, a0, b->v[c * 4 + 0]));
             col = svmla_n_f64_z(pg, col, a1, b->v[c * 4 + 1]);
             col = svmla_n_f64_z(pg, col, a2, b->v[c * 4 + 2]);
             col = svmla_n_f64_z(pg, col, a3, b->v[c * 4 + 3]);
@@ -79,7 +81,9 @@ void mat4_mul_ptr_sve(matrix4 *res, const matrix4 *a, const matrix4 *b)
     const svfloat32_t a2 = svld1_f32(pg, &a->v[8]);
     const svfloat32_t a3 = svld1_f32(pg, &a->v[12]);
     for (int c = 0; c < 4; c++) {
-        svfloat32_t col = svmul_n_f32_z(pg, a0, b->v[c * 4 + 0]);
+        /* Start from 0.0 so an all -0 product sum is +0, matching scalar. */
+        svfloat32_t col = svdup_n_f32_z(pg, 0.0f);
+        col = svadd_f32_z(pg, col, svmul_n_f32_z(pg, a0, b->v[c * 4 + 0]));
         col = svmla_n_f32_z(pg, col, a1, b->v[c * 4 + 1]);
         col = svmla_n_f32_z(pg, col, a2, b->v[c * 4 + 2]);
         col = svmla_n_f32_z(pg, col, a3, b->v[c * 4 + 3]);

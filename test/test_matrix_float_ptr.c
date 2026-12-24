@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ALKONTEK <git@alkontek.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <string.h>
 #include <vecmat.h>
 
 #include "unitest.h"
@@ -249,6 +250,20 @@ TEST_CASE(mat4_mul_ptr_test, "[matrix4_ptr]") {
         .m13 = 0.0f,  .m23 = 0.0f,  .m33 = 1.0f, .m43 = 0.0f,
         .m14 = 0.0f,  .m24 = 0.0f,  .m34 = 0.0f, .m44 = 1.0f
     }));
+}
+
+TEST_CASE(mat4_mul_ptr_signed_zero_test, "[matrix4_ptr]") {
+    matrix4 a, b, res;
+    const vm_float_t pz = VM_F(0.0);
+    memset(&a, 0, sizeof a);
+    memset(&b, 0, sizeof b);
+    for (int i = 0; i < 16; ++i) {
+        a.v[i] = VM_F(-0.0);
+        b.v[i] = VM_F(1.0);
+    }
+    mat4_mul_ptr(&res, &a, &b);
+    for (int i = 0; i < 16; ++i)
+        REQUIRE(memcmp(&res.v[i], &pz, sizeof pz) == 0);
 }
 
 TEST_CASE(mat4_mul_ptr_associative_test, "[matrix4_ptr]") {

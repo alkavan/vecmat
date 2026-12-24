@@ -16,7 +16,9 @@ void mat4_mul_ptr_avx(matrix4 *res, const matrix4 *a, const matrix4 *b)
     const __m256d a2 = _mm256_loadu_pd(&a->v[8]);
     const __m256d a3 = _mm256_loadu_pd(&a->v[12]);
     for (int c = 0; c < 4; c++) {
-        __m256d col = _mm256_mul_pd(a0, _mm256_set1_pd(b->v[c * 4 + 0]));
+        /* Start from 0.0 so an all -0 product sum is +0, matching scalar. */
+        __m256d col = _mm256_setzero_pd();
+        col = _mm256_add_pd(col, _mm256_mul_pd(a0, _mm256_set1_pd(b->v[c * 4 + 0])));
         col = _mm256_add_pd(col, _mm256_mul_pd(a1, _mm256_set1_pd(b->v[c * 4 + 1])));
         col = _mm256_add_pd(col, _mm256_mul_pd(a2, _mm256_set1_pd(b->v[c * 4 + 2])));
         col = _mm256_add_pd(col, _mm256_mul_pd(a3, _mm256_set1_pd(b->v[c * 4 + 3])));
@@ -82,7 +84,9 @@ void mat4_mul_ptr_avx(matrix4 *res, const matrix4 *a, const matrix4 *b)
     const __m128 a2 = _mm_loadu_ps(&a->v[8]);
     const __m128 a3 = _mm_loadu_ps(&a->v[12]);
     for (int c = 0; c < 4; c++) {
-        __m128 col = _mm_mul_ps(a0, _mm_set1_ps(b->v[c * 4 + 0]));
+        /* Start from 0.0 so an all -0 product sum is +0, matching scalar. */
+        __m128 col = _mm_setzero_ps();
+        col = _mm_add_ps(col, _mm_mul_ps(a0, _mm_set1_ps(b->v[c * 4 + 0])));
         col = _mm_add_ps(col, _mm_mul_ps(a1, _mm_set1_ps(b->v[c * 4 + 1])));
         col = _mm_add_ps(col, _mm_mul_ps(a2, _mm_set1_ps(b->v[c * 4 + 2])));
         col = _mm_add_ps(col, _mm_mul_ps(a3, _mm_set1_ps(b->v[c * 4 + 3])));
