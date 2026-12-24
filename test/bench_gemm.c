@@ -135,6 +135,75 @@ BENCHMARK(vm_gemm_64x64, "iterations: 800 [gemm,64x64,packed,blocked]")
     free(C);
 }
 
+BENCHMARK(vm_gemm_256x256, "iterations: 40 [gemm,256x256,packed,nc-reuse]")
+{
+    vm_gemm_set_threads(1);
+    const int iterations = 40;
+    const int n = 256;
+    vm_float_t *A = vm_bench_gemm_alloc(n * n);
+    vm_float_t *B = vm_bench_gemm_alloc(n * n);
+    vm_float_t *C = vm_bench_gemm_alloc(n * n);
+    vm_bench_gemm_fill(A, n * n, 1);
+    vm_bench_gemm_fill(B, n * n, 2);
+    vm_bench_gemm_fill(C, n * n, 3);
+
+    for (int i = 0; i < iterations; ++i) {
+        vm_gemm(C, n, A, n, B, n, n, n, n,
+                VM_F(1.0), VM_F(0.0), false, false, VM_LAYOUT_COL_MAJOR);
+        A[0] = C[0];
+    }
+
+    free(A);
+    free(B);
+    free(C);
+}
+
+BENCHMARK(vm_gemm_512x512, "iterations: 8 [gemm,512x512,packed,nc-reuse]")
+{
+    vm_gemm_set_threads(1);
+    const int iterations = 8;
+    const int n = 512;
+    vm_float_t *A = vm_bench_gemm_alloc(n * n);
+    vm_float_t *B = vm_bench_gemm_alloc(n * n);
+    vm_float_t *C = vm_bench_gemm_alloc(n * n);
+    vm_bench_gemm_fill(A, n * n, 1);
+    vm_bench_gemm_fill(B, n * n, 2);
+    vm_bench_gemm_fill(C, n * n, 3);
+
+    for (int i = 0; i < iterations; ++i) {
+        vm_gemm(C, n, A, n, B, n, n, n, n,
+                VM_F(1.0), VM_F(0.0), false, false, VM_LAYOUT_COL_MAJOR);
+        A[0] = C[0];
+    }
+
+    free(A);
+    free(B);
+    free(C);
+}
+
+BENCHMARK(vm_gemm_slab_reuse, "iterations: 3 [gemm,8448x160x128,packed,slab-reuse]")
+{
+    vm_gemm_set_threads(1);
+    const int iterations = 3;
+    const int M = 8448, N = 160, K = 128;
+    vm_float_t *A = vm_bench_gemm_alloc(M * K);
+    vm_float_t *B = vm_bench_gemm_alloc(K * N);
+    vm_float_t *C = vm_bench_gemm_alloc(M * N);
+    vm_bench_gemm_fill(A, M * K, 1);
+    vm_bench_gemm_fill(B, K * N, 2);
+    vm_bench_gemm_fill(C, M * N, 3);
+
+    for (int i = 0; i < iterations; ++i) {
+        vm_gemm(C, M, A, M, B, K, M, N, K,
+                VM_F(1.0), VM_F(0.0), false, false, VM_LAYOUT_COL_MAJOR);
+        A[0] = C[0];
+    }
+
+    free(A);
+    free(B);
+    free(C);
+}
+
 BENCHMARK(vm_gemm_odd_packed, "iterations: 600 [gemm,65x67x63,packed,fringe]")
 {
     const int iterations = 600;

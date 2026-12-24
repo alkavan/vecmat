@@ -544,6 +544,8 @@
 #define vm_gemm_tile_register vm_gemm_tile_register64
 #define vm_gemm_tile_select vm_gemm_tile_select64
 #define vm_gemm_tile_shape vm_gemm_tile_shape64
+#define vm_gemm_blocking_set vm_gemm_blocking_set64
+#define vm_gemm_blocking_get vm_gemm_blocking_get64
 #define vm_im2col vm_im2col64
 #define mat2_identity mat2_identity64
 #define mat2_mul mat2_mul64
@@ -1756,6 +1758,8 @@
 #define vm_gemm_tile_register vm_gemm_tile_register32
 #define vm_gemm_tile_select vm_gemm_tile_select32
 #define vm_gemm_tile_shape vm_gemm_tile_shape32
+#define vm_gemm_blocking_set vm_gemm_blocking_set32
+#define vm_gemm_blocking_get vm_gemm_blocking_get32
 #define vm_im2col vm_im2col32
 #define mat2_identity mat2_identity32
 #define mat2_mul mat2_mul32

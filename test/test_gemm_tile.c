@@ -84,12 +84,40 @@ static void ukernel_6x2(vm_float_t *acc, const vm_float_t *Ap, const vm_float_t 
 TEST_CASE(vm_gemm_pack_reuse_matches_ref, "[gemm]")
 {
     vm_gemm_tile_select(0, 0);
-    /* N > NC and the KC slice of A fits in VM_GEMM_PACK_CACHE. */
+    REQUIRE(vm_gemm_blocking_set(0, 0, 0, 0) == 0);
+    /* N > NC and the KC slice of A fits in the default 4 MiB ceiling. */
     tile_check(160, 300, 200, VM_F(1.25), VM_F(0.5), false, false, VM_LAYOUT_ROW_MAJOR);
     tile_check(160, 300, 200, VM_F(-0.5), VM_F(1.0), true, false, VM_LAYOUT_COL_MAJOR);
     tile_check(96, 180, 40, VM_F(1.5), VM_F(-0.25), false, true, VM_LAYOUT_ROW_MAJOR);
-    /* Slice is larger than the 4 MiB ceiling, so A is packed per NC panel. */
+    /* Slice is larger than the 4 MiB ceiling, so each MC slab is reused. */
     tile_check(8448, 160, 128, VM_F(1.0), VM_F(0.25), false, false, VM_LAYOUT_ROW_MAJOR);
+}
+
+TEST_CASE(vm_gemm_blocking_set_matches_ref, "[gemm]")
+{
+    int mc = 0, nc = 0, kc = 0, pack_bytes = 0;
+
+    vm_gemm_tile_select(0, 0);
+    REQUIRE(vm_gemm_blocking_set(0, 0, 0, 0) == 0);
+    vm_gemm_blocking_get(&mc, &nc, &kc, &pack_bytes);
+    REQUIRE(mc == 128 && nc == 128 && kc == 128);
+    REQUIRE(pack_bytes == 4 * 1024 * 1024);
+
+    REQUIRE(vm_gemm_blocking_set(0, 64, 64, 1024) == -1);
+    REQUIRE(vm_gemm_blocking_set(64, 64, 64, 0) == -1);
+    REQUIRE(vm_gemm_blocking_set(4096, 64, 64, 1024) == -1);
+    vm_gemm_blocking_get(&mc, &nc, &kc, &pack_bytes);
+    REQUIRE(mc == 128 && nc == 128 && kc == 128);
+
+    REQUIRE(vm_gemm_blocking_set(64, 96, 48, 256 * 1024) == 0);
+    vm_gemm_blocking_get(&mc, &nc, &kc, &pack_bytes);
+    REQUIRE(mc == 64 && nc == 96 && kc == 48);
+    REQUIRE(pack_bytes == 256 * 1024);
+    tile_check(160, 300, 200, VM_F(1.25), VM_F(0.5), false, false, VM_LAYOUT_ROW_MAJOR);
+    tile_check(80, 200, 90, VM_F(-0.5), VM_F(1.0), true, false, VM_LAYOUT_COL_MAJOR);
+    tile_check(8448, 160, 128, VM_F(1.0), VM_F(0.25), false, false, VM_LAYOUT_ROW_MAJOR);
+
+    REQUIRE(vm_gemm_blocking_set(0, 0, 0, 0) == 0);
 }
 
 TEST_CASE(vm_gemm_tile_scalar_4x4, "[gemm]")

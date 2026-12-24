@@ -12,12 +12,14 @@ Row-major and column-major layouts.
 - `vm_gemm_batch` / `vm_gemm_strided_batch` (shared-`B` packs once)
 - `vm_im2col` unfolds an NCHW image into a GEMM-ready panel
 
-Packed ukernel, TLS pack workspace `MC=NC=KC=128`, persistent thread
-pool. When `N` spans more than one NC panel and one KC slice of packed A
-fits in 4 MiB, that slice is packed once and reused across those panels.
-One NC panel packs A with that panel. A larger slice is packed again for
-each NC panel.
-The 4 MiB ceiling is fixed. Per-CPU `MC`/`NC`/`KC` stay a vendor backend.
+Packed ukernel, TLS pack workspace, persistent thread pool. Default
+blocking is `MC=NC=KC=128` with a 4 MiB packed-A reuse ceiling.
+`vm_gemm_blocking_set` can change those four values; `(0, 0, 0, 0)`
+restores the defaults. When `N` spans more than one NC panel and one KC
+slice of packed A fits in the ceiling, that slice is packed once and
+reused across those panels. A larger slice reuses each MC slab across
+the NC panels. One NC panel packs A with that panel.
+Per-CPU `MC`/`NC`/`KC` and the reuse ceiling stay a vendor backend.
 The default tile is 8×8, and a registered backend keeps it. With no backend,
 AVX-512 uses 16×14 and AVX2 uses 12×8 when that kernel was compiled and that
 ISA is selected. `vm_gemm_tile_select` can force 8×8, the scalar 4×4 tile,

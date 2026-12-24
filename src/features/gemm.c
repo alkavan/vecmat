@@ -701,6 +701,42 @@ static gemm_tile_slot gemm_user_tiles[VM_GEMM_TILE_SLOTS];
 static int gemm_user_tile_n;
 static int gemm_pin_mr;
 static int gemm_pin_nr;
+static int gemm_mc = VM_GEMM_MC;
+static int gemm_nc = VM_GEMM_NC;
+static int gemm_kc = VM_GEMM_KC;
+static int gemm_pack_bytes = VM_GEMM_PACK_CACHE;
+
+/**
+ * @brief Active MC panel height.
+ */
+static int gemm_mc_now(void)
+{
+    return gemm_mc;
+}
+
+/**
+ * @brief Active NC panel width.
+ */
+static int gemm_nc_now(void)
+{
+    return gemm_nc;
+}
+
+/**
+ * @brief Active KC panel depth.
+ */
+static int gemm_kc_now(void)
+{
+    return gemm_kc;
+}
+
+/**
+ * @brief Active packed-A reuse ceiling in bytes.
+ */
+static int gemm_pack_bytes_now(void)
+{
+    return gemm_pack_bytes;
+}
 
 /**
  * @brief Find the micro-kernel registered for one tile shape.
@@ -864,6 +900,49 @@ void vm_gemm_tile_shape(int *mr, int *nr)
 
     if (nr) {
         *nr = tile.nr;
+    }
+}
+
+int vm_gemm_blocking_set(const int mc, const int nc, const int kc, const int pack_bytes)
+{
+    if (mc == 0 && nc == 0 && kc == 0 && pack_bytes == 0) {
+        gemm_mc = VM_GEMM_MC;
+        gemm_nc = VM_GEMM_NC;
+        gemm_kc = VM_GEMM_KC;
+        gemm_pack_bytes = VM_GEMM_PACK_CACHE;
+        return 0;
+    }
+
+    if (mc < 1 || nc < 1 || kc < 1 || pack_bytes < 1) {
+        return -1;
+    }
+    if (mc > VM_GEMM_BLOCK_MAX || nc > VM_GEMM_BLOCK_MAX || kc > VM_GEMM_BLOCK_MAX) {
+        return -1;
+    }
+    if (pack_bytes > VM_GEMM_PACK_CACHE_MAX) {
+        return -1;
+    }
+
+    gemm_mc = mc;
+    gemm_nc = nc;
+    gemm_kc = kc;
+    gemm_pack_bytes = pack_bytes;
+    return 0;
+}
+
+void vm_gemm_blocking_get(int *mc, int *nc, int *kc, int *pack_bytes)
+{
+    if (mc) {
+        *mc = gemm_mc_now();
+    }
+    if (nc) {
+        *nc = gemm_nc_now();
+    }
+    if (kc) {
+        *kc = gemm_kc_now();
+    }
+    if (pack_bytes) {
+        *pack_bytes = gemm_pack_bytes_now();
     }
 }
 
@@ -1214,17 +1293,18 @@ static void gemm_apply_packed(vm_float_t *C, const int ldc,
     }
 
     vm_float_t *Ap = NULL;
+    const int mc = gemm_mc_now();
     if (!Ap_slabs) {
         Ap = gemm_ws_fit(&vm_gemm_tls.Ap, &vm_gemm_tls.cap_a,
-                         gemm_pack_a_elems(gemm_min(VM_GEMM_MC, M), kb, tile.mr));
+                         gemm_pack_a_elems(gemm_min(mc, M), kb, tile.mr));
         if (!Ap) {
             return;
         }
     }
 
     const vm_float_t *slab = Ap_slabs;
-    for (int ic = 0; ic < M; ic += VM_GEMM_MC) {
-        const int ib = gemm_min(VM_GEMM_MC, M - ic);
+    for (int ic = 0; ic < M; ic += mc) {
+        const int ib = gemm_min(mc, M - ic);
         const vm_float_t *Ap_use;
         if (Ap_slabs) {
             Ap_use = slab;
@@ -1260,8 +1340,9 @@ static void gemm_apply_packed(vm_float_t *C, const int ldc,
  * @brief Core blocked GEMM with optional bias/ReLU epilogue.
  *
  * Packs B by NC×KC panels, then applies packed A×B tiles. When N spans more
- * than one NC panel and one KC slice of packed A fits in `VM_GEMM_PACK_CACHE`,
- * that slice is packed once and reused across the NC panels. The panel width
+ * than one NC panel and one KC slice of packed A fits in the pack-cache
+ * ceiling, that slice is packed once and reused across the NC panels. A
+ * larger slice reuses each MC slab across those panels. The panel width
  * is the active tile from `gemm_tile_now()`. On allocation failure falls
  * back to `vm_gemm_ref` (without epilogue). When the product is empty
  * (alpha==0 / missing inputs / K==0), scales C and still applies op.
@@ -1317,12 +1398,16 @@ static void gemm_ex_body(vm_float_t *C, const int ldc,
     const gemm_tile tile = gemm_tile_now();
     const int tile_n = tile.mr * tile.nr;
 
+    const int mc = gemm_mc_now();
+    const int nc = gemm_nc_now();
+    const int kc_blk = gemm_kc_now();
+
     /* One tile: pack once per K-panel, accumulate, store once. */
     if (M <= tile.mr && N <= tile.nr) {
         vm_float_t *Ap = gemm_ws_fit(&vm_gemm_tls.Ap, &vm_gemm_tls.cap_a,
-                                        gemm_pack_a_elems(M, gemm_min(VM_GEMM_KC, K), tile.mr));
+                                        gemm_pack_a_elems(M, gemm_min(kc_blk, K), tile.mr));
         vm_float_t *Bp = gemm_ws_fit(&vm_gemm_tls.Bp, &vm_gemm_tls.cap_b,
-                                        gemm_pack_b_elems(N, gemm_min(VM_GEMM_KC, K), tile.nr));
+                                        gemm_pack_b_elems(N, gemm_min(kc_blk, K), tile.nr));
 
         if (Ap && Bp) {
             vm_float_t acc[VM_GEMM_MR_MAX * VM_GEMM_NR_MAX];
@@ -1330,8 +1415,8 @@ static void gemm_ex_body(vm_float_t *C, const int ldc,
                 acc[t] = VM_F(0.0);
             }
 
-            for (int kc = 0; kc < K; kc += VM_GEMM_KC) {
-                const int kb = gemm_min(VM_GEMM_KC, K - kc);
+            for (int kc = 0; kc < K; kc += kc_blk) {
+                const int kb = gemm_min(kc_blk, K - kc);
                 gemm_pack_a(Ap, A, lda, 0, kc, M, kb, transA, layout, tile.mr);
                 gemm_pack_b(Bp, B, ldb, kc, 0, kb, N, transB, layout, tile.nr);
                 tile.ukernel(acc, Ap, Bp, kb);
@@ -1344,10 +1429,10 @@ static void gemm_ex_body(vm_float_t *C, const int ldc,
     }
 
     vm_float_t *Ap = gemm_ws_fit(&vm_gemm_tls.Ap, &vm_gemm_tls.cap_a,
-        gemm_pack_a_elems(gemm_min(VM_GEMM_MC, M), gemm_min(VM_GEMM_KC, K), tile.mr));
+        gemm_pack_a_elems(gemm_min(mc, M), gemm_min(kc_blk, K), tile.mr));
 
     vm_float_t *Bp = gemm_ws_fit(&vm_gemm_tls.Bp, &vm_gemm_tls.cap_b,
-        gemm_pack_b_elems(gemm_min(VM_GEMM_NC, N), gemm_min(VM_GEMM_KC, K), tile.nr));
+        gemm_pack_b_elems(gemm_min(nc, N), gemm_min(kc_blk, K), tile.nr));
 
     if (!Ap || !Bp) {
         vm_gemm_ref(C, ldc, A, lda, B, ldb, M, N, K, alpha, beta, transA, transB, layout);
@@ -1355,44 +1440,63 @@ static void gemm_ex_body(vm_float_t *C, const int ldc,
     }
 
     size_t a_slice = 0;
-    const int kb_span = gemm_min(VM_GEMM_KC, K);
-    for (int ic = 0; ic < M; ic += VM_GEMM_MC) {
-        a_slice += gemm_pack_a_elems(gemm_min(VM_GEMM_MC, M - ic), kb_span, tile.mr);
+    const int kb_span = gemm_min(kc_blk, K);
+    for (int ic = 0; ic < M; ic += mc) {
+        a_slice += gemm_pack_a_elems(gemm_min(mc, M - ic), kb_span, tile.mr);
     }
-    const int reuse_a = N > VM_GEMM_NC
-        && a_slice * sizeof(vm_float_t) <= (size_t)VM_GEMM_PACK_CACHE;
+    const int reuse_a = N > nc
+        && a_slice * sizeof(vm_float_t) <= (size_t)gemm_pack_bytes_now();
+    const int reuse_a_slab = N > nc && !reuse_a;
 
     /* One KC slice of A is packed once and reused across NC panels when the
-       slice fits in 4 MiB. Larger shapes keep the old loop. */
+       slice fits in the pack-cache ceiling. A larger slice reuses each MC
+       slab across those panels. One NC panel packs A with that panel. */
     if (reuse_a) {
         vm_float_t *Ap_all = gemm_ws_fit(&vm_gemm_tls.Ap, &vm_gemm_tls.cap_a, a_slice);
         if (!Ap_all) {
             vm_gemm_ref(C, ldc, A, lda, B, ldb, M, N, K, alpha, beta, transA, transB, layout);
             return;
         }
-        for (int kc = 0; kc < K; kc += VM_GEMM_KC) {
-            const int kb = gemm_min(VM_GEMM_KC, K - kc);
+        for (int kc = 0; kc < K; kc += kc_blk) {
+            const int kb = gemm_min(kc_blk, K - kc);
             const vm_float_t beta_panel = (kc == 0) ? beta : VM_F(1.0);
             const int last_k = (kc + kb >= K);
             vm_float_t *cursor = Ap_all;
-            for (int ic = 0; ic < M; ic += VM_GEMM_MC) {
-                const int ib = gemm_min(VM_GEMM_MC, M - ic);
+            for (int ic = 0; ic < M; ic += mc) {
+                const int ib = gemm_min(mc, M - ic);
                 gemm_pack_a(cursor, A, lda, ic, kc, ib, kb, transA, layout, tile.mr);
                 cursor += gemm_pack_a_elems(ib, kb, tile.mr);
             }
-            for (int jc = 0; jc < N; jc += VM_GEMM_NC) {
-                const int jb = gemm_min(VM_GEMM_NC, N - jc);
+            for (int jc = 0; jc < N; jc += nc) {
+                const int jb = gemm_min(nc, N - jc);
                 gemm_pack_b(Bp, B, ldb, kc, jc, kb, jb, transB, layout, tile.nr);
                 gemm_apply_packed(C, ldc, A, lda, Bp, M, jb, kb, 0, jc, kc,
                                      alpha, beta_panel, transA, layout,
                                      last_k, op, bias, tile, Ap_all);
             }
         }
+    } else if (reuse_a_slab) {
+        for (int kc = 0; kc < K; kc += kc_blk) {
+            const int kb = gemm_min(kc_blk, K - kc);
+            const vm_float_t beta_panel = (kc == 0) ? beta : VM_F(1.0);
+            const int last_k = (kc + kb >= K);
+            for (int ic = 0; ic < M; ic += mc) {
+                const int ib = gemm_min(mc, M - ic);
+                gemm_pack_a(Ap, A, lda, ic, kc, ib, kb, transA, layout, tile.mr);
+                for (int jc = 0; jc < N; jc += nc) {
+                    const int jb = gemm_min(nc, N - jc);
+                    gemm_pack_b(Bp, B, ldb, kc, jc, kb, jb, transB, layout, tile.nr);
+                    gemm_apply_packed(C, ldc, A, lda, Bp, ib, jb, kb, ic, jc, kc,
+                                         alpha, beta_panel, transA, layout,
+                                         last_k, op, bias, tile, Ap);
+                }
+            }
+        }
     } else {
-        for (int jc = 0; jc < N; jc += VM_GEMM_NC) {
-            const int jb = gemm_min(VM_GEMM_NC, N - jc);
-            for (int kc = 0; kc < K; kc += VM_GEMM_KC) {
-                const int kb = gemm_min(VM_GEMM_KC, K - kc);
+        for (int jc = 0; jc < N; jc += nc) {
+            const int jb = gemm_min(nc, N - jc);
+            for (int kc = 0; kc < K; kc += kc_blk) {
+                const int kb = gemm_min(kc_blk, K - kc);
                 const vm_float_t beta_panel = (kc == 0) ? beta : VM_F(1.0);
                 const int last_k = (kc + kb >= K);
                 gemm_pack_b(Bp, B, ldb, kc, jc, kb, jb, transB, layout, tile.nr);
@@ -1470,8 +1574,10 @@ static void gemm_batch_shared_b(vm_float_t * const *C, const int ldc,
     }
 
     const gemm_tile tile = gemm_tile_now();
-    const size_t nb = gemm_pack_b_elems(gemm_min(VM_GEMM_NC, N),
-                                        gemm_min(VM_GEMM_KC, K), tile.nr);
+    const int nc = gemm_nc_now();
+    const int kc_blk = gemm_kc_now();
+    const size_t nb = gemm_pack_b_elems(gemm_min(nc, N),
+                                        gemm_min(kc_blk, K), tile.nr);
 
     vm_float_t *Bp = (vm_float_t *)malloc(nb * sizeof(vm_float_t));
     if (!Bp) {
@@ -1482,10 +1588,10 @@ static void gemm_batch_shared_b(vm_float_t * const *C, const int ldc,
         return;
     }
 
-    for (int jc = 0; jc < N; jc += VM_GEMM_NC) {
-        const int jb = gemm_min(VM_GEMM_NC, N - jc);
-        for (int kc = 0; kc < K; kc += VM_GEMM_KC) {
-            const int kb = gemm_min(VM_GEMM_KC, K - kc);
+    for (int jc = 0; jc < N; jc += nc) {
+        const int jb = gemm_min(nc, N - jc);
+        for (int kc = 0; kc < K; kc += kc_blk) {
+            const int kb = gemm_min(kc_blk, K - kc);
             const vm_float_t beta_panel = (kc == 0) ? beta : VM_F(1.0);
             gemm_pack_b(Bp, B, ldb, kc, jc, kb, jb, transB, layout, tile.nr);
             for (int p = begin; p < end; ++p) {

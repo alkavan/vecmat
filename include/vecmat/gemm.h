@@ -221,6 +221,34 @@ VEC_API int vm_gemm_tile_select(int mr, int nr);
 VEC_API void vm_gemm_tile_shape(int *mr, int *nr);
 
 /**
+ * @brief Set the packed GEMM block sizes and A-pack reuse ceiling.
+ *
+ * `mc`, `nc`, and `kc` are the Goto panel edges. `pack_bytes` is the largest
+ * packed-A KC slice reused across NC panels. `(0, 0, 0, 0)` restores the
+ * defaults `128`, `128`, `128`, and 4 MiB. A registered vendor backend may
+ * call this with per-CPU constants. Core itself does not probe the cache.
+ *
+ * @param mc         Rows in one A panel. `0` with the other zeros restores defaults.
+ * @param nc         Columns in one B panel.
+ * @param kc         Inner-dimension panel width.
+ * @param pack_bytes Byte ceiling for packed-A reuse across NC panels.
+ *
+ * @return 0, or -1 when a value is out of range. A failed call leaves the
+ *         previous blocking in place.
+ */
+VEC_API int vm_gemm_blocking_set(int mc, int nc, int kc, int pack_bytes);
+
+/**
+ * @brief Write the packed GEMM block sizes and A-pack reuse ceiling.
+ *
+ * @param mc         Out: MC. May be NULL.
+ * @param nc         Out: NC. May be NULL.
+ * @param kc         Out: KC. May be NULL.
+ * @param pack_bytes Out: packed-A reuse ceiling in bytes. May be NULL.
+ */
+VEC_API void vm_gemm_blocking_get(int *mc, int *nc, int *kc, int *pack_bytes);
+
+/**
  * @brief NCHW im2col into a GEMM-ready panel.
  *
  * `img` is N×C×H×W packed as `((n*C+c)*H+y)*W+x`. Output has `C*kH*kW` rows
