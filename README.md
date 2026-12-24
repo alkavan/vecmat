@@ -210,6 +210,11 @@ tier: `vm_cpu_selected_features()` never returns it and `VECMAT_FORCE_ISA`
 has no `fma` value. A forced `avx2` or `avx512f` binds that tier without
 checking FMA, just as it does not check the ISA itself.
 
+**Strict math.** By default AVX2 / AVX-512 kernels use FMA; scalar does
+not. Last bits may differ. Set `-DVECMAT_STRICT_MATH=ON` for bit-identical
+results across all backends on the fixed-size kernels. See
+[Numerics extras](doc/numerics.md).
+
 **Supported means a green job with that label.** A native run counts.
 A qemu run counts only when the label says qemu. SVE and SVE2 stay
 compile-tested, so they are not supported. Force-ISA jobs run `scalar` on
@@ -388,6 +393,7 @@ Integer macros must match the linked library. `VECMAT_USE_F64` is per TU.
 | `VECMAT_RUNTIME_DISPATCH`                | ON, except MSVC                         | Build the ISA probes and the dispatched kernels. OFF leaves scalar bodies only.   |
 | `VECMAT_ENABLE_AVX` / `AVX2` / `AVX512F` | ON on x86-64                            | Compile that kernel set. Ignored off x86-64. See the ISA matrix.                  |
 | `VECMAT_ENABLE_NEON` / `SVE` / `SVE2`    | ON on AArch64                           | Compile that kernel set. SVE/SVE2 are ignored on MSVC. See the ISA matrix.        |
+| `VECMAT_STRICT_MATH`                     | OFF                                     | Dispatched mat4 / quat / lerp use mul+add so every backend matches scalar bits.   |
 | `VECMAT_MODULES`                         | empty                                   | Module paths such as `arm/fp16`, relative to `vendors/` or `VECMAT_MODULES_PATH`. |
 | `VECMAT_MODULES_PATH`                    | empty                                   | Extra roots when modules are not under `vendors/`.                                |
 | `VECMAT_ENABLE_FP16`                     | OFF                                     | IEEE binary16 and `vm_gemm_fp16f32`. See `doc/fp16.md`. Not a `vm_float_t` width. |

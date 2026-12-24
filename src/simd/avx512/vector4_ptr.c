@@ -110,7 +110,12 @@ void vec4_max_ptr_avx512(vector4 *res, const vector4 *a, const vector4 *b)
 void vec4_lerp_ptr_avx512(vector4 *res, const vector4 *a, const vector4 *b, const vm_float_t t)
 {
     const __m256d va = load4(a);
-    store4(res, _mm256_fmadd_pd(_mm256_set1_pd(t), _mm256_sub_pd(load4(b), va), va));
+    const __m256d d = _mm256_sub_pd(load4(b), va);
+#if defined(VECMAT_STRICT_MATH)
+    store4(res, _mm256_add_pd(va, _mm256_mul_pd(_mm256_set1_pd(t), d)));
+#else
+    store4(res, _mm256_fmadd_pd(_mm256_set1_pd(t), d, va));
+#endif
 }
 
 void vec4_clamp_ptr_avx512(vector4 *res, const vector4 *v,
@@ -200,11 +205,20 @@ void quat_mul_ptr_avx512(quaternion *res, const quaternion *a, const quaternion 
     const double by = _mm_cvtsd_f64(_mm_unpackhi_pd(b_lo, b_lo));
     const double bz = _mm_cvtsd_f64(b_hi);
     const double bw = _mm_cvtsd_f64(_mm_unpackhi_pd(b_hi, b_hi));
+#if defined(VECMAT_STRICT_MATH)
+    /* Same left-associative mul+add as quat_mul_ptr_scalar. */
+    _mm256_storeu_pd(res->v, _mm256_setr_pd(
+        aw * bx + ax * bw + ay * bz - az * by,
+        aw * by - ax * bz + ay * bw + az * bx,
+        aw * bz + ax * by - ay * bx + az * bw,
+        aw * bw - ax * bx - ay * by - az * bz));
+#else
     _mm256_storeu_pd(res->v, _mm256_setr_pd(
         fma(aw, bx, fma(ax, bw, fma(ay, bz, -az * by))),
         fma(aw, by, fma(-ax, bz, fma(ay, bw, az * bx))),
         fma(aw, bz, fma(ax, by, fma(-ay, bx, az * bw))),
         fma(aw, bw, fma(-ax, bx, fma(-ay, by, -az * bz)))));
+#endif
 }
 
 void quat_normalize_ptr_avx512(quaternion *res, const quaternion *q)
@@ -307,7 +321,12 @@ void vec4_max_ptr_avx512(vector4 *res, const vector4 *a, const vector4 *b)
 void vec4_lerp_ptr_avx512(vector4 *res, const vector4 *a, const vector4 *b, const vm_float_t t)
 {
     const __m128 va = load4(a);
-    store4(res, _mm_fmadd_ps(_mm_set1_ps(t), _mm_sub_ps(load4(b), va), va));
+    const __m128 d = _mm_sub_ps(load4(b), va);
+#if defined(VECMAT_STRICT_MATH)
+    store4(res, _mm_add_ps(va, _mm_mul_ps(_mm_set1_ps(t), d)));
+#else
+    store4(res, _mm_fmadd_ps(_mm_set1_ps(t), d, va));
+#endif
 }
 
 void vec4_clamp_ptr_avx512(vector4 *res, const vector4 *v, const vector4 *min, const vector4 *max)
@@ -394,7 +413,15 @@ static inline __m128 quat_mul_f32(__m128 a, __m128 b)
     const __m128 t3 = _mm_xor_ps(_mm_shuffle_ps(b, b, _MM_SHUFFLE(2, 3, 0, 1)),
                                  _mm_set_ps(-0.0f, 0.0f, 0.0f, -0.0f));
 
+#if defined(VECMAT_STRICT_MATH)
+    __m128 r = _mm_mul_ps(aw, b);
+    r = _mm_add_ps(r, _mm_mul_ps(ax, t1));
+    r = _mm_add_ps(r, _mm_mul_ps(ay, t2));
+    r = _mm_add_ps(r, _mm_mul_ps(az, t3));
+    return r;
+#else
     return _mm_fmadd_ps(az, t3, _mm_fmadd_ps(ay, t2, _mm_fmadd_ps(ax, t1, _mm_mul_ps(aw, b))));
+#endif
 }
 
 void quat_mul_ptr_avx512(quaternion *res, const quaternion *a, const quaternion *b)

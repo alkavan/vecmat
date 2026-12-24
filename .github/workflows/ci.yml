@@ -334,6 +334,82 @@ jobs:
             -DVECMAT_ENABLE_SVE2=ON
           cmake --build build-sve --parallel --target vecmat_static
 
+  strict-math:
+    name: strict-math-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install Linux packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build cmake build-essential
+
+      - name: Configure, build, and test
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DVECMAT_FLOAT_ABI=BOTH \
+            -DVECMAT_BUILD_TESTS=ON \
+            -DVECMAT_INSTALL=OFF \
+            -DVECMAT_RUNTIME_DISPATCH=ON \
+            -DVECMAT_STRICT_MATH=ON
+          cmake --build build --parallel --target vecmat_tests
+          ./build/test/vecmat_tests
+          cmake -S . -B build-f64 -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DVECMAT_FLOAT_ABI=BOTH \
+            -DVECMAT_USE_F64=ON \
+            -DVECMAT_BUILD_TESTS=ON \
+            -DVECMAT_INSTALL=OFF \
+            -DVECMAT_RUNTIME_DISPATCH=ON \
+            -DVECMAT_STRICT_MATH=ON
+          cmake --build build-f64 --parallel --target vecmat_tests
+          ./build-f64/test/vecmat_tests
+
+  # GCC with -std=c11 does not fuse these multiply-adds. Clang on AArch64 does,
+  # so this job checks that strict mode keeps the scalar results unfused.
+  strict-math-clang:
+    name: strict-math-clang-aarch64
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install Linux packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build cmake clang
+
+      - name: Configure, build, and test
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=clang \
+            -DVECMAT_FLOAT_ABI=BOTH \
+            -DVECMAT_BUILD_TESTS=ON \
+            -DVECMAT_INSTALL=OFF \
+            -DVECMAT_RUNTIME_DISPATCH=ON \
+            -DVECMAT_STRICT_MATH=ON
+          cmake --build build --parallel --target vecmat_tests
+          ./build/test/vecmat_tests
+          cmake -S . -B build-f64 -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=clang \
+            -DVECMAT_FLOAT_ABI=BOTH \
+            -DVECMAT_USE_F64=ON \
+            -DVECMAT_BUILD_TESTS=ON \
+            -DVECMAT_INSTALL=OFF \
+            -DVECMAT_RUNTIME_DISPATCH=ON \
+            -DVECMAT_STRICT_MATH=ON
+          cmake --build build-f64 --parallel --target vecmat_tests
+          ./build-f64/test/vecmat_tests
+
   release:
     name: Release ${{ github.ref_name }}
     needs: build
