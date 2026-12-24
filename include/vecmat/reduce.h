@@ -36,9 +36,10 @@ VEC_API vm_float_t vm_sum_compensated(const vm_float_t *x, int n);
 /**
  * @brief Uncompensated dot product of `a` and `b`.
  *
- * Each product is formed in `vm_float_t` and added in order. `a` may
- * exactly alias `b`. `n <= 0` or a null pointer returns `+0` and does not
- * read. `vm_dot_compensated` is the Neumaier path. Small `vec2` / `vec3` /
+ * Each product is formed in `vm_float_t`. SIMD may add those products in a
+ * different order from the scalar loop. `a` may exactly alias `b`.
+ * `n <= 0` or a null pointer returns `+0` and does not read.
+ * `vm_dot_compensated` is the Neumaier path. Small `vec2` / `vec3` /
  * `vec4` dots stay on those types.
  *
  * @param a Left input; length `n`. Ignored when `n <= 0`.

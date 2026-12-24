@@ -9,6 +9,13 @@
 #pragma STDC FP_CONTRACT OFF
 #endif
 
+#if defined(VECMAT_ENABLE_AVX2)
+vm_float_t vm_dot_avx2(const vm_float_t *a, const vm_float_t *b, int n);
+#endif
+#if defined(VECMAT_ENABLE_NEON)
+vm_float_t vm_dot_neon(const vm_float_t *a, const vm_float_t *b, int n);
+#endif
+
 /**
  * @brief One Neumaier step. `t` is stored so the lost low part survives optimization.
  */
@@ -44,6 +51,17 @@ vm_float_t vm_dot(const vm_float_t *a, const vm_float_t *b, const int n)
     if (n <= 0 || !a || !b) {
         return VM_F(0.0);
     }
+
+#if defined(VECMAT_ENABLE_AVX2)
+    if (vm_cpu_has(VM_LEVEL_AVX2)) {
+        return vm_dot_avx2(a, b, n);
+    }
+#endif
+#if defined(VECMAT_ENABLE_NEON)
+    if (vm_cpu_has(VM_LEVEL_NEON)) {
+        return vm_dot_neon(a, b, n);
+    }
+#endif
 
     vm_float_t sum = VM_F(0.0);
     for (int i = 0; i < n; ++i) {
