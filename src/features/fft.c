@@ -112,14 +112,12 @@ static int fft_next_pow2(const int x)
  */
 static int fft_bluestein_m(const int n)
 {
-    int need;
-    int m;
-
     if (n < 1 || n > (INT_MAX / 2)) {
         return 0;
     }
-    need = 2 * n - 1;
-    m = fft_next_pow2(need);
+
+    const int need = 2 * n - 1;
+    const int m = fft_next_pow2(need);
     if (m < 1 || m > (INT_MAX / 2)) {
         return 0;
     }
@@ -128,12 +126,11 @@ static int fft_bluestein_m(const int n)
 
 int vm_fft_work_len(const int n)
 {
-    int m;
-
     if (n < 1 || fft_pow2(n)) {
         return 0;
     }
-    m = fft_bluestein_m(n);
+
+    const int m = fft_bluestein_m(n);
     if (m < 1) {
         return 0;
     }
@@ -156,10 +153,10 @@ static void fft_chirp(const int j, const int n, const vm_float_t sign,
 
 static void fft_mul(const vm_float_t ar, const vm_float_t ai,
                     const vm_float_t br, const vm_float_t bi,
-                    vm_float_t *outr, vm_float_t *outi)
+                    vm_float_t *out_r, vm_float_t *out_i)
 {
-    *outr = ar * br - ai * bi;
-    *outi = ar * bi + ai * br;
+    *out_r = ar * br - ai * bi;
+    *out_i = ar * bi + ai * br;
 }
 
 /*
@@ -183,6 +180,7 @@ static void fft_bluestein(vm_float_t *re, vm_float_t *im, const int n,
         fft_chirp(j, n, sign, &cr, &ci);
         fft_mul(re[j], im[j], cr, ci, &a_re[j], &a_im[j]);
     }
+
     for (int j = n; j < m; ++j) {
         a_re[j] = VM_F(0.0);
         a_im[j] = VM_F(0.0);
@@ -192,6 +190,7 @@ static void fft_bluestein(vm_float_t *re, vm_float_t *im, const int n,
         b_re[j] = VM_F(0.0);
         b_im[j] = VM_F(0.0);
     }
+
     for (int k = 0; k < n; ++k) {
         vm_float_t cr;
         vm_float_t ci;
@@ -228,15 +227,15 @@ static bool fft_any_ready(const vm_float_t *re, const vm_float_t *im, const int 
                           const vm_float_t *work_re, const vm_float_t *work_im,
                           const int work_n)
 {
-    int need;
-
     if (!re || !im || n < 1) {
         return false;
     }
+
     if (fft_pow2(n)) {
         return true;
     }
-    need = vm_fft_work_len(n);
+
+    const int need = vm_fft_work_len(n);
     return need > 0 && work_re && work_im && work_n >= need;
 }
 
