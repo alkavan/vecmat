@@ -13,14 +13,6 @@
 #include <arm_neon.h>
 #include <vecmat.h>
 
-#if !defined(_MSC_VER)
-#pragma STDC FP_CONTRACT OFF
-#endif
-
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC optimize("fp-contract=off")
-#endif
-
 #if defined(VECMAT_USE_F64)
 #define MAC_LANES 2
 typedef float64x2_t mac_vec;

@@ -9,13 +9,6 @@
 #include "unitest.h"
 
 /* Local reference is the unfused scalar loop. */
-#if !defined(_MSC_VER)
-#pragma STDC FP_CONTRACT OFF
-#endif
-
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC optimize("fp-contract=off")
-#endif
 
 static int same_bytes(const void *a, const void *b, const size_t n)
 {

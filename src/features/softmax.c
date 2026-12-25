@@ -5,10 +5,6 @@
 #include <math.h>
 #include <vecmat.h>
 
-#if !defined(_MSC_VER)
-#pragma STDC FP_CONTRACT OFF
-#endif
-
 /**
  * @brief One row. `used` is the unmasked prefix; the tail is written as +0.
  *

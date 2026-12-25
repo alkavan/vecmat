@@ -586,6 +586,42 @@ function(vecmat_add_float_objects name bits extra_private_defs)
                     PROPERTIES COMPILE_OPTIONS "-march=armv8-a+sve2")
         endif()
     endif()
+    # These kernels promise unfused multiply-add in every build, including
+    # the default fast-math library. GCC ignores #pragma STDC FP_CONTRACT.
+    if(NOT MSVC)
+        set(_vecmat_unfused_sources
+                src/features/array.c
+                src/features/fft.c
+                src/features/mac.c
+                src/features/periodic.c
+                src/features/random.c
+                src/features/reduce.c
+                src/features/rmsnorm.c
+                src/features/soa3.c
+                src/features/softmax.c
+                src/simd/avx2/array.c
+                src/simd/avx2/mac.c
+                src/simd/avx2/soa3.c
+                src/simd/avx512/mac.c
+                src/simd/neon/array.c
+                src/simd/neon/mac.c
+                src/simd/neon/soa3.c
+                src/simd/sve/mac.c)
+        foreach(_src IN LISTS _vecmat_unfused_sources)
+            get_source_file_property(_opts ${_src} TARGET_DIRECTORY ${name} COMPILE_OPTIONS)
+            if(NOT _opts OR _opts STREQUAL "NOTFOUND")
+                set(_opts "-ffp-contract=off")
+            elseif(NOT "-ffp-contract=off" IN_LIST _opts)
+                list(APPEND _opts "-ffp-contract=off")
+            endif()
+            set_source_files_properties(${_src}
+                    TARGET_DIRECTORY ${name}
+                    PROPERTIES COMPILE_OPTIONS "${_opts}")
+        endforeach()
+        unset(_vecmat_unfused_sources)
+        unset(_opts)
+        unset(_src)
+    endif()
     foreach(_vecmat_hook IN LISTS VECMAT_MODULE_HOOKS)
         cmake_language(CALL ${_vecmat_hook} ${name})
     endforeach()

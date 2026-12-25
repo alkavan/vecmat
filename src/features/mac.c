@@ -4,16 +4,6 @@
 
 #include <vecmat.h>
 
-#if !defined(_MSC_VER)
-#pragma STDC FP_CONTRACT OFF
-#endif
-
-/* GCC ignores the STDC pragma; keep the scalar reference unfused so it
- * matches the SIMD paths bit for bit (AArch64 has scalar fma). */
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC optimize("fp-contract=off")
-#endif
-
 #include "features/mac_stencil.h"
 
 /* The AVX2 and AVX-512 kernels check the plain ISA bit, not the FMA level:

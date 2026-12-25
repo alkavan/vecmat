@@ -6,10 +6,6 @@
 #include <string.h>
 #include <vecmat.h>
 
-#if defined(__clang__)
-#pragma STDC FP_CONTRACT OFF
-#endif
-
 /*
  * Splitmix64 (Vigna): state += 0x9E3779B97F4A7C15, then the two multiplies.
  * Uniforms take the top 53 bits, set the low bit, and scale by 2^-53.
