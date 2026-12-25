@@ -5,6 +5,7 @@
 #include <arm_neon.h>
 #include <string.h>
 #include <vecmat.h>
+#include "simd/poszero.h"
 
 #if defined(VECMAT_USE_F64)
 
@@ -21,8 +22,8 @@ void mat4_mul_ptr_neon(matrix4 *res, const matrix4 *a, const matrix4 *b)
     const float64x2_t a3h = vld1q_f64(&a->v[14]);
     for (int c = 0; c < 4; c++) {
         /* Start from 0.0 so an all -0 product sum is +0, matching scalar. */
-        float64x2_t col_l = vdupq_n_f64(0.0);
-        float64x2_t col_h = vdupq_n_f64(0.0);
+        float64x2_t col_l = vdupq_n_f64(vm_poszero_f64());
+        float64x2_t col_h = vdupq_n_f64(vm_poszero_f64());
         col_l = vaddq_f64(col_l, vmulq_n_f64(a0l, b->v[c * 4 + 0]));
         col_h = vaddq_f64(col_h, vmulq_n_f64(a0h, b->v[c * 4 + 0]));
         col_l = vfmaq_n_f64(col_l, a1l, b->v[c * 4 + 1]);
@@ -113,7 +114,7 @@ void mat4_mul_ptr_neon(matrix4 *res, const matrix4 *a, const matrix4 *b)
     const float32x4_t a3 = vld1q_f32(&a->v[12]);
     for (int c = 0; c < 4; c++) {
         /* Start from 0.0 so an all -0 product sum is +0, matching scalar. */
-        float32x4_t col = vdupq_n_f32(0.0f);
+        float32x4_t col = vdupq_n_f32(vm_poszero_f32());
         col = vaddq_f32(col, vmulq_n_f32(a0, b->v[c * 4 + 0]));
         col = vfmaq_n_f32(col, a1, b->v[c * 4 + 1]);
         col = vfmaq_n_f32(col, a2, b->v[c * 4 + 2]);

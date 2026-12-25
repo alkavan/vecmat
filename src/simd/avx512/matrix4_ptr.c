@@ -5,6 +5,7 @@
 #include <immintrin.h>
 #include <string.h>
 #include <vecmat.h>
+#include "simd/poszero.h"
 
 #if defined(VECMAT_USE_F64)
 
@@ -31,7 +32,7 @@ void mat4_mul_ptr_avx512(matrix4 *res, const matrix4 *a, const matrix4 *b)
     /* C.col[j] and C.col[j+1] packed in one ZMM. */
     for (int c = 0; c < 4; c += 2) {
         /* Start from 0.0 so an all -0 product sum is +0, matching scalar. */
-        __m512d acc = _mm512_setzero_pd();
+        __m512d acc = _mm512_set1_pd(vm_poszero_f64());
         acc = _mm512_add_pd(acc, _mm512_mul_pd(a0, avx512_dup2(b->v[c * 4 + 0], b->v[(c + 1) * 4 + 0])));
         acc = _mm512_fmadd_pd(a1, avx512_dup2(b->v[c * 4 + 1], b->v[(c + 1) * 4 + 1]), acc);
         acc = _mm512_fmadd_pd(a2, avx512_dup2(b->v[c * 4 + 2], b->v[(c + 1) * 4 + 2]), acc);
@@ -88,7 +89,7 @@ void mat4_mul_ptr_avx512(matrix4 *res, const matrix4 *a, const matrix4 *b)
 
     /* C.col[j] += A.col[k] * B[k,j]  for k = 0..3, all four columns at once.
      * Start from 0.0 so an all -0 product sum is +0, matching scalar. */
-    __m512 acc = _mm512_setzero_ps();
+    __m512 acc = _mm512_set1_ps(vm_poszero_f32());
     acc = _mm512_add_ps(acc, _mm512_mul_ps(
         _mm512_permutexvar_ps(_mm512_setr_epi32(
             0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3), A),
