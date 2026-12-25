@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include <vecmat.h>
+#include "features/cpu.h"
 
 void mat3_identity_ptr(matrix3 *res)
 {
@@ -156,7 +157,14 @@ void mat3_normal_ptr(matrix3 *res, const matrix3 *m)
     mat3_transpose_ptr(res, &inv);
 }
 
-void mat3_mul_vec3_ptr(vector3 *res, const matrix3 *m, const vector3 *v)
+/**
+ * @brief Multiplies a 3x3 matrix by a `vector3`.
+ *
+ * @param res Pointer to result `vector3`.
+ * @param m Pointer to the matrix3 operand.
+ * @param v Pointer to the vector3 operand.
+ */
+VECMAT_SCALAR_API void mat3_mul_vec3_ptr_scalar(vector3 *res, const matrix3 *m, const vector3 *v)
 {
     const vm_float_t x = v->x;
     const vm_float_t y = v->y;
@@ -172,4 +180,14 @@ void mat3_mul_vec2_ptr(vector2 *res, const matrix3 *m, const vector2 *v)
     const vm_float_t y = v->y;
     res->x = m->m11 * x + m->m12 * y + m->m13;
     res->y = m->m21 * x + m->m22 * y + m->m23;
+}
+
+void mat3_mul_vec3_ptr(vector3 *res, const matrix3 *m, const vector3 *v)
+{
+#ifdef VECMAT_RUNTIME_DISPATCH
+    vm_cpu_init();
+    mat3_mul_vec3_ptr_(res, m, v);
+#else
+    mat3_mul_vec3_ptr_scalar(res, m, v);
+#endif
 }

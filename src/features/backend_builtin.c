@@ -38,7 +38,8 @@ static const vm_backend_ops vm_neon_ops = {
     mat4_mul_vec3_ptr_neon,
     quat_mul_ptr_neon,
     quat_normalize_ptr_neon,
-    vm_gemm_ukernel_neon
+    vm_gemm_ukernel_neon,
+    mat3_mul_vec3_ptr_neon
 };
 #endif
 
@@ -73,7 +74,8 @@ static const vm_backend_ops vm_sve_ops = {
     mat4_mul_vec3_ptr_sve,
     quat_mul_ptr_sve,
     quat_normalize_ptr_sve,
-    vm_gemm_ukernel_sve
+    vm_gemm_ukernel_sve,
+    mat3_mul_vec3_ptr_sve
 };
 #endif
 
@@ -108,7 +110,8 @@ static const vm_backend_ops vm_sve2_ops = {
     mat4_mul_vec3_ptr_sve2,
     quat_mul_ptr_sve2,
     quat_normalize_ptr_sve2,
-    vm_gemm_ukernel_sve2
+    vm_gemm_ukernel_sve2,
+    mat3_mul_vec3_ptr_sve2
 };
 #endif
 

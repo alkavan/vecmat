@@ -77,7 +77,9 @@
       (quaternion *res, const quaternion *q), (res, q))                                      \
     X(vm_gemm_ukernel,                                                                       \
       (vm_float_t *acc, const vm_float_t *Ap, const vm_float_t *Bp, int K),                  \
-      (acc, Ap, Bp, K))
+      (acc, Ap, Bp, K))                                                                      \
+    X(mat3_mul_vec3_ptr,                                                                     \
+      (vector3 *res, const matrix3 *m, const vector3 *v), (res, m, v))
 
 /**
  * @brief Function table for a registered backend.

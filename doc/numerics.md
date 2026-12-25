@@ -8,8 +8,8 @@ does that for this build's tests and benchmarks; it does not drop `name32`.
 By default AVX2 / AVX-512 / NEON / SVE kernels use FMA; scalar does not.
 Last bits may differ. Set `-DVECMAT_STRICT_MATH=ON` for bit-identical
 results across all backends on the fixed-size kernels (`mat2` / `mat3` /
-`mat4` multiply, `mat4_mul_vec*`, `quat_mul`, `vec4_lerp`). The same flag
-also compiles the library with contraction off, so operations such as
+`mat4` multiply, `mat3_mul_vec3`, `mat4_mul_vec*`, `quat_mul`, `vec4_lerp`).
+The same flag also compiles the library with contraction off, so operations such as
 `vec3_cross`, `vec3_dot`, and `mat4_determinant` stay unfused on AArch64. The flag is
 compile-time only. Fast FMA remains the default. Larger GEMM, reductions,
 and solvers stay best-effort even in strict mode: accumulation order and
