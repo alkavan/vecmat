@@ -66,6 +66,14 @@ endif()
 if(VECMAT_USE_F64)
     target_compile_definitions(vecmat_tests PRIVATE VECMAT_USE_F64)
 endif()
+# References in these tests use the same unfused order as the library.
+if(NOT MSVC)
+    set_source_files_properties(
+            test_mac.c
+            test_soa3.c
+            test_strict_math.c
+            PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+endif()
 
 if(MSVC)
     target_link_libraries(vecmat_tests PRIVATE vecmat_static)

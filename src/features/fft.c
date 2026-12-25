@@ -7,10 +7,6 @@
 #include <stdint.h>
 #include <vecmat.h>
 
-#if !defined(_MSC_VER)
-#pragma STDC FP_CONTRACT OFF
-#endif
-
 static bool fft_pow2(const int n)
 {
     return n >= 1 && (n & (n - 1)) == 0;

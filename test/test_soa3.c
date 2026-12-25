@@ -10,13 +10,6 @@
 #include "unitest.h"
 
 /* The local reference uses the library's unfused order. */
-#if !defined(_MSC_VER)
-#pragma STDC FP_CONTRACT OFF
-#endif
-
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC optimize("fp-contract=off")
-#endif
 
 #ifdef VECMAT_USE_F64
 #define MACH_EPS DBL_EPSILON

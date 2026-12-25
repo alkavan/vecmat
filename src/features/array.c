@@ -5,10 +5,6 @@
 #include <math.h>
 #include <vecmat.h>
 
-#if !defined(_MSC_VER)
-#pragma STDC FP_CONTRACT OFF
-#endif
-
 #if defined(VECMAT_ENABLE_AVX2)
 void vm_array_add_avx2(vm_float_t *res, const vm_float_t *a, const vm_float_t *b, int n);
 void vm_array_sub_avx2(vm_float_t *res, const vm_float_t *a, const vm_float_t *b, int n);

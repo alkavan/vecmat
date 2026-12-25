@@ -5,10 +5,6 @@
 #include <math.h>
 #include <vecmat.h>
 
-#if !defined(_MSC_VER)
-#pragma STDC FP_CONTRACT OFF
-#endif
-
 /**
  * @brief True when every axis length is finite and positive.
  */

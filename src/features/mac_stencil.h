@@ -8,7 +8,7 @@
  *
  * Shared by the scalar sweeps and the SIMD tails. One association, unfused,
  * so a vector lane matches this reference bit for bit. The including TU
- * turns contraction off before this header.
+ * is compiled with contraction off.
  */
 
 #ifndef VECMAT_FEATURES_MAC_STENCIL_H

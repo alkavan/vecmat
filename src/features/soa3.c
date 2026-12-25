@@ -4,16 +4,6 @@
 
 #include <vecmat.h>
 
-#if !defined(_MSC_VER)
-#pragma STDC FP_CONTRACT OFF
-#endif
-
-/* GCC ignores the STDC pragma; keep the scalar reference unfused so it
- * matches the SIMD paths bit for bit (AArch64 has scalar fma). */
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC optimize("fp-contract=off")
-#endif
-
 /* The AVX2 kernels check plain VM_CPU_AVX2, not VM_LEVEL_AVX2: their TU is
  * built with -mfma but disables contraction and uses no fma intrinsics, so
  * it emits no FMA instructions. Use VM_LEVEL_AVX2 if that ever changes. */

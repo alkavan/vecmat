@@ -33,15 +33,6 @@ typedef __m256 vec_t;
 #define vmul(a, b)   _mm256_mul_ps((a), (b))
 #endif
 
-/* Never fuse the separate multiply and add; GCC ignores the STDC pragma. */
-#if !defined(_MSC_VER)
-#pragma STDC FP_CONTRACT OFF
-#endif
-
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC optimize("fp-contract=off")
-#endif
-
 void vm_soa3_dot_avx2(vm_float_t *res, const vm_csoa3 a, const vm_csoa3 b, const int n)
 {
     int i = 0;

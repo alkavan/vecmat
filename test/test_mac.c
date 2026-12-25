@@ -7,14 +7,6 @@
 #include <string.h>
 #include <vecmat.h>
 
-#if !defined(_MSC_VER)
-#pragma STDC FP_CONTRACT OFF
-#endif
-
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC optimize("fp-contract=off")
-#endif
-
 #include "unitest.h"
 
 /* Scalar reference, local to this file. The library call may take the SIMD path. */
