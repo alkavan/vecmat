@@ -110,6 +110,18 @@ void vm_axpy_neon(vm_float_t *y, const vm_float_t alpha, const vm_float_t *x, co
     }
 }
 
+void vm_scal_neon(vm_float_t *x, const vm_float_t alpha, const int n)
+{
+    const vec_t scale = vset1(alpha);
+    int i = 0;
+    for (; i + LANES <= n; i += LANES) {
+        vstore(x + i, vmul(vload(x + i), scale));
+    }
+    for (; i < n; ++i) {
+        x[i] *= alpha;
+    }
+}
+
 static vm_float_t hsum(const vec_t v)
 {
 #if defined(VECMAT_USE_F64)

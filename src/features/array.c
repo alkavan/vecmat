@@ -17,6 +17,7 @@ void vm_array_div_avx2(vm_float_t *res, const vm_float_t *a, const vm_float_t *b
 void vm_array_fma_avx2(vm_float_t *res, const vm_float_t *a, const vm_float_t *b,
                        const vm_float_t *c, int n);
 void vm_axpy_avx2(vm_float_t *y, vm_float_t alpha, const vm_float_t *x, int n);
+void vm_scal_avx2(vm_float_t *x, vm_float_t alpha, int n);
 void vm_rsqrt_array_avx2(vm_float_t *res, const vm_float_t *x, int n);
 vm_float_t vm_asum_avx2(const vm_float_t *x, int n);
 int vm_nrm2_try_avx2(const vm_float_t *x, int n, vm_float_t *out);
@@ -30,6 +31,7 @@ void vm_array_div_neon(vm_float_t *res, const vm_float_t *a, const vm_float_t *b
 void vm_array_fma_neon(vm_float_t *res, const vm_float_t *a, const vm_float_t *b,
                        const vm_float_t *c, int n);
 void vm_axpy_neon(vm_float_t *y, vm_float_t alpha, const vm_float_t *x, int n);
+void vm_scal_neon(vm_float_t *x, vm_float_t alpha, int n);
 void vm_rsqrt_array_neon(vm_float_t *res, const vm_float_t *x, int n);
 vm_float_t vm_asum_neon(const vm_float_t *x, int n);
 int vm_nrm2_try_neon(const vm_float_t *x, int n, vm_float_t *out);
@@ -182,7 +184,18 @@ void vm_scal(vm_float_t *x, const vm_float_t alpha, const int n)
     if (n <= 0 || !x) {
         return;
     }
-
+#if defined(VECMAT_ENABLE_AVX2)
+    if (vm_cpu_has(VM_LEVEL_AVX2)) {
+        vm_scal_avx2(x, alpha, n);
+        return;
+    }
+#endif
+#if defined(VECMAT_ENABLE_NEON)
+    if (vm_cpu_has(VM_LEVEL_NEON)) {
+        vm_scal_neon(x, alpha, n);
+        return;
+    }
+#endif
     for (int i = 0; i < n; ++i) {
         x[i] *= alpha;
     }

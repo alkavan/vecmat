@@ -155,6 +155,32 @@ TEST_CASE(array_scal_copy_iamax, "[array]") {
     vm_copy(NULL, NULL, -1);
     REQUIRE(vm_iamax(NULL, 0) == -1);
     REQUIRE(vm_iamax(NULL, -3) == -1);
+
+    /* SIMD width plus a scalar tail. `alpha == 1` still writes. */
+    vm_float_t wide[17];
+    vm_float_t ones[17];
+    for (int i = 0; i < 17; ++i) {
+        wide[i] = VM_F(0.5) * (vm_float_t)(i - 8);
+        ones[i] = wide[i];
+    }
+    vm_scal(wide, VM_F(-2.0), 17);
+    for (int i = 0; i < 17; ++i) {
+        REQUIRE(VECMAT_EQ(wide[i], VM_F(-1.0) * (vm_float_t)(i - 8), EPSILON));
+    }
+    vm_scal(ones, VM_F(1.0), 17);
+    for (int i = 0; i < 17; ++i) {
+        REQUIRE(ones[i] == VM_F(0.5) * (vm_float_t)(i - 8));
+    }
+
+    vm_float_t zeros[9] = {
+        VM_F(0.0), -VM_F(0.0), VM_F(1.0), -VM_F(1.0), VM_F(0.0),
+        -VM_F(0.0), VM_F(2.0), -VM_F(2.0), VM_F(0.0)
+    };
+    vm_scal(zeros, VM_F(-1.0), 9);
+    REQUIRE(zeros[0] == VM_F(0.0) && signbit(zeros[0]));
+    REQUIRE(zeros[1] == VM_F(0.0) && !signbit(zeros[1]));
+    REQUIRE(VECMAT_EQ(zeros[2], VM_F(-1.0), EPSILON));
+    REQUIRE(VECMAT_EQ(zeros[3], VM_F(1.0), EPSILON));
 }
 
 TEST_CASE(array_nrm2_asum, "[array]") {

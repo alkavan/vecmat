@@ -43,10 +43,10 @@ vm_gemm(C, n, A, n, B, n, n, n, n,
 
 ## Contiguous arrays
 
-Scalar loops on length-`n` buffers. `n <= 0` does not read. An elementwise result may exactly alias an input. `vm_array_add`, `vm_array_sub`, `vm_array_mul`, `vm_array_div`, `vm_array_fma`, `vm_axpy`, `vm_dot`, `vm_asum`, and the safe `vm_nrm2` path use AVX2 or NEON when the runtime CPU has it; the scalar path remains the fallback. `vm_array_fma` is one rounding through `VECMAT_FMA` (`fma` / `fmaf`). `vm_axpy` is `y += alpha * x`, a multiply then an add (not fused). Compensated sums stay Neumaier. `vm_sum_f32f64` and `vm_dot_f32f64` are compiled once and are not width-remapped; the dot widens each factor before the multiply.
+Scalar loops on length-`n` buffers. `n <= 0` does not read. An elementwise result may exactly alias an input. `vm_array_add`, `vm_array_sub`, `vm_array_mul`, `vm_array_div`, `vm_array_fma`, `vm_axpy`, `vm_scal`, `vm_dot`, `vm_asum`, and the safe `vm_nrm2` path use AVX2 or NEON when the runtime CPU has it; the scalar path remains the fallback. `vm_array_fma` is one rounding through `VECMAT_FMA` (`fma` / `fmaf`). `vm_axpy` is `y += alpha * x`, a multiply then an add (not fused). Compensated sums stay Neumaier. `vm_sum_f32f64` and `vm_dot_f32f64` are compiled once and are not width-remapped; the dot widens each factor before the multiply.
 
 - `vm_array_add`, `vm_array_sub`, `vm_array_mul`, `vm_array_div`, `vm_array_fma`, `vm_axpy`
-- `vm_scal` is `x[i] *= alpha`. `vm_copy` is `y[i] = x[i]`. Both are scalar.
+- `vm_scal` is `x[i] *= alpha`. `alpha == 1` still writes. `vm_copy` is `y[i] = x[i]` and stays scalar.
 - `vm_iamax` is the 0-based index of the first maximum `|x[i]|`. A NaN is skipped. Empty or all-NaN returns `-1`.
 - `vm_array_silu` is elementwise `y = x * sigmoid(x)`, with `sigmoid(x) = 1 / (1 + exp(-x))` through `VECMAT_EXP`. A null pointer or `n <= 0` returns false and does not write. On a finite input the result differs from the same steps in IEEE-754 double by less than `16 * VECMAT_EPSILON * (1 + |x|)` absolute. `+inf` stays `+inf`. `-inf` and a NaN yield a NaN. Scalar only: no SIMD path, fp16, bf16, or device op.
 - `vm_nrm2` is the Euclidean norm. Finite values in a safe exponent band use a SIMD sum of squares. A NaN, an infinity, or a magnitude outside that band uses the scaled loop so a finite result does not overflow early.
