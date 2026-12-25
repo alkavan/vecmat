@@ -9,6 +9,7 @@ on:
     branches:
       - '*.x'
       - '*.x-dev'
+      - 'x-*'
     tags: ['v*']
   pull_request:
   workflow_dispatch:
