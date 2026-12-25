@@ -121,6 +121,7 @@ add_executable(vecmat_benchmarks
         ${CMAKE_BINARY_DIR}/vecmat_module_register.c
         bench_vector_float.c
         bench_matrix_float.c
+        bench_mat3_vec3.c
         bench_quaternion.c
         bench_gemm.c
         bench_array.c
@@ -131,6 +132,9 @@ add_executable(vecmat_benchmarks
 )
 if(VECMAT_USE_F64)
     target_compile_definitions(vecmat_benchmarks PRIVATE VECMAT_USE_F64)
+endif()
+if(VECMAT_RUNTIME_DISPATCH)
+    target_compile_definitions(vecmat_benchmarks PRIVATE VECMAT_RUNTIME_DISPATCH)
 endif()
 
 if(MSVC)

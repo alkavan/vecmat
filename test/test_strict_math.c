@@ -69,6 +69,13 @@ static void ref_vec4_lerp(vector4 *res, const vector4 *a, const vector4 *b, cons
     res->w = a->w + t * (b->w - a->w);
 }
 
+static void ref_mat3_mul_vec3(vector3 *res, const matrix3 *m, const vector3 *v)
+{
+    res->x = m->v[0] * v->x + m->v[3] * v->y + m->v[6] * v->z;
+    res->y = m->v[1] * v->x + m->v[4] * v->y + m->v[7] * v->z;
+    res->z = m->v[2] * v->x + m->v[5] * v->y + m->v[8] * v->z;
+}
+
 static void ref_mat2_mul(matrix2 *res, const matrix2 *a, const matrix2 *b)
 {
     const matrix2 tmp = {
@@ -203,6 +210,11 @@ static int dispatched_matches_ref(void)
     mat3_mul_ptr(&got_3, &a3, &b3);
     ref_mat3_mul(&want_3, &a3, &b3);
     if (!same_bytes(got_3.v, want_3.v, sizeof got_3.v))
+        return 0;
+
+    mat3_mul_vec3_ptr(&got_v3, &a3, &v3);
+    ref_mat3_mul_vec3(&want_v3, &a3, &v3);
+    if (!same_bytes(&got_v3, &want_v3, sizeof got_v3))
         return 0;
 
     return 1;

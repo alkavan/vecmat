@@ -452,6 +452,7 @@ function(vecmat_add_float_objects name bits extra_private_defs)
         target_sources(${name} PRIVATE
                 src/simd/avx/vector4_ptr.c
                 src/simd/avx/matrix4_ptr.c
+                src/simd/avx/matrix3_ptr.c
                 src/simd/avx/gemm.c)
         if(MSVC)
             set(_opts /arch:AVX)
@@ -461,6 +462,7 @@ function(vecmat_add_float_objects name bits extra_private_defs)
         set_source_files_properties(
                 src/simd/avx/vector4_ptr.c
                 src/simd/avx/matrix4_ptr.c
+                src/simd/avx/matrix3_ptr.c
                 src/simd/avx/gemm.c
                 TARGET_DIRECTORY ${name}
                 PROPERTIES COMPILE_OPTIONS "${_opts}")
@@ -470,6 +472,7 @@ function(vecmat_add_float_objects name bits extra_private_defs)
         target_sources(${name} PRIVATE
                 src/simd/avx2/vector4_ptr.c
                 src/simd/avx2/matrix4_ptr.c
+                src/simd/avx2/matrix3_ptr.c
                 src/simd/avx2/gemm.c
                 src/simd/avx2/gemm_12x8.c
                 src/simd/avx2/sph.c
@@ -486,6 +489,7 @@ function(vecmat_add_float_objects name bits extra_private_defs)
         set_source_files_properties(
                 src/simd/avx2/vector4_ptr.c
                 src/simd/avx2/matrix4_ptr.c
+                src/simd/avx2/matrix3_ptr.c
                 src/simd/avx2/gemm.c
                 src/simd/avx2/gemm_12x8.c
                 src/simd/avx2/sph.c
@@ -502,6 +506,7 @@ function(vecmat_add_float_objects name bits extra_private_defs)
         target_sources(${name} PRIVATE
                 src/simd/avx512/vector4_ptr.c
                 src/simd/avx512/matrix4_ptr.c
+                src/simd/avx512/matrix3_ptr.c
                 src/simd/avx512/gemm.c
                 src/simd/avx512/gemm_16x14.c
                 src/simd/avx512/sph.c
@@ -514,6 +519,7 @@ function(vecmat_add_float_objects name bits extra_private_defs)
         set_source_files_properties(
                 src/simd/avx512/vector4_ptr.c
                 src/simd/avx512/matrix4_ptr.c
+                src/simd/avx512/matrix3_ptr.c
                 src/simd/avx512/gemm.c
                 src/simd/avx512/gemm_16x14.c
                 src/simd/avx512/sph.c
@@ -526,6 +532,7 @@ function(vecmat_add_float_objects name bits extra_private_defs)
         target_sources(${name} PRIVATE
                 src/simd/neon/vector4_ptr.c
                 src/simd/neon/matrix4_ptr.c
+                src/simd/neon/matrix3_ptr.c
                 src/simd/neon/gemm.c
                 src/simd/neon/sph.c
                 src/simd/neon/batch3.c
@@ -537,6 +544,7 @@ function(vecmat_add_float_objects name bits extra_private_defs)
             set_source_files_properties(
                     src/simd/neon/vector4_ptr.c
                     src/simd/neon/matrix4_ptr.c
+                    src/simd/neon/matrix3_ptr.c
                     src/simd/neon/gemm.c
                     src/simd/neon/sph.c
                     src/simd/neon/batch3.c
@@ -554,12 +562,14 @@ function(vecmat_add_float_objects name bits extra_private_defs)
         target_sources(${name} PRIVATE
                 src/simd/sve/vector4_ptr.c
                 src/simd/sve/matrix4_ptr.c
+                src/simd/sve/matrix3_ptr.c
                 src/simd/sve/gemm.c
                 src/simd/sve/sph.c
                 src/simd/sve/mac.c)
         set_source_files_properties(
                 src/simd/sve/vector4_ptr.c
                 src/simd/sve/matrix4_ptr.c
+                src/simd/sve/matrix3_ptr.c
                 src/simd/sve/gemm.c
                 src/simd/sve/sph.c
                 src/simd/sve/mac.c
@@ -571,10 +581,12 @@ function(vecmat_add_float_objects name bits extra_private_defs)
         target_sources(${name} PRIVATE
                 src/simd/sve2/vector4_ptr.c
                 src/simd/sve2/matrix4_ptr.c
+                src/simd/sve2/matrix3_ptr.c
                 src/simd/sve2/gemm.c)
         set_source_files_properties(
                 src/simd/sve2/vector4_ptr.c
                 src/simd/sve2/matrix4_ptr.c
+                src/simd/sve2/matrix3_ptr.c
                 src/simd/sve2/gemm.c
                 TARGET_DIRECTORY ${name}
                 PROPERTIES COMPILE_OPTIONS "-march=armv8-a+sve2")
