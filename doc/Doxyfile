@@ -113,6 +113,7 @@ INPUT                  = ../include \
                          vector-usage.md \
                          matrix-usage.md \
                          easing.md \
+                         fast-path.md \
                          numerics.md \
                          modules.md \
                          device.md \
