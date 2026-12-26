@@ -73,7 +73,7 @@ machine learning, physics, and science.
 | **Core**            | Vectors, matrices, quaternion, dual quaternions, clip-space, transforms, easing. Called every frame. Dual float ABI.                      |
 | **Fast path**       | `_ptr` kernels, `vm_cpu_*`, runtime dispatch, backend registration.                                                                       |
 | **Device offload**  | Buffers, one in-order queue, ops table (`vm_device_ops`). CPU as device 0. A GPU, NPU, or accelerator is added with `vm_device_register`. |
-| **Numeric extras**  | Dense algebra, solvers, and scientific helpers beyond Core. Are also SIMD optimized at limited coverage.                                  |
+| **Numerics extras**  | Dense algebra, solvers, and scientific helpers beyond Core. SIMD coverage is limited.                                                     |
 
 ### Experimental gate
 
@@ -185,8 +185,16 @@ Named elements are `m11`, `m21`, etc. See [Matrix usage](doc/matrix-usage.md).
 The **real work** lives in `_ptr` functions (pointers in, pointers out).
 Dispatched kernels call `vm_cpu_init()` on first use.
 
-**Selection order:**
-`registered backends (by priority) → SVE2 → SVE → NEON → AVX-512F → AVX2 (+FMA) → AVX → scalar`
+A registered backend (highest priority) binds the whole `_ptr` table.
+
+Otherwise, first compiled-and-present tier on this machine:
+
+- **AArch64:** `SVE2 → SVE → NEON → scalar`
+- **x86-64:** `AVX-512F → AVX2 (needs FMA) → AVX → scalar`
+- **else:** `scalar`
+
+AVX2 without FMA falls to AVX. `VECMAT_FORCE_ISA` overrides the ladder
+when that ISA is compiled; a registered backend still wins.
 
 ### ISA matrix
 
@@ -207,13 +215,15 @@ backend, and none will be added for completeness.
 
 **AVX2 also needs FMA.** Without FMA the dispatched set falls to AVX.
 
-**Strict math.** By default AVX2 / AVX-512 / NEON / SVE kernels use FMA;
+**Strict math.** By default AVX2 / AVX-512 / NEON / SVE / SVE2 kernels use FMA;
 scalar does not. Last bits may differ. Set `-DVECMAT_STRICT_MATH=ON` for
 bit-identical results across all backends on the fixed-size kernels. See
 [Numerics extras](doc/numerics.md).
 
-**SVE and SVE2** are supported on AArch64. CI compile-tests those kernels;
-the current ARM runners do not execute them.
+**SVE and SVE2** are supported on AArch64. Runtime detection uses Linux
+`AT_HWCAP` / `AT_HWCAP2`; off Linux the SVE bits stay clear and the picker
+falls to NEON unless `VECMAT_FORCE_ISA` forces a compiled SVE kernel. CI
+compile-tests those kernels; the current ARM runners do not execute them.
 
 **Optional CPU backends** register through `vm_backend_register()`. See
 [Modules](doc/modules.md).

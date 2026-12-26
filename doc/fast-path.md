@@ -31,7 +31,7 @@ before any dispatched kernel.
 
 ## GEMM tiles
 
-The GEMM ukernel slot in the ISA matrix stays 8×8. With no registered backend,
+The GEMM ukernel slot in `VECMAT_DISPATCH_LIST` stays 8×8. With no registered backend,
 the packer uses 12×8 on AVX2 and 16×14 on AVX-512 when that kernel was
 compiled. When `N` spans more than one NC panel and one KC slice of packed A
 fits in 4 MiB, that slice is packed once and reused across those panels. A
@@ -55,8 +55,9 @@ that tier without checking FMA, just as it does not check the ISA itself.
 ## CI coverage
 
 A native run counts. A qemu run counts only when the label says qemu.
-SVE and SVE2 are supported AArch64 backends. CI compile-tests those
-kernels because the current ARM runners do not execute SVE; forcing
+SVE and SVE2 are supported AArch64 backends. Runtime detection uses Linux
+`AT_HWCAP` / `AT_HWCAP2`; off Linux those bits stay clear. CI compile-tests
+those kernels because the current ARM runners do not execute SVE; forcing
 `sve` or `sve2` there would SIGILL. Force-ISA jobs run `scalar` on
 every platform, `avx` and `avx2` on x86-64, and `neon` on AArch64.
 `avx512f` runs only when the host advertises it; otherwise that job is

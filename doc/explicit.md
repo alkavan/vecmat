@@ -59,14 +59,15 @@ Closest point and gap predicates. Degenerate input returns `ok = false`.
 
 ## Batch
 
-`batch3.h` is a strided scalar reference. A batch of one matches the scalar
-call.
+`batch3.h` is a strided batch of 3×3 and Voigt-6 kernels. A batch of one
+matches the scalar call.
 
 - `vm_batch3_mul`, `vm_batch3_inverse`, `vm_batch3_polar`
 - `vm_batch3_ddot` is the Voigt-6 double contraction
 
-Strides are in elements, so packed and padded layouts both work. SIMD backends
-register through the existing mechanism and must match this result.
+Strides are in elements, so packed and padded layouts both work. AVX2 and
+NEON cover multiply, inverse, and ddot when `vm_cpu_has` sees that level;
+polar stays on `mat3_polar`.
 
 ## Structural scale
 

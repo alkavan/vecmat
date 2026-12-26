@@ -191,10 +191,12 @@ tile use.
 block scaling); a bit is reserved for it. Compare masks with the `VM_CPU_*`
 names, never stored numbers.
 
-**Tiers come from one ladder.** `vm_cpu_selected_features()` walks a table
-of {level, tier} rows in priority order (SVE2, SVE, NEON, AVX-512F, AVX2,
-AVX); the first level fully present wins, else scalar. Without FMA,
-AVX2 falls to AVX.
+**Tiers come from one ladder per machine.** A registered backend (highest
+priority) binds the whole `_ptr` table. Otherwise `vm_cpu_selected_features()`
+takes the first compiled-and-present tier: AArch64 `SVE2 → SVE → NEON → scalar`,
+x86-64 `AVX-512F → AVX2 (needs FMA) → AVX → scalar`, else scalar. Without FMA,
+AVX2 falls to AVX. `VECMAT_FORCE_ISA` overrides the ladder when that ISA is
+compiled; a registered backend still wins.
 
 **Backends** are code that targets a level, plus an optional microarchitecture
 match in their own register hook; a registered backend still wins. A richer

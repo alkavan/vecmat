@@ -63,6 +63,15 @@ the integral is 1.
 - `vm_sph_density` sums over a caller-supplied neighbor list. The self term is
   included. An empty list returns the self term only.
 - `vm_sph_pressure_grad` is the symmetric pressure gradient
+- `vm_sph_continuity` is the density rate; the caller integrates it
+- `vm_sph_viscosity` is laminar viscosity (Morris form)
+- `vm_sph_pi` / `vm_sph_artvisc` are the Monaghan pair term and acceleration
+- `vm_sph_forces` writes the pressure gradient and artificial viscosity in
+  one neighbor walk
+- `vm_sph_xsph`, `vm_sph_tensile`, `vm_sph_wall`, and `vm_sph_boundary`
+  are the velocity filter, tensile correction, and wall / boundary repulsion
 
-There is no search structure. A caller bins with `vm_geom3_cell_index` and an
-AABB.
+Neighbor lists are arrays of indices. The caller owns every buffer.
+`vm_sph_grid_fit` fits a uniform grid, `vm_sph_bin` bins particles, and
+`vm_sph_neighbor_count` / `vm_sph_neighbor_fill` build CSR neighbor lists
+from the 3^dim cell stencil. Self is excluded from those lists.
