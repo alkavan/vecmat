@@ -8,10 +8,6 @@
 /**
  * @file
  * @brief Easing helper functions. Public names are `vm_*`.
- *
- * The unsuffixed names are deprecated wrappers from the 0.5 release and on and
- * will be remove down the 0.5 line.
- *
  * @ingroup vecmat_core
  */
 
@@ -31,10 +27,6 @@
 VEC_API vm_float_t vm_elastic_oscillation(vm_float_t f, vm_float_t exp_mult,
     vm_float_t sin_mult, vm_float_t sin_offset, vm_float_t period);
 
-/** @brief Deprecated. Use `vm_elastic_oscillation`. */
-VEC_API VM_DEPRECATED("use vm_elastic_oscillation") vm_float_t elastic_oscillation(vm_float_t f, vm_float_t exp_mult,
-    vm_float_t sin_mult, vm_float_t sin_offset, vm_float_t period);
-
 /**
  * @brief Polynomial ease-in: `f^n`.
  *
@@ -43,9 +35,6 @@ VEC_API VM_DEPRECATED("use vm_elastic_oscillation") vm_float_t elastic_oscillati
  * @return Eased value.
  */
 VEC_API vm_float_t vm_poly_ease_in(vm_float_t f, vm_float_t n);
-
-/** @brief Deprecated. Use `vm_poly_ease_in`. */
-VEC_API VM_DEPRECATED("use vm_poly_ease_in") vm_float_t poly_ease_in(vm_float_t f, vm_float_t n);
 
 /**
  * @brief Polynomial ease-out: `1 - (1-f)^n`.
@@ -56,9 +45,6 @@ VEC_API VM_DEPRECATED("use vm_poly_ease_in") vm_float_t poly_ease_in(vm_float_t 
  */
 VEC_API vm_float_t vm_poly_ease_out(vm_float_t f, vm_float_t n);
 
-/** @brief Deprecated. Use `vm_poly_ease_out`. */
-VEC_API VM_DEPRECATED("use vm_poly_ease_out") vm_float_t poly_ease_out(vm_float_t f, vm_float_t n);
-
 /**
  * @brief Polynomial ease-in-out of degree `n`.
  *
@@ -67,9 +53,6 @@ VEC_API VM_DEPRECATED("use vm_poly_ease_out") vm_float_t poly_ease_out(vm_float_
  * @return Eased value.
  */
 VEC_API vm_float_t vm_poly_ease_in_out(vm_float_t f, vm_float_t n);
-
-/** @brief Deprecated. Use `vm_poly_ease_in_out`. */
-VEC_API VM_DEPRECATED("use vm_poly_ease_in_out") vm_float_t poly_ease_in_out(vm_float_t f, vm_float_t n);
 
 // Quadratic easing
 
@@ -81,9 +64,6 @@ VEC_API VM_DEPRECATED("use vm_poly_ease_in_out") vm_float_t poly_ease_in_out(vm_
  */
 VEC_API vm_float_t vm_quadratic_ease_out(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_quadratic_ease_out`. */
-VEC_API VM_DEPRECATED("use vm_quadratic_ease_out") vm_float_t quadratic_ease_out(vm_float_t f);
-
 /**
  * @brief Quadratic ease-in.
  *
@@ -92,9 +72,6 @@ VEC_API VM_DEPRECATED("use vm_quadratic_ease_out") vm_float_t quadratic_ease_out
  */
 VEC_API vm_float_t vm_quadratic_ease_in(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_quadratic_ease_in`. */
-VEC_API VM_DEPRECATED("use vm_quadratic_ease_in") vm_float_t quadratic_ease_in(vm_float_t f);
-
 /**
  * @brief Quadratic ease-in-out.
  *
@@ -102,9 +79,6 @@ VEC_API VM_DEPRECATED("use vm_quadratic_ease_in") vm_float_t quadratic_ease_in(v
  * @return Eased value.
  */
 VEC_API vm_float_t vm_quadratic_ease_in_out(vm_float_t f);
-
-/** @brief Deprecated. Use `vm_quadratic_ease_in_out`. */
-VEC_API VM_DEPRECATED("use vm_quadratic_ease_in_out") vm_float_t quadratic_ease_in_out(vm_float_t f);
 
 
 // Cubic easing
@@ -117,9 +91,6 @@ VEC_API VM_DEPRECATED("use vm_quadratic_ease_in_out") vm_float_t quadratic_ease_
  */
 VEC_API vm_float_t vm_cubic_ease_out(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_cubic_ease_out`. */
-VEC_API VM_DEPRECATED("use vm_cubic_ease_out") vm_float_t cubic_ease_out(vm_float_t f);
-
 /**
  * @brief Cubic ease-in.
  *
@@ -128,9 +99,6 @@ VEC_API VM_DEPRECATED("use vm_cubic_ease_out") vm_float_t cubic_ease_out(vm_floa
  */
 VEC_API vm_float_t vm_cubic_ease_in(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_cubic_ease_in`. */
-VEC_API VM_DEPRECATED("use vm_cubic_ease_in") vm_float_t cubic_ease_in(vm_float_t f);
-
 /**
  * @brief Cubic ease-in-out.
  *
@@ -138,9 +106,6 @@ VEC_API VM_DEPRECATED("use vm_cubic_ease_in") vm_float_t cubic_ease_in(vm_float_
  * @return Eased value.
  */
 VEC_API vm_float_t vm_cubic_ease_in_out(vm_float_t f);
-
-/** @brief Deprecated. Use `vm_cubic_ease_in_out`. */
-VEC_API VM_DEPRECATED("use vm_cubic_ease_in_out") vm_float_t cubic_ease_in_out(vm_float_t f);
 
 // Quartic easing
 
@@ -152,9 +117,6 @@ VEC_API VM_DEPRECATED("use vm_cubic_ease_in_out") vm_float_t cubic_ease_in_out(v
  */
 VEC_API vm_float_t vm_quartic_ease_out(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_quartic_ease_out`. */
-VEC_API VM_DEPRECATED("use vm_quartic_ease_out") vm_float_t quartic_ease_out(vm_float_t f);
-
 /**
  * @brief Quartic ease-in.
  *
@@ -163,9 +125,6 @@ VEC_API VM_DEPRECATED("use vm_quartic_ease_out") vm_float_t quartic_ease_out(vm_
  */
 VEC_API vm_float_t vm_quartic_ease_in(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_quartic_ease_in`. */
-VEC_API VM_DEPRECATED("use vm_quartic_ease_in") vm_float_t quartic_ease_in(vm_float_t f);
-
 /**
  * @brief Quartic ease-in-out.
  *
@@ -173,9 +132,6 @@ VEC_API VM_DEPRECATED("use vm_quartic_ease_in") vm_float_t quartic_ease_in(vm_fl
  * @return Eased value.
  */
 VEC_API vm_float_t vm_quartic_ease_in_out(vm_float_t f);
-
-/** @brief Deprecated. Use `vm_quartic_ease_in_out`. */
-VEC_API VM_DEPRECATED("use vm_quartic_ease_in_out") vm_float_t quartic_ease_in_out(vm_float_t f);
 
 // Quintic easing
 
@@ -187,9 +143,6 @@ VEC_API VM_DEPRECATED("use vm_quartic_ease_in_out") vm_float_t quartic_ease_in_o
  */
 VEC_API vm_float_t vm_quintic_ease_out(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_quintic_ease_out`. */
-VEC_API VM_DEPRECATED("use vm_quintic_ease_out") vm_float_t quintic_ease_out(vm_float_t f);
-
 /**
  * @brief Quintic ease-in.
  *
@@ -198,9 +151,6 @@ VEC_API VM_DEPRECATED("use vm_quintic_ease_out") vm_float_t quintic_ease_out(vm_
  */
 VEC_API vm_float_t vm_quintic_ease_in(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_quintic_ease_in`. */
-VEC_API VM_DEPRECATED("use vm_quintic_ease_in") vm_float_t quintic_ease_in(vm_float_t f);
-
 /**
  * @brief Quintic ease-in-out.
  *
@@ -208,9 +158,6 @@ VEC_API VM_DEPRECATED("use vm_quintic_ease_in") vm_float_t quintic_ease_in(vm_fl
  * @return Eased value.
  */
 VEC_API vm_float_t vm_quintic_ease_in_out(vm_float_t f);
-
-/** @brief Deprecated. Use `vm_quintic_ease_in_out`. */
-VEC_API VM_DEPRECATED("use vm_quintic_ease_in_out") vm_float_t quintic_ease_in_out(vm_float_t f);
 
 // Sine easing
 
@@ -222,9 +169,6 @@ VEC_API VM_DEPRECATED("use vm_quintic_ease_in_out") vm_float_t quintic_ease_in_o
  */
 VEC_API vm_float_t vm_sine_ease_out(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_sine_ease_out`. */
-VEC_API VM_DEPRECATED("use vm_sine_ease_out") vm_float_t sine_ease_out(vm_float_t f);
-
 /**
  * @brief Sinusoidal ease-in.
  *
@@ -233,9 +177,6 @@ VEC_API VM_DEPRECATED("use vm_sine_ease_out") vm_float_t sine_ease_out(vm_float_
  */
 VEC_API vm_float_t vm_sine_ease_in(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_sine_ease_in`. */
-VEC_API VM_DEPRECATED("use vm_sine_ease_in") vm_float_t sine_ease_in(vm_float_t f);
-
 /**
  * @brief Sinusoidal ease-in-out.
  *
@@ -243,9 +184,6 @@ VEC_API VM_DEPRECATED("use vm_sine_ease_in") vm_float_t sine_ease_in(vm_float_t 
  * @return Eased value.
  */
 VEC_API vm_float_t vm_sine_ease_in_out(vm_float_t f);
-
-/** @brief Deprecated. Use `vm_sine_ease_in_out`. */
-VEC_API VM_DEPRECATED("use vm_sine_ease_in_out") vm_float_t sine_ease_in_out(vm_float_t f);
 
 // Circular easing
 
@@ -257,9 +195,6 @@ VEC_API VM_DEPRECATED("use vm_sine_ease_in_out") vm_float_t sine_ease_in_out(vm_
  */
 VEC_API vm_float_t vm_circular_ease_out(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_circular_ease_out`. */
-VEC_API VM_DEPRECATED("use vm_circular_ease_out") vm_float_t circular_ease_out(vm_float_t f);
-
 /**
  * @brief Circular ease-in.
  *
@@ -268,9 +203,6 @@ VEC_API VM_DEPRECATED("use vm_circular_ease_out") vm_float_t circular_ease_out(v
  */
 VEC_API vm_float_t vm_circular_ease_in(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_circular_ease_in`. */
-VEC_API VM_DEPRECATED("use vm_circular_ease_in") vm_float_t circular_ease_in(vm_float_t f);
-
 /**
  * @brief Circular ease-in-out.
  *
@@ -278,9 +210,6 @@ VEC_API VM_DEPRECATED("use vm_circular_ease_in") vm_float_t circular_ease_in(vm_
  * @return Eased value.
  */
 VEC_API vm_float_t vm_circular_ease_in_out(vm_float_t f);
-
-/** @brief Deprecated. Use `vm_circular_ease_in_out`. */
-VEC_API VM_DEPRECATED("use vm_circular_ease_in_out") vm_float_t circular_ease_in_out(vm_float_t f);
 
 // Exponential easing
 
@@ -292,9 +221,6 @@ VEC_API VM_DEPRECATED("use vm_circular_ease_in_out") vm_float_t circular_ease_in
  */
 VEC_API vm_float_t vm_exponential_ease_out(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_exponential_ease_out`. */
-VEC_API VM_DEPRECATED("use vm_exponential_ease_out") vm_float_t exponential_ease_out(vm_float_t f);
-
 /**
  * @brief Exponential ease-in.
  *
@@ -303,9 +229,6 @@ VEC_API VM_DEPRECATED("use vm_exponential_ease_out") vm_float_t exponential_ease
  */
 VEC_API vm_float_t vm_exponential_ease_in(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_exponential_ease_in`. */
-VEC_API VM_DEPRECATED("use vm_exponential_ease_in") vm_float_t exponential_ease_in(vm_float_t f);
-
 /**
  * @brief Exponential ease-in-out.
  *
@@ -313,9 +236,6 @@ VEC_API VM_DEPRECATED("use vm_exponential_ease_in") vm_float_t exponential_ease_
  * @return Eased value.
  */
 VEC_API vm_float_t vm_exponential_ease_in_out(vm_float_t f);
-
-/** @brief Deprecated. Use `vm_exponential_ease_in_out`. */
-VEC_API VM_DEPRECATED("use vm_exponential_ease_in_out") vm_float_t exponential_ease_in_out(vm_float_t f);
 
 // Elastic easing
 
@@ -327,9 +247,6 @@ VEC_API VM_DEPRECATED("use vm_exponential_ease_in_out") vm_float_t exponential_e
  */
 VEC_API vm_float_t vm_elastic_ease_out(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_elastic_ease_out`. */
-VEC_API VM_DEPRECATED("use vm_elastic_ease_out") vm_float_t elastic_ease_out(vm_float_t f);
-
 /**
  * @brief Elastic ease-in.
  *
@@ -338,9 +255,6 @@ VEC_API VM_DEPRECATED("use vm_elastic_ease_out") vm_float_t elastic_ease_out(vm_
  */
 VEC_API vm_float_t vm_elastic_ease_in(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_elastic_ease_in`. */
-VEC_API VM_DEPRECATED("use vm_elastic_ease_in") vm_float_t elastic_ease_in(vm_float_t f);
-
 /**
  * @brief Elastic ease-in-out.
  *
@@ -348,9 +262,6 @@ VEC_API VM_DEPRECATED("use vm_elastic_ease_in") vm_float_t elastic_ease_in(vm_fl
  * @return Eased value.
  */
 VEC_API vm_float_t vm_elastic_ease_in_out(vm_float_t f);
-
-/** @brief Deprecated. Use `vm_elastic_ease_in_out`. */
-VEC_API VM_DEPRECATED("use vm_elastic_ease_in_out") vm_float_t elastic_ease_in_out(vm_float_t f);
 
 // Back easing
 
@@ -362,9 +273,6 @@ VEC_API VM_DEPRECATED("use vm_elastic_ease_in_out") vm_float_t elastic_ease_in_o
  */
 VEC_API vm_float_t vm_back_ease_out(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_back_ease_out`. */
-VEC_API VM_DEPRECATED("use vm_back_ease_out") vm_float_t back_ease_out(vm_float_t f);
-
 /**
  * @brief Overshooting "back" ease-in.
  *
@@ -373,9 +281,6 @@ VEC_API VM_DEPRECATED("use vm_back_ease_out") vm_float_t back_ease_out(vm_float_
  */
 VEC_API vm_float_t vm_back_ease_in(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_back_ease_in`. */
-VEC_API VM_DEPRECATED("use vm_back_ease_in") vm_float_t back_ease_in(vm_float_t f);
-
 /**
  * @brief Overshooting "back" ease-in-out.
  *
@@ -383,9 +288,6 @@ VEC_API VM_DEPRECATED("use vm_back_ease_in") vm_float_t back_ease_in(vm_float_t 
  * @return Eased value.
  */
 VEC_API vm_float_t vm_back_ease_in_out(vm_float_t f);
-
-/** @brief Deprecated. Use `vm_back_ease_in_out`. */
-VEC_API VM_DEPRECATED("use vm_back_ease_in_out") vm_float_t back_ease_in_out(vm_float_t f);
 
 // Bounce easing
 
@@ -397,9 +299,6 @@ VEC_API VM_DEPRECATED("use vm_back_ease_in_out") vm_float_t back_ease_in_out(vm_
  */
 VEC_API vm_float_t vm_bounce_ease_out(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_bounce_ease_out`. */
-VEC_API VM_DEPRECATED("use vm_bounce_ease_out") vm_float_t bounce_ease_out(vm_float_t f);
-
 /**
  * @brief Bounce ease-in.
  *
@@ -408,9 +307,6 @@ VEC_API VM_DEPRECATED("use vm_bounce_ease_out") vm_float_t bounce_ease_out(vm_fl
  */
 VEC_API vm_float_t vm_bounce_ease_in(vm_float_t f);
 
-/** @brief Deprecated. Use `vm_bounce_ease_in`. */
-VEC_API VM_DEPRECATED("use vm_bounce_ease_in") vm_float_t bounce_ease_in(vm_float_t f);
-
 /**
  * @brief Bounce ease-in-out.
  *
@@ -418,9 +314,6 @@ VEC_API VM_DEPRECATED("use vm_bounce_ease_in") vm_float_t bounce_ease_in(vm_floa
  * @return Eased value.
  */
 VEC_API vm_float_t vm_bounce_ease_in_out(vm_float_t f);
-
-/** @brief Deprecated. Use `vm_bounce_ease_in_out`. */
-VEC_API VM_DEPRECATED("use vm_bounce_ease_in_out") vm_float_t bounce_ease_in_out(vm_float_t f);
 
 
 // Hermite interpolation (smoothstep family)
@@ -441,9 +334,6 @@ VEC_API VM_DEPRECATED("use vm_bounce_ease_in_out") vm_float_t bounce_ease_in_out
  */
 VEC_API vm_float_t vm_smoothstep(vm_float_t edge0, vm_float_t edge1, vm_float_t x);
 
-/** @brief Deprecated. Use `vm_smoothstep`. */
-VEC_API VM_DEPRECATED("use vm_smoothstep") vm_float_t smoothstep(vm_float_t edge0, vm_float_t edge1, vm_float_t x);
-
 /**
  * @brief Smoother Hermite interpolation (quintic).
  *
@@ -458,8 +348,5 @@ VEC_API VM_DEPRECATED("use vm_smoothstep") vm_float_t smoothstep(vm_float_t edge
  * @return Interpolated value in [0, 1].
  */
 VEC_API vm_float_t vm_smootherstep(vm_float_t edge0, vm_float_t edge1, vm_float_t x);
-
-/** @brief Deprecated. Use `vm_smootherstep`. */
-VEC_API VM_DEPRECATED("use vm_smootherstep") vm_float_t smootherstep(vm_float_t edge0, vm_float_t edge1, vm_float_t x);
 
 #endif /* VECMAT_EASING_H */
