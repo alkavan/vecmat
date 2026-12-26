@@ -139,7 +139,7 @@ other headers include `types.h`.
   (`dquat_blend`), and screw-motion extraction (`dquat_screw`,
   `dquat_to_screw`).
 - Easing functions for animation-style interpolation (`vm_smoothstep`, `vm_quadratic_ease_in`,
-  and the rest of `easing.h`). The unsuffixed names are deprecated wrappers for this release.
+  and the rest of `easing.h`).
 - One-segment curves: quadratic and cubic Bézier, Hermite, and Catmull-Rom.
   Polyline arc-length (`vm_polyline_length`, `vm_polyline_sample`) and one
   cubic knot span (`vm_knot_cubic`, `vec2_knot_cubic`, `vec3_knot_cubic`).
