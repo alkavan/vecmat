@@ -5,7 +5,7 @@ does that for this build's tests and benchmarks; it does not drop `name32`.
 
 ## Strict math
 
-By default AVX2 / AVX-512 / NEON / SVE kernels use FMA; scalar does not.
+By default AVX2 / AVX-512 / NEON / SVE / SVE2 kernels use FMA; scalar does not.
 Last bits may differ. Set `-DVECMAT_STRICT_MATH=ON` for bit-identical
 results across all backends on the fixed-size kernels (`mat2` / `mat3` /
 `mat4` multiply, `mat3_mul_vec3`, `mat4_mul_vec*`, `quat_mul`, `vec4_lerp`).
@@ -65,7 +65,7 @@ Scalar loops on length-`n` buffers. `n <= 0` does not read. An elementwise resul
 - `vm_nrm2` is the Euclidean norm. Finite values in a safe exponent band use a SIMD sum of squares. A NaN, an infinity, or a magnitude outside that band uses the scaled loop so a finite result does not overflow early.
 - `vm_asum` is a compensated sum of absolute values. SIMD takes the absolute value of a block and Neumaier-combines the block sums. The scalar path stays element-wise Neumaier.
 - `vm_rsqrt_array` returns `1 / sqrt(x)` for each element using a real square root then a divide (not a cheap estimate). Ordinary positive numbers are accurate to within 2 ULP; `+0` → `+inf`, `−0` → `−inf`, `+inf` → `+0`, and any negative number → `NaN`.
-- `vm_dot` is the uncompensated Level-1 product. SIMD may add the products in a different order from the scalar loop. `vm_dot_compensated` stays the accurate path. Small `vec2` / `vec3` / `vec4` dots stay
+- `vm_dot` is the uncompensated Level-1 product. SIMD may add the products in a different order from the scalar loop. `vm_dot_compensated` stays the accurate path. Small `vec2` / `vec3` / `vec4` dots stay on those types.
 - `vm_sum_compensated`, `vm_dot_compensated`, `vm_sum_f32f64`, `vm_dot_f32f64`
 - `vm_array_minmax` ignores NaNs. The minimum of `±0` is `−0` and the maximum is `+0`
 - `vm_periodic_delta_ortho` is the orthorhombic minimum image of `a − b` on `vector3` arrays, ties-to-even, in `[-L/2, L/2]`

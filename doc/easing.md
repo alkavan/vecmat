@@ -5,7 +5,6 @@ range, or past it for the overshooting curves. `0` stays `0` and `1` stays
 `1`. Position along a curve is in [Numerics extras](numerics.md).
 
 Include `vecmat/easing.h`, or the umbrella header. Public names are `vm_*`.
-The unsuffixed names are deprecated wrappers from the 0.5 line.
 
 ```c
 #include <vecmat.h>
