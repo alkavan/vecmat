@@ -580,7 +580,7 @@ static inline vm_float_t quat_dot_ptr(const quaternion *a, const quaternion *b)
  * @return Same value as the by-value function.
  * @see quat_near
  */
-static inline bool quat_near_ptr(const quaternion *a, const quaternion *b, vm_float_t eps)
+static inline bool quat_near_ptr(const quaternion *a, const quaternion *b, const vm_float_t eps)
 {
     return quat_near(*a, *b, eps);
 }
