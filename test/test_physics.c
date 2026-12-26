@@ -331,10 +331,10 @@ TEST_CASE(mat3_spd_solve_spd, "[physics]") {
     REQUIRE(vec3_near(ax, b, EPSILON * VM_F(20.0)));
 }
 
-static void ode_decay(const vm_float_t *y, vm_float_t *ydot, void *ctx)
+static void ode_decay(const vm_float_t *y, vm_float_t *y_dot, void *ctx)
 {
     (void)ctx;
-    ydot[0] = -y[0];
+    y_dot[0] = -y[0];
 }
 
 TEST_CASE(vm_rk4_exponential_decay, "[integrate]") {
@@ -413,10 +413,10 @@ static void ode_decay_jac(const vm_float_t *y, vm_float_t *jac, void *ctx)
     jac[0] = VM_F(-1.0);
 }
 
-static void ode_stiff(const vm_float_t *y, vm_float_t *ydot, void *ctx)
+static void ode_stiff(const vm_float_t *y, vm_float_t *y_dot, void *ctx)
 {
     (void)ctx;
-    ydot[0] = VM_F(-1000.0) * y[0];
+    y_dot[0] = VM_F(-1000.0) * y[0];
 }
 
 static void ode_stiff_jac(const vm_float_t *y, vm_float_t *jac, void *ctx)
@@ -426,11 +426,11 @@ static void ode_stiff_jac(const vm_float_t *y, vm_float_t *jac, void *ctx)
     jac[0] = VM_F(-1000.0);
 }
 
-static void ode_osc(const vm_float_t *y, vm_float_t *ydot, void *ctx)
+static void ode_osc(const vm_float_t *y, vm_float_t *y_dot, void *ctx)
 {
     (void)ctx;
-    ydot[0] = y[1];
-    ydot[1] = -y[0];
+    y_dot[0] = y[1];
+    y_dot[1] = -y[0];
 }
 
 static void ode_osc_jac(const vm_float_t *y, vm_float_t *jac, void *ctx)

@@ -429,9 +429,9 @@ typedef struct {
 } vm_grid3;
 
 /**
- * @brief First-order ODE right-hand side `ydot = f(y)`.
+ * @brief First-order ODE right-hand side `y_dot = f(y)`.
  */
-typedef void (*vm_ode_fn)(const vm_float_t *y, vm_float_t *ydot, void *ctx);
+typedef void (*vm_ode_fn)(const vm_float_t *y, vm_float_t *y_dot, void *ctx);
 
 /**
  * @brief Jacobian of `y' = f(y)`.
