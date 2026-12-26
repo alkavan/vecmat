@@ -68,7 +68,7 @@ VEC_API bool vm_ordinates_current(vm_float_t *Jx, vm_float_t *Jy, vm_float_t *Jz
  * @param sigma Total opacity. Must be non-negative.
  * @param mu Direction cosine. Must be nonzero.
  * @param dx Cell width. Must be positive.
- * @param I_avg Optional cell-average intensity; may be NULL.
+ * @param I_avg Optional cell-average intensity; can be NULL.
  *
  * @return Outgoing intensity, or 0 on invalid input.
  */
@@ -86,7 +86,7 @@ VEC_API vm_float_t vm_ordinates_diamond(vm_float_t I_in, vm_float_t Q, vm_float_
  * @param sigma Total opacity. Must be non-negative.
  * @param mu Direction cosine. Must be nonzero.
  * @param dx Cell width. Must be positive.
- * @param I_avg Optional cell-average intensity; may be NULL.
+ * @param I_avg Optional cell-average intensity; can be NULL.
  *
  * @return Outgoing intensity, or 0 on invalid input.
  */

@@ -328,7 +328,7 @@ typedef enum {
 } vm_layout_t;
 
 /**
- * @brief Optional GEMM epilogue. Flags may be OR-ed.
+ * @brief Optional GEMM epilogue. Flags can be OR-ed.
  *
  * Bias is length `N` and broadcasts over rows: `C(i, j) += bias[j]`.
  * ReLU is `max(C, 0)` after alpha/beta/bias.

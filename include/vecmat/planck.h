@@ -23,7 +23,7 @@
  * @brief Integrated blackbody radiance \f$B(T) = \sigma T^4 / \pi\f$.
  *
  * @param T Temperature.
- * @param ok Set false when `T <= 0`; may be NULL.
+ * @param ok Set false when `T <= 0`; can be NULL.
  * @return Radiance, or 0 when `T <= 0`.
  */
 VEC_API vm_float_t vm_planck_b(vm_float_t T, bool *ok);
@@ -33,7 +33,7 @@ VEC_API vm_float_t vm_planck_b(vm_float_t T, bool *ok);
  *
  * @param nu Frequency.
  * @param T Temperature.
- * @param ok Set false when `T <= 0`; may be NULL.
+ * @param ok Set false when `T <= 0`; can be NULL.
  * @return Spectral radiance, or 0 when `T <= 0` or `nu <= 0`.
  */
 VEC_API vm_float_t vm_planck_bnu(vm_float_t nu, vm_float_t T, bool *ok);
@@ -48,7 +48,7 @@ VEC_API vm_float_t vm_planck_bnu(vm_float_t nu, vm_float_t T, bool *ok);
  * @param nu_lo Lower frequency bound.
  * @param nu_hi Upper frequency bound, or `<= 0` for infinity.
  * @param T Temperature.
- * @param ok Set false when `T <= 0` or the band is empty; may be NULL.
+ * @param ok Set false when `T <= 0` or the band is empty; can be NULL.
  * @return Group radiance.
  */
 VEC_API vm_float_t vm_planck_group(vm_float_t nu_lo, vm_float_t nu_hi,
@@ -58,7 +58,7 @@ VEC_API vm_float_t vm_planck_group(vm_float_t nu_lo, vm_float_t nu_hi,
  * @brief Temperature derivative \f$dB/dT = 4 \sigma T^3 / \pi\f$.
  *
  * @param T Temperature.
- * @param ok Set false when `T <= 0`; may be NULL.
+ * @param ok Set false when `T <= 0`; can be NULL.
  * @return Derivative, or 0 when `T <= 0`.
  */
 VEC_API vm_float_t vm_planck_db_dt(vm_float_t T, bool *ok);

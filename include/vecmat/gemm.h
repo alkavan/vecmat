@@ -142,7 +142,7 @@ VEC_API void vm_gemm_strided_batch(vm_float_t *C, int ldc, int strideC, const vm
  * @param transB If true, use B^T; otherwise B.
  * @param layout Memory layout for A, B, and C.
  * @param op     Epilogue flags (`VM_GEMM_OP_*`).
- * @param bias   Optional length-N bias vector (may be NULL).
+ * @param bias   Optional length-N bias vector (can be NULL).
  */
 VEC_API void vm_gemm_ex(vm_float_t *C, int ldc, const vm_float_t *A, int lda, const vm_float_t *B,
     int ldb, int M, int N, int K, vm_float_t alpha, vm_float_t beta, bool transA, bool transB,

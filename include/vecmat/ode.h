@@ -307,7 +307,7 @@ VEC_API bool vm_lumped_accel(vm_float_t *a, const vm_float_t *f,
 /**
  * @brief Rayleigh damping saxpy, \f$f -= \alpha m v + \beta f_{int}\f$.
  *
- * Component-wise over interleaved arrays. `f_int` may be NULL.
+ * Component-wise over interleaved arrays. `f_int` can be NULL.
  *
  * @param f Force, updated in place; length `n * dim`.
  * @param m Mass; length `n`.

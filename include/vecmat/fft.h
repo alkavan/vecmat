@@ -76,7 +76,7 @@ VEC_API int vm_fft_work_len(int n);
  *
  * Same unnormalized sum as `vm_fft`. A power-of-two `n` uses that same
  * radix-2 path and does not read `work_re`, `work_im`, or `work_n`; those
- * pointers may be null. Any other length uses Bluestein's algorithm.
+ * pointers can be null. Any other length uses Bluestein's algorithm.
  * `work_re` and `work_im` are then caller-owned, each of length at least
  * `vm_fft_work_len(n)`, and `work_n` is that length. The workspace is
  * overwritten on success and must not overlap `re` or `im`.

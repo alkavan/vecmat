@@ -89,7 +89,7 @@ VEC_API vm_float_t vm_sym3_trace(const vm_sym3 *a);
  * I1 = tr(σ).
  * J2 = (1/2) s : s where s is the deviator (von Mises related).
  * J3 = det(s).
- * Any of the output pointers may be NULL.
+ * Any of the output pointers can be NULL.
  *
  * @param a Input tensor.
  * @param I1 Optional first invariant.
@@ -112,7 +112,7 @@ VEC_API vm_sym3 vm_sym3_push_forward(const matrix3 *F, const vm_sym3 *sigma);
  * @brief Symmetric / skew split of a velocity gradient.
  *
  * D = (L + Lᵀ)/2 packed as Voigt; W = (L − Lᵀ)/2 as matrix3.
- * Either output pointer may be NULL.
+ * Either output pointer can be NULL.
  *
  * @param L Velocity gradient (matrix3).
  * @param D Optional symmetric rate-of-deformation (Voigt).

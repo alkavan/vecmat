@@ -23,7 +23,7 @@
 /**
  * @brief Projection residual \f$r = \nabla\cdot v^\*\f$.
  *
- * Cell-centered divergence of a MAC velocity. `w` may be NULL when
+ * Cell-centered divergence of a MAC velocity. `w` can be NULL when
  * `g.nz <= 1`. `r` has length `vm_grid_ncells(g)`.
  *
  * @param r Output residual; length `vm_grid_ncells(g)`.

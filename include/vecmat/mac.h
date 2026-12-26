@@ -90,7 +90,7 @@ VEC_API int vm_mac_w(vm_grid3 g, int i, int j, int k);
 /**
  * @brief Cell-centered divergence of a MAC velocity field.
  *
- * `w` may be NULL when `g.nz <= 1`. `div` has length `vm_grid_ncells(g)`.
+ * `w` can be NULL when `g.nz <= 1`. `div` has length `vm_grid_ncells(g)`.
  *
  * @param div Output cell-centered divergence; length `vm_grid_ncells(g)`.
  * @param u   MAC face-centered x-velocity; length `vm_mac_nu(g)`.
@@ -103,7 +103,7 @@ VEC_API void vm_mac_div(vm_float_t *div, const vm_float_t *u, const vm_float_t *
 /**
  * @brief MAC face gradient of a cell-centered scalar (pressure).
  *
- * Boundary faces are left at 0. `gw` may be NULL when `g.nz <= 1`.
+ * Boundary faces are left at 0. `gw` can be NULL when `g.nz <= 1`.
  *
  * @param gu Output MAC face gradient in x; length `vm_mac_nu(g)`.
  * @param gv Output MAC face gradient in y; length `vm_mac_nv(g)`.

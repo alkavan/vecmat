@@ -210,7 +210,7 @@ VEC_API bool vm_chol_solve(const vm_mat *L, const vm_float_t *b, vm_float_t *x);
  * @brief Solve a tridiagonal system from three caller-owned diagonals.
  *
  * `diag` has length `n`. `sub` and `super` have length `n - 1` when
- * `n > 1`; they may be NULL when `n == 1`. `sub[i]` is row `i + 1`,
+ * `n > 1`; they can be NULL when `n == 1`. `sub[i]` is row `i + 1`,
  * column `i`. `super[i]` is row `i`, column `i + 1`. The diagonals are
  * not modified. `x` may exactly alias `b`. No pivoting. The static
  * tridiagonal eigensolve inside Lanczos stays internal.

@@ -501,7 +501,7 @@ VEC_API void quat_to_axis_angle_ptr(vector3 *axis, vm_float_t *radians, const qu
  * quaternion represents no rotation, the axis is set to (1, 0, 0).
  *
  * @param axis Pointer to the vector3 that will receive the normalized rotation axis.
- * @param degrees Pointer to a float that will receive the rotation angle in degrees (may be NULL).
+ * @param degrees Pointer to a float that will receive the rotation angle in degrees (can be NULL).
  * @param q Pointer to the source quaternion.
  */
 VEC_API void quat_to_axis_angle_deg_ptr(vector3 *axis, vm_float_t *degrees, const quaternion *q);

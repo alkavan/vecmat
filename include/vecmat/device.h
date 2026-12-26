@@ -39,7 +39,7 @@
  * ownership of the host memory.
  *
  * Threads: discovery and registration are thread-safe. A queue is used by
- * one thread at a time. Buffers may be shared between queues of the same
+ * one thread at a time. Buffers can be shared between queues of the same
  * device only when the caller orders them with `vm_queue_finish()`.
  */
 
@@ -235,7 +235,7 @@ VEC_API int vm_queue_gemm(vm_queue *q, vm_dtype dt, int m, int n, int k,
  * @brief `res[i] = a[i] · b[i]` for `n` vectors of `dt`, from offset 0.
  *
  * Each vector is three component buffers, the same layout as `vm_soa3`.
- * Evaluated as `(ax*bx + ay*by) + az*bz`, unfused. The `a` buffers may be
+ * Evaluated as `(ax*bx + ay*by) + az*bz`, unfused. The `a` buffers can be
  * the same three buffers as `b`. `res` must not be any input component.
  * `n == 0` reads nothing; the buffers must still belong to this queue.
  *
@@ -261,7 +261,7 @@ VEC_API int vm_queue_soa3_dot(vm_queue *q, vm_dtype dt, vm_buffer *res,
  * @brief `res[i] = a[i] × b[i]` for `n` vectors of `dt`, from offset 0.
  *
  * Each component is `p*q - r*s`, unfused, as in `vm_soa3_cross`. The result
- * buffers may be exactly the `a` buffers or exactly the `b` buffers. Any
+ * buffers can be exactly the `a` buffers or exactly the `b` buffers. Any
  * other result buffer that is an input component is `VM_DEVICE_ERR_INVAL`.
  * `n == 0` reads nothing; the buffers must still belong to this queue.
  *
@@ -311,7 +311,7 @@ VEC_API int vm_queue_soa3_length_squared(vm_queue *q, vm_dtype dt, vm_buffer *re
  * @brief `res[i] = |a[i] - b[i]|²` for `n` vectors of `dt`, from offset 0.
  *
  * Each axis difference is rounded once, then squared and summed as in
- * `vm_soa3_distance_squared`. The `a` buffers may be the same three buffers
+ * `vm_soa3_distance_squared`. The `a` buffers can be the same three buffers
  * as `b`. `res` must not be any input component. `n == 0` reads nothing;
  * the buffers must still belong to this queue.
  *
@@ -348,7 +348,7 @@ VEC_API int vm_queue_soa3_distance_squared(vm_queue *q, vm_dtype dt, vm_buffer *
  *
  * Buffer fields are the backend's own native handles. `alpha` and `beta`
  * are unused where the op has none. Counts are positive, except GEMM `k`,
- * which may be 0 (then `a` and `b` must not be read).
+ * which can be 0 (then `a` and `b` must not be read).
  *
  * Flat ops use `dst`, `a`, and `b`. SoA ops use one native per component,
  * matching `vm_soa3`: `ax`, `ay`, `az`, and `bx`, `by`, `bz` when the op
@@ -361,7 +361,7 @@ typedef struct vm_device_cmd {
     vm_dtype dtype;   /**< Element type; the (`op`, `dtype`) pair is validated by the core. */
     int m;            /**< GEMM row count of A and C; 0 for non-GEMM ops. */
     int n;            /**< Vector length, or GEMM column count of B and C; positive. */
-    int k;            /**< GEMM inner size; may be 0 (do not read `a` or `b`); 0 for non-GEMM ops. */
+    int k;            /**< GEMM inner size; can be 0 (do not read `a` or `b`); 0 for non-GEMM ops. */
     double alpha;     /**< AXPY or GEMM scale; ignored by ops without one, rounded to `dtype`. */
     double beta;      /**< GEMM scale of C; ignored by ops without one, rounded to `dtype`. */
     void *dst;        /**< `res`, `y`, `C`, or SoA result x. */

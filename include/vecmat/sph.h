@@ -52,7 +52,7 @@ VEC_API vm_float_t vm_sph_dw(vm_float_t r, vm_float_t h, int dim, int kernel);
 /**
  * @brief Density sum \f$\rho_i = m_i W(0, h) + \sum_j m_j W_{ij}\f$.
  *
- * An empty neighbor list returns the self term only. `z` may be NULL in 1-D
+ * An empty neighbor list returns the self term only. `z` can be NULL in 1-D
  * and 2-D.
  *
  * @param x Particle x coordinates; length at least the indices used.
@@ -79,7 +79,7 @@ VEC_API vm_float_t vm_sph_density(const vm_float_t *x, const vm_float_t *y,
  *
  * @param gx Output x component.
  * @param gy Output y component.
- * @param gz Output z component; may be NULL below 3-D.
+ * @param gz Output z component; can be NULL below 3-D.
  * @param x Particle x coordinates.
  * @param y Particle y coordinates.
  * @param z Particle z coordinates, or NULL below 3-D.
@@ -261,7 +261,7 @@ VEC_API bool vm_sph_wall(vm_float_t *ax, vm_float_t *ay, vm_float_t *az,
  *
  * @param ax Output x acceleration.
  * @param ay Output y acceleration.
- * @param az Output z acceleration; may be NULL below 3-D.
+ * @param az Output z acceleration; can be NULL below 3-D.
  * @param x Particle x coordinates.
  * @param y Particle y coordinates, or NULL below 2-D.
  * @param z Particle z coordinates, or NULL below 3-D.
