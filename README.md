@@ -68,17 +68,22 @@ machine learning, physics, and science.
 
 ## Product contract
 
-Four layers. A name that is not ready for one of them is experimental: it
-uses a `vm_x_*` prefix. `-DVECMAT_EXPERIMENTAL=ON` (off by default) builds
-those sources and defines `VECMAT_EXPERIMENTAL`, so `<vecmat.h>` declares
-them. The header can also be included on its own.
+| Layer               | What it is                                                                                                                                |
+|---------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| **Core**            | Vectors, matrices, quaternion, dual quaternions, clip-space, transforms, easing. Called every frame. Dual float ABI.                      |
+| **Fast path**       | `_ptr` kernels, `vm_cpu_*`, runtime dispatch, backend registration.                                                                       |
+| **Device offload**  | Buffers, one in-order queue, ops table (`vm_device_ops`). CPU as device 0. A GPU, NPU, or accelerator is added with `vm_device_register`. |
+| **Numeric extras**  | Dense algebra, solvers, and scientific helpers beyond Core. Are also SIMD optimized at limited coverage.                                  |
 
-| Layer               | What it is                                                                                                    |
-|---------------------|---------------------------------------------------------------------------------------------------------------|
-| **Core**            | `vector2/3/4`, `matrix2/3/4`, `quaternion`, clip-space, transforms, easing. Called every frame.               |
-| **Fast path**       | `_ptr` kernels, `vm_cpu_*`, runtime dispatch, `vm_backend_register`. Out-of-tree backends attach here.        |
-| **Device**          | Buffers, one in-order queue, and a few ops. Device 0 is the CPU. Other devices call `vm_device_register`.     |
-| **Numerics extras** | `vm_gemm`, heap `vm_mat`, LU / QR / SVD / Cholesky, Lanczos, CSR / CSC / KSP, softmax, SiLU, RMSNorm, uniform and normal draws, GOE/GUE, FFT, spacing, integrators, grid primitives. |
+### Experimental gate
+
+A name that is not ready for one of those four layers uses a `vm_x_*` prefix.
+Those names may change.
+
+`-DVECMAT_EXPERIMENTAL=ON` is off by default. The option builds
+`VECMAT_EXPERIMENTAL_SOURCES` and defines `VECMAT_EXPERIMENTAL` on the library.
+Install leaves `x_*` headers out unless the option is on. The source list on
+this branch is empty, so no `vm_x_*` API ships yet.
 
 Include one header:
 
@@ -86,8 +91,9 @@ Include one header:
 #include <vecmat.h>
 ```
 
-Individual headers work on their own. `types.h` includes `config.h`, and the
-other headers include `types.h`.
+Individual headers work on their own. `types.h` includes `config.h`. Most API
+headers include `types.h` and `abi.h`. `cpu.h` and `device.h` include
+`config.h`. `fp16.h` and `bf16.h` are optional headers included on their own.
 
 ```c
 #include <vecmat/vec.h>
@@ -100,8 +106,8 @@ other headers include `types.h`.
 - Default interfaces use **value types** and obvious names (`vector3`,
   `matrix4`, `quaternion`).
 - Angles are **radians** on unsuffixed APIs. Write `VM_DEG(90)` or call
-  the `_deg` suffix at the human/config edge; `VM_RAD(M_PI_2)` documents
-  an already-radian literal.
+  the `_deg` suffix at the human/config edge; `VM_RAD(M_PI_2)` documents an
+  already-radian literal.
 - Layout is **column-major**. Matrix products are `AB` so `(AB)v == A(Bv)`
   (column vector on the right). Every `mat*_mul` brief states that.
 - Components are **`.x/.y/.z`**, **`m11`, `m21`, …**, or a flat **`.v[]`**.
