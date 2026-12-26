@@ -42,7 +42,7 @@ typedef enum {
  * On success the `k` eigenvalues are descending within the selected end.
  * Eigenvector columns, when requested, are unit length with a positive
  * entry of largest magnitude. `eigenvectors` NULL skips the vectors.
- * `info` may be NULL. `iters` is the number of restarts performed (zero
+ * `info` can be NULL. `iters` is the number of restarts performed (zero
  * when the first build is enough), `rel_res` is the worst residual of the
  * returned pairs, and `ok` matches the bool result.
  *

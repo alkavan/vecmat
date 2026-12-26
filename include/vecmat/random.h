@@ -50,7 +50,7 @@ VEC_API void vm_rng_seed(vm_rng *rng, uint64_t seed);
  * One splitmix64 output. The top 53 bits, with the low bit set, times
  * 2^-53, is an exact IEEE-754 double in (0, 1). That value is rounded to
  * `vm_float_t` and written through `u`. An f32 rounding of a value near 1
- * may be 1.
+ * can be 1.
  *
  * A null `rng` or a null `u` returns false and does not write. `rng` is
  * left unchanged.
