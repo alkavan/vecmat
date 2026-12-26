@@ -477,3 +477,25 @@ Build 4×4 rotation matrices from axis angles in radians
 - `mat4_rotation_y` / `mat4_rotation_y_deg`
 - `mat4_rotation_z` / `mat4_rotation_z_deg`
 - `mat4_rotation` / `mat4_rotation_deg`
+
+## Curves
+
+`include/vecmat/curve.h`. `t` is not clamped. `0` and `1` are the segment
+ends. Easing stays the 1-D remap; these functions evaluate a position.
+
+One-segment curves, scalar and on `vector2` / `vector3`:
+
+- `vm_bezier2` / `vec2_bezier2` / `vec3_bezier2` — quadratic Bézier
+- `vm_bezier3` / `vec2_bezier3` / `vec3_bezier3` — cubic Bézier
+- `vm_hermite` / `vec2_hermite` / `vec3_hermite` — cubic Hermite
+- `vm_catmull_rom` / `vec2_catmull_rom` / `vec3_catmull_rom` — uniform Catmull-Rom
+
+Polyline arc-length on caller-owned points: `vm_polyline_length`,
+`vm_polyline_sample`. One cubic knot span: `vm_knot_cubic`,
+`vec2_knot_cubic`, `vec3_knot_cubic`.
+
+A multi-span path reads caller-owned points or a knot vector and does not
+copy them (`vm_path`, `vm_path_kind`, `vm_path_eval`, `vm_path_length`,
+`vm_path_sample`). `VM_PATH_POINTS` is a uniform Catmull-Rom through the
+points. `VM_PATH_KNOTS` is a cubic B-spline on the knots and the points as
+controls.

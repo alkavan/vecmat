@@ -130,23 +130,45 @@ other headers include `types.h`.
   code that stored a mask as a number.
 
 ### Math types
-- Float vectors: 2D, 3D, 4D (`vector2` / `vector3` / `vector4`).
-- Integer vectors: same sizes (`vector2i` / `vector3i` / `vector4i`).
-- Float and integer matrices: 2×2, 3×3, 4×4.
-- Quaternions for rotation. Dual quaternions store a rigid transform
-  (`dual_quaternion`, `dquat_from_rt`, `dquat_mul`, `dquat_normalize`,
-  `dquat_transform_point`), a skinning blend of a few transforms
-  (`dquat_blend`), and screw-motion extraction (`dquat_screw`,
-  `dquat_to_screw`).
-- Easing functions for animation-style interpolation (`vm_smoothstep`, `vm_quadratic_ease_in`,
-  and the rest of `easing.h`).
-- One-segment curves: quadratic and cubic Bézier, Hermite, and Catmull-Rom.
-  Polyline arc-length (`vm_polyline_length`, `vm_polyline_sample`) and one
-  cubic knot span (`vm_knot_cubic`, `vec2_knot_cubic`, `vec3_knot_cubic`).
-  A multi-span path on caller-owned points or knots (`vm_path`,
-  `vm_path_kind`, `vm_path_eval`, `vm_path_length`, `vm_path_sample`)
-  (`curve.h`).
-- Clip-space presets for OpenGL (`RH_NO`), Vulkan (`RH_ZO`) and Direct3D (`LH_ZO`).
+
+Everyday calls take and return these value types. Float types use the
+translation unit's width. Integer types use the library's integer width.
+See [Precision](#precision). Components are named fields or a flat `.v[]`.
+Matrices are column-major; `m11` is column 0, row 0.
+
+#### Vectors
+
+| Type | Kind | Size | Fields |
+|------|------|------|--------|
+| `vector2` | float | 2-D | `.x`, `.y` |
+| `vector3` | float | 3-D | `.x`, `.y`, `.z` |
+| `vector4` | float | 4-D | `.x`, `.y`, `.z`, `.w` |
+| `vector2i` | integer | 2-D | `.x`, `.y` |
+| `vector3i` | integer | 3-D | `.x`, `.y`, `.z` |
+| `vector4i` | integer | 4-D | `.x`, `.y`, `.z`, `.w` |
+
+See [Vector usage](doc/vector-usage.md).
+
+#### Matrices
+
+| Type | Kind | Size |
+|------|------|------|
+| `matrix2` | float | 2×2 |
+| `matrix3` | float | 3×3 |
+| `matrix4` | float | 4×4 |
+| `matrix2i` | integer | 2×2 |
+| `matrix3i` | integer | 3×3 |
+| `matrix4i` | integer | 4×4 |
+
+Named elements are `m11`, `m21`, etc. See [Matrix usage](doc/matrix-usage.md).
+
+#### Rotations and rigid transforms
+
+| Type | What it stores |
+|------|----------------|
+| `quaternion` | Rotation. Vector part `.x` / `.y` / `.z`, scalar `.w`. |
+| `dual_quaternion` | Rigid transform. `.real` is the rotation, `.dual` is the dual part. |
+| `dquat_screw` | Screw of that transform: `.axis`, `.angle`, `.pitch`, `.point`. `.ok` is false when the real part is zero. |
 
 ### Two ways to call everything
 - By-value helpers for everyday code.
@@ -260,7 +282,7 @@ is `nvidia/ga10x` in [Modules](doc/modules.md).
 
 Heap matrices, GEMM, softmax, SiLU, RMSNorm, Lanczos, spectral spacing,
 uniform and normal draws, GOE and GUE, FFT, sparse solvers, integrators,
-and the clip-space helpers are in [Numerics extras](doc/numerics.md). That
+curves, and the clip-space helpers are in [Numerics extras](doc/numerics.md). That
 page is the contract for GEMM tiles and packed-A reuse.
 
 ## Documentation
@@ -410,6 +432,7 @@ and `VECMAT_GEMM_THREADS` are environment variables, not CMake options.
 * [Basic usage](doc/basic-usage.md) — include, values, and an affine model matrix.
 * [Vector usage](doc/vector-usage.md) — constructors, slide / reflect, a particle step.
 * [Matrix usage](doc/matrix-usage.md) — column-major layout, `mat4_trs`, a camera.
+* [Easing](doc/easing.md) — remaps of normalized time, and smoothstep.
 * [Explicit mechanics](doc/explicit.md) — strain, Hooke, J2, geometry, and batch 3×3.
 * [Hydrodynamics](doc/hydro.md) — EOS, one-cell hydro, projection, and MAC.
 * [Bernoulli](doc/bernoulli.md) — continuity and streamline pressure.
