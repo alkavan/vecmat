@@ -177,106 +177,46 @@ Named elements are `m11`, `m21`, etc. See [Matrix usage](doc/matrix-usage.md).
 ## Fast path
 
 The **real work** lives in `_ptr` functions (pointers in, pointers out).
-Scalar queries (`length`, `dot`, `distance`, `angle`, determinants, equality)
-keep the by-value function as the body. Their `_ptr` names are header adapters:
-same result, inputs passed by pointer, not exported kernels.
+Dispatched kernels call `vm_cpu_init()` on first use.
 
 **Selection order:**
 `registered backends (by priority) → SVE2 → SVE → NEON → AVX-512F → AVX2 (+FMA) → AVX → scalar`
 
-`vm_backend_register()` installs a complete `_ptr` table (`vm_backend_ops`).
-Call it before the first `vm_cpu_init()`. The same pointer is idempotent; a
-table with a missing slot is rejected. Public code does not `dlopen`.
-
-```c
-vm_cpu_init();
-printf("compiled=%s runtime=%s selected=%s\n",
-       vm_cpu_name(vm_cpu_compiled_features()),
-       vm_cpu_name(vm_cpu_runtime_features()),
-       vm_cpu_name(vm_cpu_selected_features()));
-```
-
-`vm_cpu_init()` is thread-safe (C11 atomics, double-checked locking) and
-idempotent. Concurrent first-use of dispatched kernels is safe.
-
 ### ISA matrix
 
-| Backend      | CMake flag              | Default       | Dispatched ops                                                                           | CI label                                                                      |
-|--------------|-------------------------|---------------|------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------|
-| Scalar       | (always)                | ON            | full public `_ptr` set                                                                   | run on every job (fallback)                                                   |
-| AVX          | `VECMAT_ENABLE_AVX`     | ON on x86-64  | dispatched vec4 maps, mat4 mul / transpose / mul_vec, quat mul / normalize, GEMM ukernel | compiled + run on Linux / Windows x86-64 when the host has AVX                |
-| AVX2 (FMA)   | `VECMAT_ENABLE_AVX2`    | ON on x86-64  | same set; lerp / mat4 / quat use FMA                                                     | compiled + typically selected on GitHub x86-64 runners                        |
-| AVX-512F     | `VECMAT_ENABLE_AVX512F` | ON on x86-64  | same set                                                                                 | compiled on x86-64 jobs; **runtime only if the host has AVX-512F**            |
-| NEON / ASIMD | `VECMAT_ENABLE_NEON`    | ON on AArch64 | same dispatched set (in-tree Armv8-A ASIMD schedule)                                     | compiled + run on Linux aarch64 and Windows ARM64 jobs                        |
-| SVE          | `VECMAT_ENABLE_SVE`     | ON on AArch64 | same dispatched set; f64 walks `svcntd()` chunks                                         | **compile-tested only** (permanent; no native or qemu run job)                |
-| SVE2         | `VECMAT_ENABLE_SVE2`    | ON on AArch64 | same dispatched set; f64 walks `svcntd()` chunks                                         | **compile-tested only** (permanent; no native or qemu run job)                |
+| Backend      | CMake flag              | Default       | Dispatched ops                                      | CI label                                                                      |
+|--------------|-------------------------|---------------|-----------------------------------------------------|-------------------------------------------------------------------------------|
+| Scalar       | (always)                | ON            | dispatched `_ptr` table                             | run on every job (fallback)                                                   |
+| AVX          | `VECMAT_ENABLE_AVX`     | ON on x86-64  | same set                                            | compiled + run on Linux / Windows x86-64 jobs                                 |
+| AVX2 (FMA)   | `VECMAT_ENABLE_AVX2`    | ON on x86-64  | same set; lerp / mat4 / quat use FMA                | compiled + typically selected on GitHub x86-64 runners                        |
+| AVX-512F     | `VECMAT_ENABLE_AVX512F` | ON on x86-64  | same set                                            | compiled on x86-64 jobs; **runtime only if the host has AVX-512F**            |
+| NEON / ASIMD | `VECMAT_ENABLE_NEON`    | ON on AArch64 | same set (in-tree Armv8-A ASIMD schedule)           | compiled + run on Linux aarch64 and Windows ARM64 jobs                        |
+| SVE          | `VECMAT_ENABLE_SVE`     | ON on AArch64 | same set; f64 walks `svcntd()` chunks               | **compile-tested only** (permanent; no native or qemu run job)                |
+| SVE2         | `VECMAT_ENABLE_SVE2`    | ON on AArch64 | same set; f64 walks `svcntd()` chunks               | **compile-tested only** (permanent; no native or qemu run job)                |
 
-The GEMM ukernel slot in that table stays 8×8. With no registered backend,
-the packer uses 12×8 on AVX2 and 16×14 on AVX-512 when that kernel was
-compiled. When `N` spans more than one NC panel, a packed A slice that fits
-in 4 MiB is reused across those panels. See [Numerics extras](doc/numerics.md).
+The dispatched set is `VECMAT_DISPATCH_LIST` in `vecmat/backend.h`.
 
 **x86 floor is AVX.** Pre-AVX x86 runs scalar kernels. There is no SSE
 backend, and none will be added for completeness.
 
-**AVX2 also needs FMA.** Its kernels are built with `-mfma`, so the tier
-is picked only when `vm_cpu_runtime_features()` also has `VM_CPU_FMA`
-(CPUID.1:ECX bit 12 plus the OS YMM state AVX needs). A CPU or VM that
-hides FMA falls to the next tier: AVX for the dispatched set, scalar for
-the direct-call kernels (array, batch3, eos, sph). AVX-512F kernels are
-also built with `-mfma`, but every AVX-512F CPU has FMA3, so that tier
-checks only `VM_CPU_AVX512F`; a hypervisor that masks FMA while exposing
-AVX-512F is unsupported. The `vm_soa3_*` AVX2
-kernels emit no FMA and need only AVX2. `VM_CPU_FMA` is a feature bit, not a
-tier: `vm_cpu_selected_features()` never returns it and `VECMAT_FORCE_ISA`
-has no `fma` value. A forced `avx2` or `avx512f` binds that tier without
-checking FMA, just as it does not check the ISA itself.
+**AVX2 also needs FMA.** Without FMA the dispatched set falls to AVX.
 
-**Strict math.** By default AVX2 / AVX-512 kernels use FMA; scalar does
-not. Last bits may differ. Set `-DVECMAT_STRICT_MATH=ON` for bit-identical
-results across all backends on the fixed-size kernels. See
+**Strict math.** By default AVX2 / AVX-512 / NEON / SVE kernels use FMA;
+scalar does not. Last bits may differ. Set `-DVECMAT_STRICT_MATH=ON` for
+bit-identical results across all backends on the fixed-size kernels. See
 [Numerics extras](doc/numerics.md).
 
-**Supported means a green job with that label.** A native run counts.
-A qemu run counts only when the label says qemu. SVE and SVE2 stay
-compile-tested, so they are not supported. Force-ISA jobs run `scalar` on
-every platform, `avx` and `avx2` on x86-64, and `neon` on AArch64.
-`avx512f` runs only when the host advertises it; otherwise that job is
-compile-tested. `VECMAT_FORCE_ISA` does not make an uncompiled ISA selectable.
+**SVE and SVE2** are supported on AArch64. CI compile-tests those kernels;
+the current ARM runners do not execute them.
 
-**SVE and SVE2 kernels:** SVE and SVE2 f64 `vec4` / `mat4` kernels cover four
-doubles in `svcntd()` chunks, so a 128-bit core takes two passes and a 256-bit
-core takes one. f64 `quat_mul` uses the scalar formula: `svtbl` needs all four
-lanes in one register. MSVC has no SVE intrinsics, so those kernels are off on
-MSVC for both widths.
-
-**MSVC ARM64 jobs compile and run tests.** `VECMAT_FORCE_ISA`
-(`scalar`, `avx`, `avx2`, `avx512f`, `neon`, `sve`, `sve2`) overrides the
-compiled/runtime pick when that ISA is compiled in. A registered backend
-still wins.
-
-**Optional CPU backends are not in the default library.** They register through
-`vm_backend_register()` and can be left out of a build. The docs contain some examples:
-* [Modules](doc/modules.md)
+**Optional CPU backends** register through `vm_backend_register()`. See
+[Modules](doc/modules.md).
 
 **GPUs, NPUs, and accelerators use the device API.** Device 0 is the CPU.
-A device module registers with `vm_device_register`. It is not a CPU feature
-bit and it does not fill `vm_backend_ops`. See [Devices](doc/device.md).
+See [Devices](doc/device.md).
 
-**Public modules live in `vecmat-vendors`.** The recommended layout is a
-`vendors/` checkout under this tree (optional submodule). Then
-`-DVECMAT_MODULES=arm/fp16` is enough. If the repository is checked out beside
-the tree instead, pass `-DVECMAT_MODULES_PATH=../vecmat-vendors`. Each entry
-is a `backend`, a `width`, a `feature`, or a `device`. Private modules are
-loaded the same way from their own tree. The NEON row above is the in-tree
-Armv8-A schedule. Tests and benchmarks call `vm_backend_modules_register()`
-and do not include a backend header. A backend may append
-`VECMAT_MODULE_TEST_SOURCES` and `VECMAT_MODULE_BENCH_SOURCES`; those files
-live in the vendor tree. A device module builds its own library. The example
-is `nvidia/ga10x` in [Modules](doc/modules.md).
-
-**Windows shared builds export with `VEC_API`.** Float exports are `name32` /
-`name64`. Integer names and `vm_cpu_*` stay unsuffixed.
+Dispatch, ISA notes, `VECMAT_FORCE_ISA`, backends, and exports are in
+[Fast path](doc/fast-path.md).
 
 ## Numerics extras
 
@@ -413,8 +353,8 @@ Integer macros must match the linked library. `VECMAT_USE_F64` is per TU.
 | CMake flag                               | Default                                 | Effect                                                                            |
 |------------------------------------------|-----------------------------------------|-----------------------------------------------------------------------------------|
 | `VECMAT_RUNTIME_DISPATCH`                | ON, except MSVC                         | Build the ISA probes and the dispatched kernels. OFF leaves scalar bodies only.   |
-| `VECMAT_ENABLE_AVX` / `AVX2` / `AVX512F` | ON on x86-64                            | Compile that kernel set. Ignored off x86-64. See the ISA matrix.                  |
-| `VECMAT_ENABLE_NEON` / `SVE` / `SVE2`    | ON on AArch64                           | Compile that kernel set. SVE/SVE2 are ignored on MSVC. See the ISA matrix.        |
+| `VECMAT_ENABLE_AVX` / `AVX2` / `AVX512F` | ON on x86-64                            | Compile that kernel set. Ignored off x86-64. See the [ISA matrix](#isa-matrix).   |
+| `VECMAT_ENABLE_NEON` / `SVE` / `SVE2`    | ON on AArch64                           | Compile that kernel set. SVE/SVE2 are ignored on MSVC. See the [ISA matrix](#isa-matrix). |
 | `VECMAT_STRICT_MATH`                     | OFF                                     | Dispatched mat4 / quat / lerp use mul+add so every backend matches scalar bits.   |
 | `VECMAT_MODULES`                         | empty                                   | Module paths such as `arm/fp16`, relative to `vendors/` or `VECMAT_MODULES_PATH`. |
 | `VECMAT_MODULES_PATH`                    | empty                                   | Extra roots when modules are not under `vendors/`.                                |
