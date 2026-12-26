@@ -185,16 +185,17 @@ Named elements are `m11`, `m21`, etc. See [Matrix usage](doc/matrix-usage.md).
 The **real work** lives in `_ptr` functions (pointers in, pointers out).
 Dispatched kernels call `vm_cpu_init()` on first use.
 
-A registered backend (highest priority) binds the whole `_ptr` table.
+![Vecmat CPU dispatch graph](doc/dispatch-graph.svg)
 
-Otherwise, first compiled-and-present tier on this machine:
-
-- **AArch64:** `SVE2 → SVE → NEON → scalar`
-- **x86-64:** `AVX-512F → AVX2 (needs FMA) → AVX → scalar`
-- **else:** `scalar`
-
-AVX2 without FMA falls to AVX. `VECMAT_FORCE_ISA` overrides the ladder
-when that ISA is compiled; a registered backend still wins.
+If the graph does not render: a registered backend (highest priority) binds
+the whole `_ptr` table and wins over `VECMAT_FORCE_ISA`. Otherwise the first
+compiled-and-present tier on this machine is AArch64 SVE2, then SVE, then
+NEON, then scalar; x86-64 AVX-512F, then AVX2 with FMA, then AVX, then
+scalar; other machines scalar. SVE runtime detection is Linux-only. Probed
+side features (FMA, F16C, AVX-512BW, AVX-512VL, AVX-512 BF16, ARM FP16,
+ARM BF16, I8MM) are not dispatch tiers. AVX2 without FMA falls to AVX.
+`VECMAT_FORCE_ISA` overrides the graph when that ISA is compiled; a
+registered backend still wins.
 
 ### ISA matrix
 

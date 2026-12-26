@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="896" viewBox="0 0 1120 896" role="img" aria-labelledby="title desc">
+  <title id="title">Vecmat CPU dispatch graph</title>
+  <desc id="desc">Registered backend binds the whole _ptr table and wins over VECMAT_FORCE_ISA. AArch64 dispatch is SVE2, then SVE, then NEON, then scalar. x86-64 dispatch is AVX-512F, then AVX2 with FMA, then AVX, then scalar. Side features are probed and are not tiers. Reserved features sit in their own panel, grouped by architecture.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c5d0de"/>
+    </marker>
+    <marker id="arrSide" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c4b48a"/>
+    </marker>
+    <style>.t { font-family: Inter, "Noto Sans", "DejaVu Sans", sans-serif; }</style>
+  </defs>
+  <rect width="1120" height="896" fill="#0e1624"/>
+
+  <text class="t" x="560" y="26" text-anchor="middle" font-size="24" font-weight="700" fill="#e8eef7">Vecmat CPU dispatch</text>
+  <text class="t" x="560" y="44" text-anchor="middle" font-size="13" font-weight="500" fill="#9aabc2">Dispatched _ptr table · first compiled-and-present tier</text>
+
+  <rect x="16" y="54" width="1088" height="46" rx="10" fill="#152033" stroke="#2a3b55"/>
+  <path d="M 26 54 H 184 V 100 H 26 Q 16 100 16 90 V 64 Q 16 54 26 54 Z" fill="#4aa3ff"/>
+  <text class="t" x="100" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#061525">REGISTERED BACKEND</text>
+  <text class="t" x="200" y="73" text-anchor="start" font-size="13" font-weight="600" fill="#e8eef7">binds the whole _ptr table</text>
+  <text class="t" x="200" y="91" text-anchor="start" font-size="12" font-weight="500" fill="#9aabc2">Wins over VECMAT_FORCE_ISA</text>
+
+  <rect x="16" y="110" width="536" height="456" rx="12" fill="#152033" stroke="#2a3b55"/>
+  <rect x="568" y="110" width="536" height="456" rx="12" fill="#152033" stroke="#2a3b55"/>
+  <text class="t" x="284" y="134" text-anchor="middle" font-size="18" font-weight="700" fill="#e8eef7">AArch64</text>
+  <text class="t" x="804" y="134" text-anchor="middle" font-size="18" font-weight="700" fill="#e8eef7">x86-64</text>
+  <text class="t" x="284" y="152" text-anchor="middle" font-size="12" font-weight="500" fill="#9aabc2">SVE runtime is Linux-only</text>
+  <text class="t" x="804" y="152" text-anchor="middle" font-size="12" font-weight="500" fill="#9aabc2">No SSE · pre-AVX is scalar</text>
+
+  <!-- AArch64 spine, vertical middle of the panel -->
+  <circle cx="78" cy="338" r="34" fill="#2fce6a"/>
+  <text class="t" x="78" y="343" text-anchor="middle" font-size="15" font-weight="700" fill="#06210f">scalar</text>
+  <circle cx="198" cy="338" r="34" fill="#2fce6a"/>
+  <text class="t" x="198" y="343" text-anchor="middle" font-size="15" font-weight="700" fill="#06210f">NEON</text>
+  <circle cx="318" cy="338" r="34" fill="#2fce6a"/>
+  <text class="t" x="318" y="343" text-anchor="middle" font-size="15" font-weight="700" fill="#06210f">SVE</text>
+  <circle cx="438" cy="338" r="34" fill="#2fce6a"/>
+  <text class="t" x="438" y="343" text-anchor="middle" font-size="15" font-weight="700" fill="#06210f">SVE2</text>
+  <line x1="404" y1="338" x2="352" y2="338" stroke="#c5d0de" stroke-width="2.2" marker-end="url(#arr)"/>
+  <line x1="284" y1="338" x2="232" y2="338" stroke="#c5d0de" stroke-width="2.2" marker-end="url(#arr)"/>
+  <line x1="164" y1="338" x2="112" y2="338" stroke="#c5d0de" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <circle cx="198" cy="214" r="32" fill="#d7c7a3"/>
+  <text class="t" x="198" y="210" text-anchor="middle" font-size="11" font-weight="700" fill="#2a2416">ARM</text>
+  <text class="t" x="198" y="224" text-anchor="middle" font-size="11" font-weight="700" fill="#2a2416">FP16</text>
+  <line x1="198" y1="246" x2="198" y2="301" stroke="#c4b48a" stroke-width="1.7" marker-end="url(#arrSide)"/>
+
+  <circle cx="198" cy="450" r="32" fill="#d7c7a3"/>
+  <text class="t" x="198" y="455" text-anchor="middle" font-size="12" font-weight="700" fill="#2a2416">I8MM</text>
+  <circle cx="286" cy="450" r="32" fill="#d7c7a3"/>
+  <text class="t" x="286" y="446" text-anchor="middle" font-size="11" font-weight="700" fill="#2a2416">ARM</text>
+  <text class="t" x="286" y="460" text-anchor="middle" font-size="11" font-weight="700" fill="#2a2416">BF16</text>
+  <line x1="198" y1="372" x2="198" y2="415" stroke="#c4b48a" stroke-width="1.7" marker-end="url(#arrSide)"/>
+  <path d="M 222 362 C 248 392, 274 404, 286 415" fill="none" stroke="#c4b48a" stroke-width="1.7" marker-end="url(#arrSide)"/>
+  <text class="t" x="36" y="545" text-anchor="start" font-size="12" font-weight="500" fill="#9aabc2">Off Linux the picker falls to NEON unless VECMAT_FORCE_ISA forces SVE</text>
+
+  <!-- x86-64 extras above the spine -->
+  <circle cx="736" cy="214" r="26" fill="#d7c7a3"/>
+  <text class="t" x="736" y="219" text-anchor="middle" font-size="12" font-weight="700" fill="#2a2416">F16C</text>
+  <circle cx="852" cy="214" r="26" fill="#d7c7a3"/>
+  <text class="t" x="852" y="219" text-anchor="middle" font-size="12" font-weight="700" fill="#2a2416">FMA</text>
+  <circle cx="988" cy="210" r="30" fill="#d7c7a3"/>
+  <text class="t" x="988" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#2a2416">AVX-512</text>
+  <text class="t" x="988" y="220" text-anchor="middle" font-size="11" font-weight="700" fill="#2a2416">BF16</text>
+  <line x1="736" y1="240" x2="736" y2="301" stroke="#c4b48a" stroke-width="1.7" marker-end="url(#arrSide)"/>
+  <line x1="852" y1="240" x2="852" y2="301" stroke="#c4b48a" stroke-width="1.7" marker-end="url(#arrSide)"/>
+  <line x1="988" y1="240" x2="988" y2="289" stroke="#c4b48a" stroke-width="1.7" marker-end="url(#arrSide)"/>
+
+  <!-- x86-64 spine, vertical middle of the panel -->
+  <circle cx="620" cy="338" r="34" fill="#2fce6a"/>
+  <text class="t" x="620" y="343" text-anchor="middle" font-size="15" font-weight="700" fill="#06210f">scalar</text>
+  <circle cx="736" cy="338" r="34" fill="#2fce6a"/>
+  <text class="t" x="736" y="343" text-anchor="middle" font-size="15" font-weight="700" fill="#06210f">AVX</text>
+  <circle cx="852" cy="338" r="34" fill="#2fce6a"/>
+  <text class="t" x="852" y="343" text-anchor="middle" font-size="15" font-weight="700" fill="#06210f">AVX2</text>
+  <circle cx="988" cy="338" r="46" fill="#2fce6a"/>
+  <text class="t" x="988" y="343" text-anchor="middle" font-size="15" font-weight="700" fill="#06210f">AVX-512F</text>
+  <line x1="942" y1="338" x2="886" y2="338" stroke="#c5d0de" stroke-width="2.2" marker-end="url(#arr)"/>
+  <line x1="818" y1="338" x2="770" y2="338" stroke="#c5d0de" stroke-width="2.2" marker-end="url(#arr)"/>
+  <line x1="702" y1="338" x2="654" y2="338" stroke="#c5d0de" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <circle cx="920" cy="450" r="40" fill="#d7c7a3"/>
+  <text class="t" x="920" y="455" text-anchor="middle" font-size="12" font-weight="700" fill="#2a2416">AVX-512BW</text>
+  <circle cx="1032" cy="450" r="40" fill="#d7c7a3"/>
+  <text class="t" x="1032" y="455" text-anchor="middle" font-size="12" font-weight="700" fill="#2a2416">AVX-512VL</text>
+  <path d="M 964 377 C 948 398, 942 406, 941 413" fill="none" stroke="#c4b48a" stroke-width="1.7" marker-end="url(#arrSide)"/>
+  <path d="M 1005 381 C 1016 398, 1018 406, 1018 413" fill="none" stroke="#c4b48a" stroke-width="1.7" marker-end="url(#arrSide)"/>
+  <text class="t" x="588" y="545" text-anchor="start" font-size="12" font-weight="500" fill="#9aabc2">AVX2 needs FMA · AVX-512F implies FMA</text>
+
+  <rect x="16" y="578" width="1088" height="46" rx="10" fill="#152033" stroke="#2a3b55"/>
+  <text class="t" x="32" y="606" text-anchor="start" font-size="13" font-weight="700" fill="#e8eef7">else</text>
+  <rect x="72" y="578" width="112" height="46" fill="#2fce6a"/>
+  <text class="t" x="128" y="606" text-anchor="middle" font-size="12" font-weight="700" fill="#06210f">SCALAR</text>
+  <text class="t" x="200" y="606" text-anchor="start" font-size="13" font-weight="500" fill="#e8eef7">Other architectures</text>
+
+  <rect x="16" y="632" width="1088" height="176" rx="10" fill="#152033" stroke="#2a3b55"/>
+  <text class="t" x="560" y="656" text-anchor="middle" font-size="13" font-weight="700" fill="#9aabc2">Reserved</text>
+
+  <text class="t" x="48" y="730" text-anchor="start" font-size="16" font-weight="700" fill="#e8eef7">AArch64</text>
+  <circle cx="160" cy="724" r="24" fill="none" stroke="#8b97a8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="t" x="160" y="729" text-anchor="middle" font-size="12" font-weight="700" fill="#d5dbe6">SME</text>
+  <circle cx="228" cy="724" r="24" fill="none" stroke="#8b97a8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="t" x="228" y="729" text-anchor="middle" font-size="12" font-weight="700" fill="#d5dbe6">SME2</text>
+
+  <text class="t" x="412" y="730" text-anchor="start" font-size="16" font-weight="700" fill="#e8eef7">x86-64</text>
+  <circle cx="512" cy="724" r="26" fill="none" stroke="#8b97a8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="t" x="512" y="729" text-anchor="middle" font-size="12" font-weight="700" fill="#d5dbe6">AVX10</text>
+  <circle cx="582" cy="724" r="24" fill="none" stroke="#8b97a8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="t" x="582" y="729" text-anchor="middle" font-size="12" font-weight="700" fill="#d5dbe6">AMX</text>
+  <circle cx="650" cy="724" r="24" fill="none" stroke="#8b97a8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="t" x="650" y="729" text-anchor="middle" font-size="12" font-weight="700" fill="#d5dbe6">ACE</text>
+
+  <text class="t" x="814" y="730" text-anchor="start" font-size="16" font-weight="700" fill="#e8eef7">RISC-V</text>
+  <circle cx="912" cy="724" r="24" fill="none" stroke="#8b97a8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="t" x="912" y="729" text-anchor="middle" font-size="12" font-weight="700" fill="#d5dbe6">RVV</text>
+  <circle cx="980" cy="724" r="24" fill="none" stroke="#8b97a8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="t" x="980" y="729" text-anchor="middle" font-size="12" font-weight="700" fill="#d5dbe6">ZVFH</text>
+  <circle cx="1048" cy="724" r="24" fill="none" stroke="#8b97a8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="t" x="1048" y="729" text-anchor="middle" font-size="12" font-weight="700" fill="#d5dbe6">ZVBB</text>
+
+  <circle cx="40" cy="852" r="10" fill="#2fce6a"/>
+  <text class="t" x="58" y="856" text-anchor="start" font-size="12" font-weight="500" fill="#e8eef7">tier</text>
+  <circle cx="114" cy="852" r="10" fill="#d7c7a3"/>
+  <text class="t" x="132" y="856" text-anchor="start" font-size="12" font-weight="500" fill="#e8eef7">side feature</text>
+  <circle cx="234" cy="852" r="10" fill="none" stroke="#8b97a8" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <text class="t" x="252" y="856" text-anchor="start" font-size="12" font-weight="500" fill="#e8eef7">reserved</text>
+  <circle cx="344" cy="852" r="10" fill="#4aa3ff"/>
+  <text class="t" x="362" y="856" text-anchor="start" font-size="12" font-weight="500" fill="#e8eef7">backend</text>
+  <text class="t" x="820" y="856" text-anchor="start" font-size="12" font-weight="500" fill="#9aabc2">Arrows point toward the fallback</text>
+</svg>
