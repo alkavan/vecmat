@@ -1852,27 +1852,32 @@ bool vm_chol_solve(const vm_mat *L, const vm_float_t *b, vm_float_t *x)
 
     const int n = L->rows;
     for (int i = 0; i < n; ++i) {
-        vm_float_t s = b[i];
-        for (int k = 0; k < i; ++k) {
-            s -= *mat_at(L, i, k) * x[k];
-        }
-        const vm_float_t d = *mat_at(L, i, i);
-        if (VECMAT_FABS(d) <= VECMAT_EPSILON) {
-            return false;
-        }
-        x[i] = s / d;
+        x[i] = b[i];
     }
 
-    for (int i = n - 1; i >= 0; --i) {
-        vm_float_t s = x[i];
-        for (int k = i + 1; k < n; ++k) {
-            s -= *mat_at(L, k, i) * x[k];
-        }
-        const vm_float_t d = *mat_at(L, i, i);
+    /* Forward: L y = b. After scaling y[j], update the remaining lower column. */
+    for (int j = 0; j < n; ++j) {
+        const vm_float_t d = *mat_at(L, j, j);
         if (VECMAT_FABS(d) <= VECMAT_EPSILON) {
             return false;
         }
-        x[i] = s / d;
+        x[j] /= d;
+        if (j + 1 < n) {
+            vm_axpy(x + j + 1, -x[j], mat_at(L, j + 1, j), n - j - 1);
+        }
+    }
+
+    /* Backsolve: Lᵀ x = y. Left-looking contiguous lower column of L. */
+    for (int j = n - 1; j >= 0; --j) {
+        vm_float_t s = x[j];
+        if (j + 1 < n) {
+            s -= vm_dot(mat_at(L, j + 1, j), x + j + 1, n - j - 1);
+        }
+        const vm_float_t d = *mat_at(L, j, j);
+        if (VECMAT_FABS(d) <= VECMAT_EPSILON) {
+            return false;
+        }
+        x[j] = s / d;
     }
 
     return true;
