@@ -122,7 +122,7 @@ TEST_CASE(cpu_bits_sit_in_family_ranges, "[cpu]") {
     const vm_cpu_features_t generic = VM_CPU_SCALAR | VM_CPU_BACKEND;
     const vm_cpu_features_t x86 = VM_CPU_AVX | VM_CPU_AVX2 | VM_CPU_AVX512F | VM_CPU_FMA
                                 | VM_CPU_F16C | VM_CPU_AVX512BW | VM_CPU_AVX512VL
-                                | VM_CPU_AVX512BF16;
+                                | VM_CPU_AVX512BF16 | VM_CPU_AVX512FP16;
     const vm_cpu_features_t arm = VM_CPU_NEON | VM_CPU_SVE | VM_CPU_SVE2
                                 | VM_CPU_ARM_FP16 | VM_CPU_ARM_BF16 | VM_CPU_I8MM;
     REQUIRE((generic & ~VM_CPU_GENERIC_MASK) == 0);
@@ -137,6 +137,29 @@ TEST_CASE(cpu_bits_sit_in_family_ranges, "[cpu]") {
     REQUIRE((vm_cpu_runtime_features() & ~defined) == 0);
     REQUIRE((vm_cpu_compiled_features() & ~defined) == 0);
     REQUIRE((defined & 0x80000000u) == 0);
+    REQUIRE(sizeof(vm_cpu_features_t) == 4);
+    REQUIRE(VM_CPU_AVX512FP16 == (1u << 15));
+    REQUIRE((VM_CPU_AVX512FP16 & VM_CPU_X86_MASK) == VM_CPU_AVX512FP16);
+}
+
+TEST_CASE(cpu_avx512fp16_is_feature_not_tier, "[cpu]") {
+    vm_cpu_init();
+
+    const vm_cpu_features_t compiled = vm_cpu_compiled_features();
+    const vm_cpu_features_t runtime = vm_cpu_runtime_features();
+    const vm_cpu_features_t selected = vm_cpu_selected_features();
+
+    /* Side feature: runtime fact, never compiled in, never a selected tier. */
+    REQUIRE((compiled & VM_CPU_AVX512FP16) == 0);
+    REQUIRE(selected != VM_CPU_AVX512FP16);
+    if (runtime & VM_CPU_AVX512FP16)
+        REQUIRE((runtime & VM_CPU_AVX512F) != 0);
+    if (selected != VM_CPU_BACKEND && (compiled & VM_CPU_AVX512F) &&
+        (runtime & VM_CPU_AVX512F)) {
+        const char *forced = getenv("VECMAT_FORCE_ISA");
+        if (!(forced && forced[0] != '\0'))
+            REQUIRE(selected == VM_CPU_AVX512F);
+    }
 }
 
 TEST_CASE(cpu_ladder_matches_if_chain, "[cpu]") {

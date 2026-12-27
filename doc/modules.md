@@ -171,12 +171,13 @@ exempt because it disables contraction and emits no FMA, so it checks plain
 values are C11 enum constants, so they stay within bits 0..30; bit 31 is
 unused. Placeholders are commented in `cpu.h` and not probed yet.
 `VM_CPU_F16C`, `VM_CPU_AVX512BW`, `VM_CPU_AVX512VL`, `VM_CPU_AVX512BF16`,
-`VM_CPU_ARM_FP16`, `VM_CPU_ARM_BF16`, and `VM_CPU_I8MM` are features, not tiers.
+`VM_CPU_AVX512FP16`, `VM_CPU_ARM_FP16`, `VM_CPU_ARM_BF16`, and `VM_CPU_I8MM`
+are features, not tiers.
 
 | Bits   | Family  | Mask                  | Defined                                          | Reserved placeholders                              |
 |--------|---------|-----------------------|--------------------------------------------------|----------------------------------------------------|
 | 0..3   | generic | `VM_CPU_GENERIC_MASK` | SCALAR 0, BACKEND 1                              | bits 2, 3 reserved                                 |
-| 4..15  | x86     | `VM_CPU_X86_MASK`     | AVX 4, AVX2 5, AVX512F 6, FMA 10, F16C 11, AVX512BW 12, AVX512VL 13, AVX512BF16 14 | AVX10 7, AMX 8, ACE 9 |
+| 4..15  | x86     | `VM_CPU_X86_MASK`     | AVX 4, AVX2 5, AVX512F 6, FMA 10, F16C 11, AVX512BW 12, AVX512VL 13, AVX512BF16 14, AVX512FP16 15 | AVX10 7, AMX 8, ACE 9 |
 | 16..23 | ARM     | `VM_CPU_ARM_MASK`     | NEON 16, SVE 17, SVE2 18, ARM_FP16 21, ARM_BF16 22, I8MM 23 | SME 19, SME2 20                                    |
 | 24..30 | RISC-V  | `VM_CPU_RISCV_MASK`   | none                                             | RVV 24, ZVFH 25, ZVBB 26                           |
 

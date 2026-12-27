@@ -82,7 +82,12 @@ enum {
      * The intel/bf16 vendor module uses it for a BF16 GEMM.
      */
     VM_CPU_AVX512BF16 = 1u << 14,
-    /* Bit 15 reserved. */
+    /**
+     * x86 AVX-512 FP16 (CPUID.7.0:EDX[23]). A feature, not a tier.
+     * Probed only after usable AVX-512F OS state. Never returned by
+     * `vm_cpu_selected_features()`.
+     */
+    VM_CPU_AVX512FP16 = 1u << 15,
 
     /* ARM, bits 16..23. */
     VM_CPU_NEON    = 1u << 16,
