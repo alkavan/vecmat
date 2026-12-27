@@ -88,7 +88,9 @@ VEC_API void vm_syr(vm_mat *A, vm_float_t alpha, const vm_float_t *x);
  * `x` holds `b` on entry and the solution on success. `lower` true reads
  * the lower triangle; false reads the upper. `trans` true uses `Aᵀ`.
  * `unit` true treats the diagonal as 1 and does not read it. Only the
- * selected triangle is read. `A` must be square. `vm_lu_solve` and
+ * selected triangle is read. `A` must be square. No-transpose updates
+ * use a contiguous column `vm_axpy`. Transpose updates use a
+ * left-looking contiguous column `vm_dot`. `vm_lu_solve` and
  * `vm_chol_solve` stay the factored dense solves.
  *
  * A null pointer, a non-square, or a non-unit diagonal whose absolute

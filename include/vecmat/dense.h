@@ -116,12 +116,13 @@ VEC_API bool vm_mat_inverse(vm_mat *out, const vm_mat *A);
  * above the diagonal). `pivot[i]` is the original row now at position `i`.
  * Orders below 32 stay unblocked: each trailing rank-1 update is one
  * `vm_axpy` per remaining column. Larger orders use a right-looking
- * blocked factorization with a fixed panel width and a trailing
+ * blocked factorization with a fixed panel width of 64 and a trailing
  * `vm_gemm` update of `C := C - L_panel * U_panel`.
  *
  * @param A Square matrix, overwritten with L and U.
  * @param pivot Row permutation; length `A->rows`.
  * @param sign Optional; set to +1 or -1 for the permutation sign.
+ *
  * @return True on success.
  */
 VEC_API bool vm_lu_factor(vm_mat *A, int *pivot, int *sign);
@@ -142,6 +143,8 @@ VEC_API bool vm_lu_solve(const vm_mat *LU, const int *pivot, const vm_float_t *b
  *
  * On success the upper triangle of `A` is R and the strict lower part
  * stores Householder vectors. `tau` must hold `min(m, n)` scalars.
+ * Each reflector product uses `vm_dot`, and each contiguous column
+ * update uses `vm_axpy`. A `tau == 0` reflector is skipped.
  *
  * @param A Matrix overwritten with R and Householder vectors.
  * @param tau Householder scales, length `min(m, n)`.
@@ -153,6 +156,8 @@ VEC_API bool vm_qr_factor(vm_mat *A, vm_float_t *tau);
  * @brief Thin factors: Q is m x k, R is k x n, k = min(m, n).
  *
  * Allocates or resizes `Q` and `R` when they do not already match.
+ * Householder apply reuses the same `vm_dot` / `vm_axpy` reflector
+ * update as `vm_qr_factor`.
  *
  * @param Q Orthonormal factor on success.
  * @param R Upper-triangular factor on success.
@@ -166,6 +171,8 @@ VEC_API bool vm_qr_unpack(vm_mat *Q, vm_mat *R, const vm_mat *QR, const vm_float
  * @brief Least-squares solve `min ||A x - b||` from a factored QR.
  *
  * Requires `m >= n`. `b` has length `m`, `x` has length `n`.
+ * The reflector loop reuses the same `vm_dot` / `vm_axpy` apply as
+ * `vm_qr_factor`. The triangular R tail is unchanged.
  *
  * @param QR Factored matrix from `vm_qr_factor`.
  * @param tau Householder scales from `vm_qr_factor`.
@@ -201,6 +208,11 @@ VEC_API bool vm_chol_factor(vm_mat *A);
 
 /**
  * @brief Solve L Lᵀ x = b after `vm_chol_factor`.
+ *
+ * The forward solve scales `x[j]` by `L[j, j]`, then updates the
+ * remaining lower column with `vm_axpy`. The backsolve keeps the
+ * left-looking contiguous lower column and uses `vm_dot`. The strict
+ * upper triangle is unread. The diagonal cutoff stays `VECMAT_EPSILON`.
  *
  * @param L Factored lower triangle from `vm_chol_factor`.
  * @param b Right-hand side (length n).

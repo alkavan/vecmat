@@ -153,9 +153,30 @@ Heap `vm_mat` (M×N, column-major). LU with partial pivoting, Householder
 QR, thin one-sided Jacobi SVD, Cholesky. Scale-aware cutoffs
 `tol = n * VECMAT_EPSILON * max|A|`. Rank-deficient work returns `false`
 (an `ok` flag), not a silent NaN. Integer `matNi_inverse` is **truncated**,
-not modular inverse — the declaration says so. Unblocked LU keeps partial
-pivoting and applies the trailing rank-1 update with one `vm_axpy` per
-remaining column. The triangular solve uses the same column updates.
+not modular inverse — the declaration says so.
+
+`vm_lu_factor` keeps partial pivoting, the `pivot[i]` / `sign` layout, and
+the scale-aware singularity cutoff. Orders below 32 stay unblocked: each
+trailing rank-1 update is one `vm_axpy` per remaining column. Larger
+orders use a right-looking blocked factorization with a fixed panel width
+of 64. Each panel is factored, the panel row swaps are applied to the rest
+of the matrix, the panel is triangular-solved, and the trailing submatrix
+is updated with `vm_gemm` as `C := C - L_panel * U_panel`. `vm_lu_solve`
+uses the same column `vm_axpy` updates. `vm_mat_det`, `vm_mat_inverse`,
+and the AMG coarse solve pick up the faster factor.
+
+Householder QR apply forms each reflector product with `vm_dot` and
+updates the contiguous column with `vm_axpy`. `vm_qr_factor`,
+`vm_qr_unpack`, and the `vm_qr_solve` reflector loop share that apply.
+A `tau == 0` reflector is skipped. The scale-aware QR cutoff, unpack, and
+solve contracts stay. The triangular R tail of `vm_qr_solve` is unchanged.
+
+`vm_chol_factor` stays the current scalar kernel. The strict upper
+triangle is unread, and the diagonal cutoff stays `VECMAT_EPSILON`.
+`vm_chol_solve` copies `b` into `x`. The forward solve scales `x[j]` by
+`L[j, j]`, then `vm_axpy`s the remaining lower column into `x[j+1:]`.
+The backsolve keeps the left-looking contiguous lower column and replaces
+the scalar inner product with `vm_dot`.
 
 ```c
 vm_mat A = vm_mat_alloc(3, 3);
@@ -194,7 +215,7 @@ decomposition `F = R U` (Newton on `C = Fᵀ F`). A reflection is a failure.
 - `vm_gemv` — `y = alpha * op(A) * x + beta * y`, with an optional transpose. `beta == 0` does not read `y`. No-transpose is one `vm_axpy` per column. Transpose is a contiguous column `vm_dot`.
 - `vm_ger` — `A += alpha * x * yᵀ`. `alpha == 0` does not read or write. One `vm_axpy` per column.
 - `vm_syr` — `A += alpha * x * xᵀ`. Only the lower triangle is written. Each column tail is one `vm_axpy`.
-- `vm_trsv` — solve `op(A) x = b` for a triangular `A`. `x` holds `b` on entry. Contiguous triangle updates use `vm_axpy`. The singularity cutoff is unchanged. LU and Cholesky solves stay
+- `vm_trsv` — solve `op(A) x = b` for a triangular `A`. `x` holds `b` on entry. No-transpose updates use a contiguous column `vm_axpy`. Transpose updates use a left-looking contiguous column `vm_dot`. The singularity cutoff, unit-diagonal path, and failure contract stay. LU and Cholesky solves stay the factored dense solves.
 - `vm_syev` — Jacobi symmetric eigensolve, eigenvalues descending, `A` overwritten
 - `vm_laplacian` — unnormalized graph Laplacian `L = D − A`
 - `vm_syev_topk` — thin wrapper for the leading k eigenpairs
