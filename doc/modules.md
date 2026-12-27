@@ -178,9 +178,10 @@ are features, not tiers.
 32-bit mask with bits 0..30; bit 31 stays unused. Query it with
 `vm_cpu_runtime_x86_ext()` and `vm_cpu_has_x86_ext()`. The primary mask
 remains the ABI for tiers, `vm_cpu_has`, and `VECMAT_FORCE_ISA`. Assigned
-extension bits, not probed yet: AVX512DQ 0, AVX512CD 1, AVX512VBMI2 2,
-AVX512VPOPCNTDQ 3, AVX512VNNI 4, AVX512VBMI 5, AVX512IFMA 6. Bits 7..30
-are reserved.
+extension bits: AVX512DQ 0, AVX512CD 1, AVX512VBMI2 2, AVX512VPOPCNTDQ 3,
+AVX512VNNI 4, AVX512VBMI 5, AVX512IFMA 6. Bits 7..30 are reserved.
+`VM_CPU_X86_AVX512VPOPCNTDQ` is probed (CPUID.7.0:ECX[14] after AVX-512F).
+The other assigned extension bits are not probed yet.
 
 | Bits   | Family  | Mask                  | Defined                                          | Reserved placeholders                              |
 |--------|---------|-----------------------|--------------------------------------------------|----------------------------------------------------|

@@ -288,6 +288,21 @@ static int cpu_probe_avx512fp16(void)
         return 0;
     return (edx & (1u << 23)) != 0; /* AVX512_FP16 */
 }
+
+/**
+ * @brief Probes AVX-512 VPOPCNTDQ (requires usable AVX-512F state).
+ *
+ * @return Non-zero if AVX-512 VPOPCNTDQ is usable.
+ */
+static int cpu_probe_avx512vpopcntdq(void)
+{
+    unsigned eax = 0, ebx = 0, ecx = 0, edx = 0;
+    if (!cpu_probe_avx512f())
+        return 0;
+    if (!cpuid(7, 0, &eax, &ebx, &ecx, &edx))
+        return 0;
+    return (ecx & (1u << 14)) != 0; /* AVX512_VPOPCNTDQ */
+}
 #endif /* VECMAT_ARCH_X86 */
 
 static vm_cpu_features_t force_isa(void)
@@ -508,8 +523,12 @@ vm_cpu_features_t vm_cpu_runtime_features(void)
     if (cpu_probe_i8mm())
         f |= VM_CPU_I8MM;
 
-    /* Extension bits stay unprobed until a kernel reads them. */
-    const vm_cpu_x86_ext_t ext = 0;
+    vm_cpu_x86_ext_t ext = 0;
+#if defined(VECMAT_ARCH_X86)
+    /* Only VPOPCNTDQ is probed: spectral-graph popcount is the next consumer. */
+    if (cpu_probe_avx512vpopcntdq())
+        ext |= VM_CPU_X86_AVX512VPOPCNTDQ;
+#endif
 
 #if !defined(__STDC_NO_ATOMICS__)
     while (atomic_flag_test_and_set_explicit(&runtime_lock, memory_order_acquire)) {
@@ -533,7 +552,7 @@ vm_cpu_features_t vm_cpu_runtime_features(void)
 /**
  * @brief x86 extension bits detected on this CPU (cached).
  *
- * @return Extension mask. Zero until a later probe fills assigned bits.
+ * @return Extension mask of probed x86 extras.
  */
 vm_cpu_x86_ext_t vm_cpu_runtime_x86_ext(void)
 {

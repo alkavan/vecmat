@@ -137,8 +137,8 @@ enum {
 
 /*
  * x86 extension word, bits 0..30. Assigned in consumer-priority order.
- * Not probed yet: a later kernel that reads a bit will add the CPUID
- * check after usable AVX-512F OS state. Bit 31 stays unused.
+ * Probe a bit only after usable AVX-512F OS state, and only when a
+ * kernel will read it. Bit 31 stays unused.
  */
 enum {
     VM_CPU_X86_AVX512DQ        = 1u << 0,
@@ -192,8 +192,8 @@ VEC_API vm_cpu_features_t vm_cpu_runtime_features(void);
 /**
  * @brief x86 extension bits detected on this CPU (runtime probe).
  *
- * Returns 0 off x86. Assigned extension bits stay clear until a later
- * probe lands. Does not change tiers or `vm_cpu_has`.
+ * Returns 0 off x86. Only bits with a landed probe are set; the rest
+ * stay clear. Does not change tiers or `vm_cpu_has`.
  */
 VEC_API vm_cpu_x86_ext_t vm_cpu_runtime_x86_ext(void);
 
