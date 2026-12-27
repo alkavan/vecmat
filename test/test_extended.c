@@ -1263,6 +1263,74 @@ TEST_CASE(vm_trsv_lower_upper_trans_unit, "[spectral]") {
     vm_mat_free(&sing);
 }
 
+TEST_CASE(vm_trsv_transpose_medium, "[spectral]") {
+    enum { n = 67 };
+    vm_float_t xtrue[n];
+    vm_float_t y[n];
+    vm_float_t yu[n];
+    for (int i = 0; i < n; ++i) {
+        xtrue[i] = VM_F(0.25) + VM_F(0.01) * (vm_float_t)i;
+    }
+
+    vm_mat L = vm_mat_alloc(n, n);
+    vm_mat U = vm_mat_alloc(n, n);
+    for (int j = 0; j < n; ++j) {
+        for (int i = 0; i < n; ++i) {
+            const vm_float_t off = VM_F(0.02) * (vm_float_t)((i + 2 * j) % 9 + 1);
+            vm_mat_set(&L, i, j, (i == j) ? VM_F(4.0) : (i > j ? off : VM_F(0.0)));
+            vm_mat_set(&U, i, j, (i == j) ? VM_F(4.0) : (i < j ? off : VM_F(0.0)));
+        }
+    }
+
+    for (int i = 0; i < n; ++i) {
+        vm_float_t s = VM_F(0.0);
+        for (int j = 0; j < n; ++j) {
+            s += vm_mat_get(&L, j, i) * xtrue[j];
+        }
+        y[i] = s;
+    }
+    REQUIRE(vm_trsv(&L, y, true, true, false));
+    for (int i = 0; i < n; ++i) {
+        REQUIRE(VECMAT_EQ(y[i], xtrue[i], EPSILON * VM_F(256.0)));
+    }
+
+    for (int i = 0; i < n; ++i) {
+        vm_float_t s = VM_F(0.0);
+        for (int j = 0; j < n; ++j) {
+            s += vm_mat_get(&U, j, i) * xtrue[j];
+        }
+        y[i] = s;
+    }
+    REQUIRE(vm_trsv(&U, y, false, true, false));
+    for (int i = 0; i < n; ++i) {
+        REQUIRE(VECMAT_EQ(y[i], xtrue[i], EPSILON * VM_F(256.0)));
+    }
+
+    for (int j = 0; j < n; ++j) {
+        vm_mat_set(&L, j, j, VM_F(1.0));
+        vm_mat_set(&U, j, j, VM_F(1.0));
+    }
+    for (int i = 0; i < n; ++i) {
+        vm_float_t sl = VM_F(0.0);
+        vm_float_t su = VM_F(0.0);
+        for (int j = 0; j < n; ++j) {
+            sl += vm_mat_get(&L, j, i) * xtrue[j];
+            su += vm_mat_get(&U, j, i) * xtrue[j];
+        }
+        y[i] = sl;
+        yu[i] = su;
+    }
+    REQUIRE(vm_trsv(&L, y, true, true, true));
+    REQUIRE(vm_trsv(&U, yu, false, true, true));
+    for (int i = 0; i < n; ++i) {
+        REQUIRE(VECMAT_EQ(y[i], xtrue[i], EPSILON * VM_F(256.0)));
+        REQUIRE(VECMAT_EQ(yu[i], xtrue[i], EPSILON * VM_F(256.0)));
+    }
+
+    vm_mat_free(&L);
+    vm_mat_free(&U);
+}
+
 TEST_CASE(vm_ger_outer_and_alpha_zero, "[spectral]") {
     vm_mat A = vm_mat_alloc(2, 2);
     const vm_float_t x[2] = { VM_F(1.0), VM_F(2.0) };

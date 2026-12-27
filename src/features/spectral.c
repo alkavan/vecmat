@@ -142,45 +142,67 @@ bool vm_trsv(const vm_mat *A, vm_float_t *x, const bool lower, const bool trans,
         ? VECMAT_EPSILON * (vm_float_t)n * scale
         : VECMAT_EPSILON;
 
-    /* lower && !trans, or !lower && trans: forward substitution. */
-    const bool forward = (lower && !trans) || (!lower && trans);
-    if (forward) {
-        for (int j = 0; j < n; ++j) {
-            if (!unit) {
-                const vm_float_t dj = *mat_at(A, j, j);
-                if (VECMAT_FABS(dj) <= tol) {
-                    return false;
-                }
-                x[j] /= dj;
-            }
-            if (j + 1 < n) {
-                if (lower && !trans) {
-                    vm_axpy(x + j + 1, -x[j], mat_at(A, j + 1, j), n - j - 1);
-                } else {
-                    for (int i = j + 1; i < n; ++i) {
-                        x[i] -= *mat_at(A, j, i) * x[j];
+    /* No-transpose: right-looking contiguous column axpy. */
+    /* Transpose: left-looking contiguous column vm_dot. */
+    if (!trans) {
+        if (lower) {
+            for (int j = 0; j < n; ++j) {
+                if (!unit) {
+                    const vm_float_t dj = *mat_at(A, j, j);
+                    if (VECMAT_FABS(dj) <= tol) {
+                        return false;
                     }
+                    x[j] /= dj;
+                }
+                if (j + 1 < n) {
+                    vm_axpy(x + j + 1, -x[j], mat_at(A, j + 1, j), n - j - 1);
+                }
+            }
+        } else {
+            for (int j = n - 1; j >= 0; --j) {
+                if (!unit) {
+                    const vm_float_t dj = *mat_at(A, j, j);
+                    if (VECMAT_FABS(dj) <= tol) {
+                        return false;
+                    }
+                    x[j] /= dj;
+                }
+                if (j > 0) {
+                    vm_axpy(x, -x[j], mat_at(A, 0, j), j);
                 }
             }
         }
-    } else {
-        for (int j = n - 1; j >= 0; --j) {
+    } else if (!lower) {
+        /* Uᵀ x = b. Column j of U holds U[0:j, j] above the diagonal. */
+        for (int j = 0; j < n; ++j) {
+            vm_float_t s = x[j];
+            if (j > 0) {
+                s -= vm_dot(mat_at(A, 0, j), x, j);
+            }
             if (!unit) {
                 const vm_float_t dj = *mat_at(A, j, j);
                 if (VECMAT_FABS(dj) <= tol) {
                     return false;
                 }
-                x[j] /= dj;
+                s /= dj;
             }
-            if (j > 0) {
-                if (!lower && !trans) {
-                    vm_axpy(x, -x[j], mat_at(A, 0, j), j);
-                } else {
-                    for (int i = 0; i < j; ++i) {
-                        x[i] -= *mat_at(A, j, i) * x[j];
-                    }
+            x[j] = s;
+        }
+    } else {
+        /* Lᵀ x = b. Column j of L holds L[j+1:n, j] below the diagonal. */
+        for (int j = n - 1; j >= 0; --j) {
+            vm_float_t s = x[j];
+            if (j + 1 < n) {
+                s -= vm_dot(mat_at(A, j + 1, j), x + j + 1, n - j - 1);
+            }
+            if (!unit) {
+                const vm_float_t dj = *mat_at(A, j, j);
+                if (VECMAT_FABS(dj) <= tol) {
+                    return false;
                 }
+                s /= dj;
             }
+            x[j] = s;
         }
     }
 
