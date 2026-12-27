@@ -425,6 +425,56 @@ TEST_CASE(vm_qr_solve_least_squares, "[solvers]") {
     vm_mat_free(&A);
 }
 
+TEST_CASE(vm_qr_reconstruct_solve_medium, "[solvers]") {
+    enum { m = 48, n = 32 };
+    vm_mat A = vm_mat_alloc(m, n);
+    vm_float_t x_true[n];
+    vm_float_t b[m];
+    vm_float_t x[n];
+    for (int j = 0; j < n; ++j) {
+        x_true[j] = VM_F(1.0) + VM_F(0.05) * (vm_float_t)j;
+        for (int i = 0; i < m; ++i) {
+            vm_mat_set(&A, i, j, (i == j) ? VM_F(6.0)
+                                          : VM_F(0.05) * (vm_float_t)(((i + 2 * j) % 5) + 1));
+        }
+    }
+    for (int i = 0; i < m; ++i) {
+        b[i] = VM_F(0.0);
+        for (int j = 0; j < n; ++j) {
+            b[i] += vm_mat_get(&A, i, j) * x_true[j];
+        }
+    }
+
+    vm_mat QR = { 0 };
+    REQUIRE(vm_mat_copy(&QR, &A));
+    vm_float_t tau[n];
+    REQUIRE(vm_qr_factor(&QR, tau));
+
+    vm_mat Q = { 0 };
+    vm_mat R = { 0 };
+    REQUIRE(vm_qr_unpack(&Q, &R, &QR, tau));
+
+    vm_float_t recon[m * n];
+    vm_gemm(recon, m, Q.data, m, R.data, n, m, n, n, VM_F(1.0), VM_F(0.0),
+            false, false, VM_LAYOUT_COL_MAJOR);
+    const vm_float_t tol = EPSILON * VM_F(256.0);
+    for (int j = 0; j < n; ++j) {
+        for (int i = 0; i < m; ++i) {
+            REQUIRE(VECMAT_EQ(recon[i + j * m], vm_mat_get(&A, i, j), tol));
+        }
+    }
+
+    REQUIRE(vm_qr_solve(&QR, tau, b, x));
+    for (int j = 0; j < n; ++j) {
+        REQUIRE(VECMAT_EQ(x[j], x_true[j], tol));
+    }
+
+    vm_mat_free(&A);
+    vm_mat_free(&QR);
+    vm_mat_free(&Q);
+    vm_mat_free(&R);
+}
+
 TEST_CASE(vm_svd_reconstruct_tall, "[solvers]") {
     vm_mat A = vm_mat_alloc(3, 2);
     vm_mat_set(&A, 0, 0, 3); vm_mat_set(&A, 1, 0, 0); vm_mat_set(&A, 2, 0, 0);

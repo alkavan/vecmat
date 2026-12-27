@@ -122,17 +122,16 @@ static void apply_householder(const vm_mat *M, const vm_mat *QR, const vm_float_
     if (tau == VM_F(0.0)) {
         return;
     }
+    const int rest = QR->rows - k - 1;
+    const vm_float_t *v = mat_at(QR, k + 1, k);
     for (int j = 0; j < n_cols; ++j) {
         const int c = c0 + j;
-        vm_float_t dot = *mat_at(M, k, c);
-        for (int r = k + 1; r < QR->rows; ++r) {
-            dot += *mat_at(QR, r, k) * *mat_at(M, r, c);
-        }
+        vm_float_t *col = mat_at(M, k, c);
+        /* v[0] is implicit 1; the stored tail is QR[k+1:, k]. */
+        const vm_float_t dot = col[0] + vm_dot(v, col + 1, rest);
         const vm_float_t w = tau * dot;
-        *mat_at(M, k, c) -= w;
-        for (int r = k + 1; r < QR->rows; ++r) {
-            *mat_at(M, r, c) -= w * *mat_at(QR, r, k);
-        }
+        col[0] -= w;
+        vm_axpy(col + 1, -w, v, rest);
     }
 }
 
@@ -231,15 +230,12 @@ bool vm_qr_solve(const vm_mat *QR, const vm_float_t *tau, const vm_float_t *b, v
         if (tau[k] == VM_F(0.0)) {
             continue;
         }
-        vm_float_t dot = y[k];
-        for (int r = k + 1; r < m; ++r) {
-            dot += *mat_at(QR, r, k) * y[r];
-        }
+        const int rest = m - k - 1;
+        const vm_float_t *v = mat_at(QR, k + 1, k);
+        const vm_float_t dot = y[k] + vm_dot(v, y + k + 1, rest);
         const vm_float_t w = tau[k] * dot;
         y[k] -= w;
-        for (int r = k + 1; r < m; ++r) {
-            y[r] -= w * *mat_at(QR, r, k);
-        }
+        vm_axpy(y + k + 1, -w, v, rest);
     }
 
     for (int i = n - 1; i >= 0; --i) {
