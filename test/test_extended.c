@@ -359,6 +359,48 @@ TEST_CASE(vm_lu_factor_solve_medium, "[dense]") {
     vm_mat_free(&A);
 }
 
+TEST_CASE(vm_lu_factor_solve_blocked_panels, "[dense]") {
+    /* n = 80 is above the blocked cutoff and spans more than one panel. */
+    enum { n = 80 };
+    vm_mat A = vm_mat_alloc(n, n);
+    vm_mat A0 = vm_mat_alloc(n, n);
+    vm_float_t b[n];
+    vm_float_t x[n];
+    vm_float_t xtrue[n];
+    for (int j = 0; j < n; ++j) {
+        xtrue[j] = VM_F(1.0) + VM_F(0.01) * (vm_float_t)j;
+        for (int i = 0; i < n; ++i) {
+            vm_float_t v = VM_F(0.02) * (vm_float_t)((i * 17 + j * 13) % 19);
+            if (i == j) {
+                v += VM_F(3.0);
+            }
+            vm_mat_set(&A, i, j, v);
+        }
+    }
+    /* Force a first-column swap so delayed panel pivoting is exercised. */
+    vm_mat_set(&A, 0, 0, VM_F(0.01));
+    vm_mat_set(&A, 1, 0, VM_F(9.0));
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) {
+            vm_mat_set(&A0, i, j, vm_mat_get(&A, i, j));
+        }
+        b[i] = VM_F(0.0);
+        for (int j = 0; j < n; ++j) {
+            b[i] += vm_mat_get(&A0, i, j) * xtrue[j];
+        }
+    }
+    int pivot[n];
+    int sign = 0;
+    REQUIRE(vm_lu_factor(&A, pivot, &sign));
+    REQUIRE(sign == 1 || sign == -1);
+    REQUIRE(vm_lu_solve(&A, pivot, b, x));
+    for (int i = 0; i < n; ++i) {
+        REQUIRE(VECMAT_EQ(x[i], xtrue[i], EPSILON * VM_F(256.0)));
+    }
+    vm_mat_free(&A);
+    vm_mat_free(&A0);
+}
+
 TEST_CASE(vm_mat_inverse_roundtrip, "[dense]") {
     vm_mat A = vm_mat_alloc(3, 3);
     vm_mat_set(&A, 0, 0, 2); vm_mat_set(&A, 1, 0, 0); vm_mat_set(&A, 2, 0, 1);
