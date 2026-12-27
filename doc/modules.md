@@ -172,7 +172,9 @@ values are C11 enum constants, so they stay within bits 0..30; bit 31 is
 unused. Placeholders are commented in `cpu.h` and not probed yet.
 `VM_CPU_F16C`, `VM_CPU_AVX512BW`, `VM_CPU_AVX512VL`, `VM_CPU_AVX512BF16`,
 `VM_CPU_AVX512FP16`, `VM_CPU_ARM_FP16`, `VM_CPU_ARM_BF16`, and `VM_CPU_I8MM`
-are features, not tiers.
+are features, not tiers. `VM_CPU_AVX512FP16` is CPUID.7.0:EDX[23] after
+usable AVX-512F OS state. `vm_cpu_selected_features()` still returns
+AVX-512F, never a side feature.
 
 **Further x86 features use a second word.** `vm_cpu_x86_ext_t` is also a
 32-bit mask with bits 0..30; bit 31 stays unused. Query it with
@@ -180,8 +182,9 @@ are features, not tiers.
 remains the ABI for tiers, `vm_cpu_has`, and `VECMAT_FORCE_ISA`. Assigned
 extension bits: AVX512DQ 0, AVX512CD 1, AVX512VBMI2 2, AVX512VPOPCNTDQ 3,
 AVX512VNNI 4, AVX512VBMI 5, AVX512IFMA 6. Bits 7..30 are reserved.
-`VM_CPU_X86_AVX512VPOPCNTDQ` is probed (CPUID.7.0:ECX[14] after AVX-512F).
-The other assigned extension bits are not probed yet.
+`VM_CPU_X86_AVX512VPOPCNTDQ` is probed (CPUID.7.0:ECX[14] after AVX-512F)
+and is a feature, not a tier. The other assigned extension bits are not
+probed yet. Extension bits never enter `vm_cpu_selected_features()`.
 
 | Bits   | Family  | Mask                  | Defined                                          | Reserved placeholders                              |
 |--------|---------|-----------------------|--------------------------------------------------|----------------------------------------------------|

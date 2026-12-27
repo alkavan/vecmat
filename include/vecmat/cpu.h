@@ -95,7 +95,8 @@ enum {
     VM_CPU_AVX512BF16 = 1u << 14,
     /**
      * x86 AVX-512 FP16 (CPUID.7.0:EDX[23]). A feature, not a tier.
-     * Probed only after usable AVX-512F OS state. Never returned by
+     * Probed only after usable AVX-512F OS state. The intel/fp16 vendor
+     * module owns the fp16 GEMM slot. Never returned by
      * `vm_cpu_selected_features()`.
      */
     VM_CPU_AVX512FP16 = 1u << 15,
@@ -141,9 +142,15 @@ enum {
  * kernel will read it. Bit 31 stays unused.
  */
 enum {
-    VM_CPU_X86_AVX512DQ        = 1u << 0,
-    VM_CPU_X86_AVX512CD        = 1u << 1,
-    VM_CPU_X86_AVX512VBMI2     = 1u << 2,
+    VM_CPU_X86_AVX512DQ        = 1u << 0, /* assigned, not probed yet */
+    VM_CPU_X86_AVX512CD        = 1u << 1, /* assigned, not probed yet */
+    VM_CPU_X86_AVX512VBMI2     = 1u << 2, /* assigned, not probed yet */
+    /**
+     * x86 AVX-512 VPOPCNTDQ (CPUID.7.0:ECX[14]). A feature, not a tier.
+     * Probed after usable AVX-512F OS state. Query with
+     * `vm_cpu_has_x86_ext()`. Never returned by
+     * `vm_cpu_selected_features()`.
+     */
     VM_CPU_X86_AVX512VPOPCNTDQ = 1u << 3,
     VM_CPU_X86_AVX512VNNI      = 1u << 4,
     VM_CPU_X86_AVX512VBMI      = 1u << 5,

@@ -198,6 +198,13 @@ TEST_CASE(cpu_x86_ext_word_probes_only_vpopcntdq, "[cpu]") {
         REQUIRE((vm_cpu_runtime_features() & VM_CPU_AVX512F) != 0);
     REQUIRE(vm_cpu_has(VM_CPU_SCALAR));
     REQUIRE(vm_cpu_selected_features() != VM_CPU_AVX512FP16);
+    if (vm_cpu_selected_features() != VM_CPU_BACKEND &&
+        (vm_cpu_compiled_features() & VM_CPU_AVX512F) &&
+        (vm_cpu_runtime_features() & VM_CPU_AVX512F)) {
+        const char *forced = getenv("VECMAT_FORCE_ISA");
+        if (!(forced && forced[0] != '\0'))
+            REQUIRE(vm_cpu_selected_features() == VM_CPU_AVX512F);
+    }
 }
 
 TEST_CASE(cpu_ladder_matches_if_chain, "[cpu]") {
@@ -243,6 +250,7 @@ TEST_CASE(cpu_init_is_idempotent, "[cpu]") {
     vm_cpu_init();
     REQUIRE(vm_cpu_selected_features() == first);
     REQUIRE(vm_cpu_runtime_features() == vm_cpu_runtime_features());
+    REQUIRE(vm_cpu_runtime_x86_ext() == vm_cpu_runtime_x86_ext());
 }
 
 #if defined(VECMAT_TEST_THREADS)
