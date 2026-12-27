@@ -18,6 +18,15 @@
  */
 typedef uint32_t vm_cpu_features_t;
 
+/**
+ * @brief x86-only extension mask for features that no longer fit in
+ * `vm_cpu_features_t`.
+ *
+ * Same 0..30 enum rule; bit 31 stays unused. The primary mask remains the
+ * ABI for tiers, `vm_cpu_has`, and `VECMAT_FORCE_ISA`.
+ */
+typedef uint32_t vm_cpu_x86_ext_t;
+
 /*
  * Bit layout, by family. Enum constants must fit in `int`, so bits 0..30
  * only; bit 31 stays unused. Bits are probed facts; only the selection
@@ -27,6 +36,8 @@ typedef uint32_t vm_cpu_features_t;
  *   4..15  x86
  *   16..23 ARM
  *   24..30 RISC-V
+ *
+ * Further x86 features use `vm_cpu_x86_ext_t`, not borrowed family bits.
  */
 enum {
     /* Generic, bits 0..3. */
@@ -124,6 +135,22 @@ enum {
        C11 compilers can reject it. */
 };
 
+/*
+ * x86 extension word, bits 0..30. Assigned in consumer-priority order.
+ * Not probed yet: a later kernel that reads a bit will add the CPUID
+ * check after usable AVX-512F OS state. Bit 31 stays unused.
+ */
+enum {
+    VM_CPU_X86_AVX512DQ        = 1u << 0,
+    VM_CPU_X86_AVX512CD        = 1u << 1,
+    VM_CPU_X86_AVX512VBMI2     = 1u << 2,
+    VM_CPU_X86_AVX512VPOPCNTDQ = 1u << 3,
+    VM_CPU_X86_AVX512VNNI      = 1u << 4,
+    VM_CPU_X86_AVX512VBMI      = 1u << 5,
+    VM_CPU_X86_AVX512IFMA      = 1u << 6
+    /* bits 7..30 reserved for later x86 extras */
+};
+
 /**
  * @name Family masks
  * Every defined bit lies in exactly one family.
@@ -163,6 +190,14 @@ VEC_API vm_cpu_features_t vm_cpu_compiled_features(void);
 VEC_API vm_cpu_features_t vm_cpu_runtime_features(void);
 
 /**
+ * @brief x86 extension bits detected on this CPU (runtime probe).
+ *
+ * Returns 0 off x86. Assigned extension bits stay clear until a later
+ * probe lands. Does not change tiers or `vm_cpu_has`.
+ */
+VEC_API vm_cpu_x86_ext_t vm_cpu_runtime_x86_ext(void);
+
+/**
  * @brief ISA the picker bound: registered backend, else best compiled-and-runtime.
  *
  * `VECMAT_FORCE_ISA=scalar|avx|avx2|avx512f|neon|sve|sve2` overrides the
@@ -180,6 +215,18 @@ VEC_API vm_cpu_features_t vm_cpu_selected_features(void);
 static inline int vm_cpu_has(const vm_cpu_features_t need)
 {
     return (vm_cpu_runtime_features() & need) == need;
+}
+
+/**
+ * @brief Non-zero when this CPU has every bit in `need` from the x86
+ * extension word.
+ *
+ * Reads `vm_cpu_runtime_x86_ext()`. `VECMAT_FORCE_ISA` and registered
+ * backends do not change it. Primary-mask checks still use `vm_cpu_has`.
+ */
+static inline int vm_cpu_has_x86_ext(const vm_cpu_x86_ext_t need)
+{
+    return (vm_cpu_runtime_x86_ext() & need) == need;
 }
 
 /**

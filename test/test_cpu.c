@@ -162,6 +162,35 @@ TEST_CASE(cpu_avx512fp16_is_feature_not_tier, "[cpu]") {
     }
 }
 
+TEST_CASE(cpu_x86_ext_word_is_32bit_and_unprobed, "[cpu]") {
+    vm_cpu_init();
+
+    REQUIRE(sizeof(vm_cpu_x86_ext_t) == 4);
+    REQUIRE(VM_CPU_X86_AVX512DQ == (1u << 0));
+    REQUIRE(VM_CPU_X86_AVX512CD == (1u << 1));
+    REQUIRE(VM_CPU_X86_AVX512VBMI2 == (1u << 2));
+    REQUIRE(VM_CPU_X86_AVX512VPOPCNTDQ == (1u << 3));
+    REQUIRE(VM_CPU_X86_AVX512VNNI == (1u << 4));
+    REQUIRE(VM_CPU_X86_AVX512VBMI == (1u << 5));
+    REQUIRE(VM_CPU_X86_AVX512IFMA == (1u << 6));
+
+    const vm_cpu_x86_ext_t assigned =
+        VM_CPU_X86_AVX512DQ | VM_CPU_X86_AVX512CD | VM_CPU_X86_AVX512VBMI2 |
+        VM_CPU_X86_AVX512VPOPCNTDQ | VM_CPU_X86_AVX512VNNI |
+        VM_CPU_X86_AVX512VBMI | VM_CPU_X86_AVX512IFMA;
+    REQUIRE((assigned & 0x80000000u) == 0);
+    REQUIRE((assigned & ~0x7FFFFFFFu) == 0);
+
+    /* Assigned, not probed yet. Primary mask stays the vm_cpu_has ABI. */
+    const vm_cpu_x86_ext_t ext = vm_cpu_runtime_x86_ext();
+    REQUIRE(ext == 0);
+    REQUIRE((ext & 0x80000000u) == 0);
+    REQUIRE(vm_cpu_has_x86_ext(0));
+    REQUIRE(!vm_cpu_has_x86_ext(VM_CPU_X86_AVX512DQ));
+    REQUIRE(vm_cpu_has(VM_CPU_SCALAR));
+    REQUIRE(vm_cpu_selected_features() != VM_CPU_AVX512FP16);
+}
+
 TEST_CASE(cpu_ladder_matches_if_chain, "[cpu]") {
     vm_cpu_init();
     const char *forced = getenv("VECMAT_FORCE_ISA");

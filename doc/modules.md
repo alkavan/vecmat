@@ -174,6 +174,14 @@ unused. Placeholders are commented in `cpu.h` and not probed yet.
 `VM_CPU_AVX512FP16`, `VM_CPU_ARM_FP16`, `VM_CPU_ARM_BF16`, and `VM_CPU_I8MM`
 are features, not tiers.
 
+**Further x86 features use a second word.** `vm_cpu_x86_ext_t` is also a
+32-bit mask with bits 0..30; bit 31 stays unused. Query it with
+`vm_cpu_runtime_x86_ext()` and `vm_cpu_has_x86_ext()`. The primary mask
+remains the ABI for tiers, `vm_cpu_has`, and `VECMAT_FORCE_ISA`. Assigned
+extension bits, not probed yet: AVX512DQ 0, AVX512CD 1, AVX512VBMI2 2,
+AVX512VPOPCNTDQ 3, AVX512VNNI 4, AVX512VBMI 5, AVX512IFMA 6. Bits 7..30
+are reserved.
+
 | Bits   | Family  | Mask                  | Defined                                          | Reserved placeholders                              |
 |--------|---------|-----------------------|--------------------------------------------------|----------------------------------------------------|
 | 0..3   | generic | `VM_CPU_GENERIC_MASK` | SCALAR 0, BACKEND 1                              | bits 2, 3 reserved                                 |

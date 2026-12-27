@@ -69,6 +69,7 @@ const vm_backend *vm_backend_best64(void);
 #endif
 
 static vm_cpu_features_t runtime_cache;
+static vm_cpu_x86_ext_t runtime_x86_ext_cache;
 static const char *module_note;
 #if !defined(__STDC_NO_ATOMICS__)
 static atomic_int runtime_cached;
@@ -507,21 +508,37 @@ vm_cpu_features_t vm_cpu_runtime_features(void)
     if (cpu_probe_i8mm())
         f |= VM_CPU_I8MM;
 
+    /* Extension bits stay unprobed until a kernel reads them. */
+    const vm_cpu_x86_ext_t ext = 0;
+
 #if !defined(__STDC_NO_ATOMICS__)
     while (atomic_flag_test_and_set_explicit(&runtime_lock, memory_order_acquire)) {
         /* spin */
     }
     if (!atomic_load_explicit(&runtime_cached, memory_order_relaxed)) {
         runtime_cache = f;
+        runtime_x86_ext_cache = ext;
         atomic_store_explicit(&runtime_cached, 1, memory_order_release);
     }
     atomic_flag_clear_explicit(&runtime_lock, memory_order_release);
     return runtime_cache;
 #else
     runtime_cache = f;
+    runtime_x86_ext_cache = ext;
     runtime_cached = 1;
     return f;
 #endif
+}
+
+/**
+ * @brief x86 extension bits detected on this CPU (cached).
+ *
+ * @return Extension mask. Zero until a later probe fills assigned bits.
+ */
+vm_cpu_x86_ext_t vm_cpu_runtime_x86_ext(void)
+{
+    (void)vm_cpu_runtime_features();
+    return runtime_x86_ext_cache;
 }
 
 /**
