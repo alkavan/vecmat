@@ -1659,6 +1659,22 @@ VEC_API vm_float_t vec4_length(vector4 v);
 VEC_API vm_float_t vec4_length_squared(vector4 v);
 
 /**
+ * @brief Returns the Manhattan (L1) length.
+ *
+ * @param v Input vector.
+ * @return The resulting scalar.
+ */
+VEC_API vm_float_t vec4_length_manhattan(vector4 v);
+
+/**
+ * @brief Returns the Chebyshev (L-inf) length.
+ *
+ * @param v Input vector.
+ * @return The resulting scalar.
+ */
+VEC_API vm_float_t vec4_length_chebyshev(vector4 v);
+
+/**
  * @brief Computes the Euclidean distance between two `vector4`.
  *
  * @param a First vector.
@@ -4615,6 +4631,38 @@ VEC_API vector3i vec3i_from_floored(const vector3 *v);
 VEC_API vector3i vec3i_from_rounded(const vector3 *v);
 
 /**
+ * @brief Converts a `vector4i` to a `vector4`.
+ *
+ * @param v Input integer vector.
+ * @return The resulting vector4.
+ */
+VEC_API vector4 vec4_from(const vector4i *v);
+
+/**
+ * @brief Converts a `vector4` to a `vector4i` by truncation.
+ *
+ * @param v Input vector.
+ * @return The resulting vector4i.
+ */
+VEC_API vector4i vec4i_from(const vector4 *v);
+
+/**
+ * @brief Converts a `vector4` to a `vector4i` by flooring each component.
+ *
+ * @param v Input vector.
+ * @return The resulting vector4i.
+ */
+VEC_API vector4i vec4i_from_floored(const vector4 *v);
+
+/**
+ * @brief Converts a `vector4` to a `vector4i` by rounding each component.
+ *
+ * @param v Input vector.
+ * @return The resulting vector4i.
+ */
+VEC_API vector4i vec4i_from_rounded(const vector4 *v);
+
+/**
  * @brief Converts degrees to radians.
  *
  * @param degrees Angle in degrees.
@@ -5285,6 +5333,30 @@ static inline vm_float_t vec4_length_ptr(const vector4 *v)
 static inline vm_float_t vec4_length_squared_ptr(const vector4 *v)
 {
     return vec4_length_squared(*v);
+}
+
+/**
+ * @brief Pointer adapter for vec4_length_manhattan(). Same result as the by-value function.
+ *
+ * @param v Must not be NULL.
+ * @return Same value as the by-value function.
+ * @see vec4_length_manhattan
+ */
+static inline vm_float_t vec4_length_manhattan_ptr(const vector4 *v)
+{
+    return vec4_length_manhattan(*v);
+}
+
+/**
+ * @brief Pointer adapter for vec4_length_chebyshev(). Same result as the by-value function.
+ *
+ * @param v Must not be NULL.
+ * @return Same value as the by-value function.
+ * @see vec4_length_chebyshev
+ */
+static inline vm_float_t vec4_length_chebyshev_ptr(const vector4 *v)
+{
+    return vec4_length_chebyshev(*v);
 }
 
 /**

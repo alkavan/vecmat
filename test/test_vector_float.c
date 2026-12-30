@@ -559,6 +559,12 @@ TEST_CASE(vec4_length, "[vector4]") {
     REQUIRE(VECMAT_EQ(res, 5.0f, EPSILON));
 }
 
+TEST_CASE(vec4_length_manhattan_chebyshev, "[vector4]") {
+    const vector4 v = {.x = VM_F(-1.0), .y = VM_F(2.0), .z = VM_F(-3.0), .w = VM_F(4.0)};
+    REQUIRE(VECMAT_EQ(vec4_length_manhattan(v), VM_F(10.0), EPSILON));
+    REQUIRE(VECMAT_EQ(vec4_length_chebyshev(v), VM_F(4.0), EPSILON));
+}
+
 TEST_CASE(vec4_normalize, "[vector4]") {
     const vector4 v = {.x = VM_F(1.0), .y = VM_F(2.0), .z = VM_F(2.0), .w = VM_F(4.0)};
     const vector4 res = vec4_normalize(v);

@@ -47,6 +47,9 @@
 #define vec3i_from vec3i_from64
 #define vec3i_from_floored vec3i_from_floored64
 #define vec3i_from_rounded vec3i_from_rounded64
+#define vec4i_from vec4i_from64
+#define vec4i_from_floored vec4i_from_floored64
+#define vec4i_from_rounded vec4i_from_rounded64
 #define vec2i_length vec2i_length64
 #define vec2i_distance vec2i_distance64
 #define vec2i_angle vec2i_angle64
@@ -487,6 +490,10 @@
 #define vm_bounce_ease_in_out vm_bounce_ease_in_out64
 #define vm_smoothstep vm_smoothstep64
 #define vm_smootherstep vm_smootherstep64
+#define vm_lerp vm_lerp64
+#define vm_fade vm_fade64
+#define vm_fade_deriv vm_fade_deriv64
+#define vm_smootherstep_deriv vm_smootherstep_deriv64
 #define vm_bezier2 vm_bezier264
 #define vm_bezier3 vm_bezier364
 #define vm_hermite vm_hermite64
@@ -1114,6 +1121,8 @@
 #define vec4_dot vec4_dot64
 #define vec4_length vec4_length64
 #define vec4_length_squared vec4_length_squared64
+#define vec4_length_manhattan vec4_length_manhattan64
+#define vec4_length_chebyshev vec4_length_chebyshev64
 #define vec4_distance vec4_distance64
 #define vec4_distance_squared vec4_distance_squared64
 #define vec4_is_zero vec4_is_zero64
@@ -1222,6 +1231,7 @@
 #define vec4_to_vec3_ptr vec4_to_vec3_ptr64
 #define vec2_from vec2_from64
 #define vec3_from vec3_from64
+#define vec4_from vec4_from64
 #define deg_to_rad deg_to_rad64
 #define rad_to_deg rad_to_deg64
 #define vec2 vec264
@@ -1242,6 +1252,9 @@
 #define vec3i_from vec3i_from32
 #define vec3i_from_floored vec3i_from_floored32
 #define vec3i_from_rounded vec3i_from_rounded32
+#define vec4i_from vec4i_from32
+#define vec4i_from_floored vec4i_from_floored32
+#define vec4i_from_rounded vec4i_from_rounded32
 #define vec2i_length vec2i_length32
 #define vec2i_distance vec2i_distance32
 #define vec2i_angle vec2i_angle32
@@ -1682,6 +1695,10 @@
 #define vm_bounce_ease_in_out vm_bounce_ease_in_out32
 #define vm_smoothstep vm_smoothstep32
 #define vm_smootherstep vm_smootherstep32
+#define vm_lerp vm_lerp32
+#define vm_fade vm_fade32
+#define vm_fade_deriv vm_fade_deriv32
+#define vm_smootherstep_deriv vm_smootherstep_deriv32
 #define vm_bezier2 vm_bezier232
 #define vm_bezier3 vm_bezier332
 #define vm_hermite vm_hermite32
@@ -2309,6 +2326,8 @@
 #define vec4_dot vec4_dot32
 #define vec4_length vec4_length32
 #define vec4_length_squared vec4_length_squared32
+#define vec4_length_manhattan vec4_length_manhattan32
+#define vec4_length_chebyshev vec4_length_chebyshev32
 #define vec4_distance vec4_distance32
 #define vec4_distance_squared vec4_distance_squared32
 #define vec4_is_zero vec4_is_zero32
@@ -2417,6 +2436,7 @@
 #define vec4_to_vec3_ptr vec4_to_vec3_ptr32
 #define vec2_from vec2_from32
 #define vec3_from vec3_from32
+#define vec4_from vec4_from32
 #define deg_to_rad deg_to_rad32
 #define rad_to_deg rad_to_deg32
 #define vec2 vec232

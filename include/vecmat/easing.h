@@ -330,6 +330,7 @@ VEC_API vm_float_t vm_bounce_ease_in_out(vm_float_t f);
  * @param edge0 Lower edge.
  * @param edge1 Upper edge.
  * @param x Value to interpolate.
+ *
  * @return Interpolated value in [0, 1].
  */
 VEC_API vm_float_t vm_smoothstep(vm_float_t edge0, vm_float_t edge1, vm_float_t x);
@@ -345,8 +346,56 @@ VEC_API vm_float_t vm_smoothstep(vm_float_t edge0, vm_float_t edge1, vm_float_t 
  * @param edge0 Lower edge.
  * @param edge1 Upper edge.
  * @param x Value to interpolate.
+ *
  * @return Interpolated value in [0, 1].
  */
 VEC_API vm_float_t vm_smootherstep(vm_float_t edge0, vm_float_t edge1, vm_float_t x);
+
+/**
+ * @brief Linear interpolation from `a` to `b` by `t`.
+ *
+ * `a + t * (b - a)`. `t` is not clamped.
+ *
+ * @param a Start value.
+ * @param b End value.
+ * @param t Interpolation factor.
+ *
+ * @return Interpolated value.
+ */
+VEC_API vm_float_t vm_lerp(vm_float_t a, vm_float_t b, vm_float_t t);
+
+/**
+ * @brief Perlin quintic fade on the unit interval.
+ *
+ * Clamp `t` to `[0, 1]`, then `6t^5 - 15t^4 + 10t^3`. Same polynomial as
+ * `vm_smootherstep(0, 1, t)`.
+ *
+ * @param t Unit-interval coordinate.
+ * @return Fade value in `[0, 1]`.
+ */
+VEC_API vm_float_t vm_fade(vm_float_t t);
+
+/**
+ * @brief Derivative of `vm_fade`.
+ *
+ * Clamp `t` to `[0, 1]`, then `30 t^2 (t - 1)^2`.
+ *
+ * @param t Unit-interval coordinate.
+ * @return Fade derivative.
+ */
+VEC_API vm_float_t vm_fade_deriv(vm_float_t t);
+
+/**
+ * @brief Derivative of `vm_smootherstep`.
+ *
+ * `edge0 == edge1` returns 0. Outside `[edge0, edge1]` the derivative is 0.
+ *
+ * @param edge0 Lower edge.
+ * @param edge1 Upper edge.
+ * @param x Value to differentiate.
+ *
+ * @return Derivative of the smootherstep.
+ */
+VEC_API vm_float_t vm_smootherstep_deriv(vm_float_t edge0, vm_float_t edge1, vm_float_t x);
 
 #endif /* VECMAT_EASING_H */

@@ -172,3 +172,43 @@ vector3i vec3i_from_rounded(const vector3 *v)
         .z = (vm_int_t)VECMAT_ROUND(v->z)
     };
 }
+
+vector4 vec4_from(const vector4i *v)
+{
+    return (vector4){
+        .x = (vm_float_t)v->x,
+        .y = (vm_float_t)v->y,
+        .z = (vm_float_t)v->z,
+        .w = (vm_float_t)v->w
+    };
+}
+
+vector4i vec4i_from(const vector4 *v)
+{
+    return (vector4i){
+        .x = (vm_int_t)v->x,
+        .y = (vm_int_t)v->y,
+        .z = (vm_int_t)v->z,
+        .w = (vm_int_t)v->w
+    };
+}
+
+vector4i vec4i_from_floored(const vector4 *v)
+{
+    return (vector4i){
+        .x = (vm_int_t)VECMAT_FLOOR(v->x),
+        .y = (vm_int_t)VECMAT_FLOOR(v->y),
+        .z = (vm_int_t)VECMAT_FLOOR(v->z),
+        .w = (vm_int_t)VECMAT_FLOOR(v->w)
+    };
+}
+
+vector4i vec4i_from_rounded(const vector4 *v)
+{
+    return (vector4i){
+        .x = (vm_int_t)VECMAT_ROUND(v->x),
+        .y = (vm_int_t)VECMAT_ROUND(v->y),
+        .z = (vm_int_t)VECMAT_ROUND(v->z),
+        .w = (vm_int_t)VECMAT_ROUND(v->w)
+    };
+}

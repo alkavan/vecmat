@@ -54,6 +54,11 @@ blend in between. Smoothstep is the cubic `3t^2 - 2t^3` (first derivative
 zero at both edges). Smootherstep is the quintic `6t^5 - 15t^4 + 10t^3`
 (first and second derivatives zero at both edges).
 
+`vm_lerp` is `a + t * (b - a)` and does not clamp `t`. `vm_fade` is
+`vm_smootherstep(0, 1, t)` after clamping `t` to `[0, 1]`.
+`vm_fade_deriv` and `vm_smootherstep_deriv` are the matching derivatives.
+
 ```c
 const vm_float_t fade = vm_smoothstep(0.2f, 0.8f, 0.5f);
+const vm_float_t unit = vm_fade(0.5f);
 ```

@@ -209,3 +209,14 @@ TEST_CASE(test_smoothstep_equal_edges, "[easing][smoothstep]") {
     REQUIRE(VECMAT_EQ(vm_smoothstep(2.0f, 2.0f, 3.0f), 1.0f, EPSILON));
     REQUIRE(VECMAT_EQ(vm_smootherstep(2.0f, 2.0f, 1.0f), 0.0f, EPSILON));
 }
+
+TEST_CASE(test_lerp_fade, "[easing][fade]") {
+    REQUIRE(VECMAT_EQ(vm_lerp(VM_F(2.0), VM_F(4.0), VM_F(0.25)), VM_F(2.5), EPSILON));
+    REQUIRE(VECMAT_EQ(vm_fade(VM_F(0.0)), VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(vm_fade(VM_F(1.0)), VM_F(1.0), EPSILON));
+    REQUIRE(VECMAT_EQ(vm_fade(VM_F(0.5)), vm_smootherstep(VM_F(0.0), VM_F(1.0), VM_F(0.5)), EPSILON));
+    REQUIRE(VECMAT_EQ(vm_fade(VM_F(-1.0)), VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(vm_fade_deriv(VM_F(0.0)), VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(vm_fade_deriv(VM_F(1.0)), VM_F(0.0), EPSILON));
+    REQUIRE(VECMAT_EQ(vm_smootherstep_deriv(VM_F(1.0), VM_F(1.0), VM_F(1.0)), VM_F(0.0), EPSILON));
+}

@@ -445,3 +445,34 @@ vm_float_t vm_smootherstep(const vm_float_t edge0, const vm_float_t edge1, const
     t = VECMAT_FMAX(0.0f, VECMAT_FMIN(1.0f, t));
     return t * t * t * (t * (t * 6.0f - 15.0f) + 10.0f);
 }
+
+vm_float_t vm_lerp(const vm_float_t a, const vm_float_t b, const vm_float_t t)
+{
+    return a + t * (b - a);
+}
+
+vm_float_t vm_fade(const vm_float_t t)
+{
+    const vm_float_t u = VECMAT_FMAX(0.0f, VECMAT_FMIN(1.0f, t));
+    return u * u * u * (u * (u * 6.0f - 15.0f) + 10.0f);
+}
+
+vm_float_t vm_fade_deriv(const vm_float_t t)
+{
+    const vm_float_t u = VECMAT_FMAX(0.0f, VECMAT_FMIN(1.0f, t));
+    const vm_float_t d = u - 1.0f;
+    return 30.0f * u * u * d * d;
+}
+
+vm_float_t vm_smootherstep_deriv(const vm_float_t edge0, const vm_float_t edge1, const vm_float_t x)
+{
+    if (edge0 == edge1) {
+        return 0.0f;
+    }
+    const vm_float_t width = edge1 - edge0;
+    const vm_float_t t = (x - edge0) / width;
+    if (t <= 0.0f || t >= 1.0f) {
+        return 0.0f;
+    }
+    return vm_fade_deriv(t) / width;
+}

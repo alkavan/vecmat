@@ -269,6 +269,20 @@ vm_float_t vec4_length_squared(const vector4 v)
     return vec4_dot(v, v);
 }
 
+vm_float_t vec4_length_manhattan(const vector4 v)
+{
+    return VECMAT_FABS(v.x) + VECMAT_FABS(v.y) + VECMAT_FABS(v.z) + VECMAT_FABS(v.w);
+}
+
+vm_float_t vec4_length_chebyshev(const vector4 v)
+{
+    const vm_float_t ax = VECMAT_FABS(v.x);
+    const vm_float_t ay = VECMAT_FABS(v.y);
+    const vm_float_t az = VECMAT_FABS(v.z);
+    const vm_float_t aw = VECMAT_FABS(v.w);
+    return VECMAT_FMAX(VECMAT_FMAX(ax, ay), VECMAT_FMAX(az, aw));
+}
+
 vm_float_t vec4_distance_squared(const vector4 a, const vector4 b)
 {
     return vec4_length_squared(vec4_sub(a, b));

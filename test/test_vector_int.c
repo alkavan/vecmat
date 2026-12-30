@@ -551,3 +551,10 @@ TEST_CASE(vec3i_from_float, "[vector3i]") {
     REQUIRE(vec3i_eq(vec3i_from_floored(&v), (vector3i){.x = -2, .y = 2, .z = 3}));
     REQUIRE(vec3i_eq(vec3i_from_rounded(&v), (vector3i){.x = -2, .y = 2, .z = 4}));
 }
+
+TEST_CASE(vec4i_from_float, "[vector4i]") {
+    const vector4 v = {.x = -1.7f, .y = 2.3f, .z = 3.5f, .w = -0.2f};
+    REQUIRE(vec4i_eq(vec4i_from_floored(&v), (vector4i){.x = -2, .y = 2, .z = 3, .w = -1}));
+    REQUIRE(vec4i_eq(vec4i_from_rounded(&v), (vector4i){.x = -2, .y = 2, .z = 4, .w = 0}));
+    REQUIRE(vec4i_eq(vec4i_from(&v), (vector4i){.x = -1, .y = 2, .z = 3, .w = 0}));
+}
