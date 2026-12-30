@@ -108,10 +108,21 @@ set(VECMAT_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/test")
 set(_vecmat_module_include_dirs "")
 set(_vecmat_device_libraries "")
 
+# Relative VECMAT_MODULES_PATH roots are taken from this Vecmat tree.
+# Absolute roots stay absolute. Published include dirs must be absolute.
+set(_vecmat_module_roots "${CMAKE_CURRENT_SOURCE_DIR}/vendors")
+foreach(_vecmat_root IN LISTS VECMAT_MODULES_PATH)
+    if(NOT _vecmat_root STREQUAL "")
+        get_filename_component(_vecmat_root_abs "${_vecmat_root}" ABSOLUTE
+            BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+        list(APPEND _vecmat_module_roots "${_vecmat_root_abs}")
+    endif()
+endforeach()
+
 # Vendors modules registration
 foreach(_vecmat_mod IN LISTS VECMAT_MODULES)
     set(_vecmat_mod_cmake "")
-    foreach(_vecmat_root "${CMAKE_CURRENT_SOURCE_DIR}/vendors" ${VECMAT_MODULES_PATH})
+    foreach(_vecmat_root IN LISTS _vecmat_module_roots)
         if(EXISTS "${_vecmat_root}/${_vecmat_mod}/module.cmake")
             set(_vecmat_mod_cmake "${_vecmat_root}/${_vecmat_mod}/module.cmake")
             break()
@@ -148,7 +159,9 @@ foreach(_vecmat_mod IN LISTS VECMAT_MODULES)
         endif()
     endforeach()
     if(EXISTS "${_vecmat_mod_dir}/include")
-        list(APPEND _vecmat_module_include_dirs "${_vecmat_mod_dir}/include")
+        get_filename_component(_vecmat_mod_inc
+            "${_vecmat_mod_dir}/include" ABSOLUTE)
+        list(APPEND _vecmat_module_include_dirs "${_vecmat_mod_inc}")
     endif()
     if(VECMAT_MODULE_KIND STREQUAL "backend")
         # Attaches to the f32/f64 object libs and vm_backend_modules_register().
@@ -226,8 +239,12 @@ void vm_bf16_modules_register(void)
 ${VECMAT_BF16_MODULE_REGISTER_CALLS}}
 ")
 endif()
+unset(_vecmat_module_roots)
+unset(_vecmat_root)
+unset(_vecmat_root_abs)
 unset(_vecmat_mod_cmake)
 unset(_vecmat_mod_dir)
+unset(_vecmat_mod_inc)
 unset(_vecmat_mod_name)
 unset(_vecmat_targets_before)
 unset(_vecmat_targets_after)
@@ -379,6 +396,14 @@ set_target_properties(vecmat_shared PROPERTIES
         VERSION ${PROJECT_VERSION}
         SOVERSION ${PROJECT_VERSION_MAJOR}
 )
+
+# Windows has no RPATH. A build-tree consumer executable sits in
+# CMAKE_BINARY_DIR (or CMAKE_BINARY_DIR/<config>). Multi-config
+# generators append the config name to RUNTIME_OUTPUT_DIRECTORY.
+if(WIN32)
+    set_target_properties(vecmat_shared PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+endif()
 set_target_properties(vecmat_static PROPERTIES
         OUTPUT_NAME vecmat
         EXPORT_NAME vecmat_static  # exported as vecmat::vecmat_static
@@ -458,6 +483,16 @@ foreach(_vecmat_dev_lib IN LISTS _vecmat_device_libraries)
     target_link_libraries(vecmat_static PUBLIC
             $<BUILD_INTERFACE:${_vecmat_dev_lib}>)
 endforeach()
+if(_vecmat_device_libraries)
+    # GNU ld scans an import library or archive once. Consumers link
+    # Vecmat first, then the device archive, which still needs
+    # vm_device_register. Repeat the Vecmat linker file after those
+    # archives so a GNU ld consumer can resolve it.
+    target_link_libraries(vecmat_shared INTERFACE
+            $<BUILD_INTERFACE:$<TARGET_LINKER_FILE:vecmat_shared>>)
+    target_link_libraries(vecmat_static INTERFACE
+            $<BUILD_INTERFACE:$<TARGET_LINKER_FILE:vecmat_static>>)
+endif()
 unset(_vecmat_module_include_dirs)
 unset(_vecmat_device_libraries)
 unset(_vecmat_mod_inc)

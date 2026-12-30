@@ -389,7 +389,7 @@ Integer macros must match the linked library. `VECMAT_USE_F64` is per TU.
 | `VECMAT_ENABLE_NEON` / `SVE` / `SVE2`    | ON on AArch64                           | Compile that kernel set. SVE/SVE2 are ignored on MSVC. See the [ISA matrix](#isa-matrix). |
 | `VECMAT_STRICT_MATH`                     | OFF                                     | Dispatched mat4 / quat / lerp use mul+add so every backend matches scalar bits.   |
 | `VECMAT_MODULES`                         | empty                                   | Module paths such as `arm/fp16`, relative to `vendors/` or `VECMAT_MODULES_PATH`. A from-source consumer names the list, then links `vecmat::vecmat`. |
-| `VECMAT_MODULES_PATH`                    | empty                                   | Extra roots when modules are not under `vendors/`.                                |
+| `VECMAT_MODULES_PATH`                    | empty                                   | Extra roots when modules are not under `vendors/`. A relative root is resolved from this Vecmat source tree. |
 | `VECMAT_ENABLE_FP16`                     | OFF                                     | IEEE binary16 and `vm_gemm_fp16f32`. See `doc/fp16.md`. Not a `vm_float_t` width. A named `.../fp16` module turns this on. |
 | `VECMAT_ENABLE_BF16`                     | OFF                                     | bfloat16 and `vm_gemm_bf16f32`. See `doc/bf16.md`. Not a `vm_float_t` width. A named `.../bf16` module turns this on.      |
 | `VECMAT_EXPERIMENTAL`                    | OFF                                     | Build `vm_x_*` sources and define `VECMAT_EXPERIMENTAL`.                          |

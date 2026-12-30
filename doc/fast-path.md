@@ -89,7 +89,8 @@ bit and it does not fill `vm_backend_ops`. See [Devices](device.md).
 Public modules live in `vecmat-vendors`. The recommended layout is a
 `vendors/` checkout under this tree (optional submodule). Then
 `-DVECMAT_MODULES=arm/fp16` is enough. If the repository is checked out beside
-the tree instead, pass `-DVECMAT_MODULES_PATH=../vecmat-vendors`. Each entry
+the tree instead, pass `-DVECMAT_MODULES_PATH=../vecmat-vendors`. That
+relative path is resolved from this Vecmat source tree. Each entry
 is a `backend`, a `width`, a `feature`, or a `device`. Private modules are
 loaded the same way from their own tree. The NEON row in the README ISA
 matrix is the in-tree Armv8-A schedule. Tests and benchmarks call

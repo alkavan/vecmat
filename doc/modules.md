@@ -4,8 +4,9 @@ Optional modules are not part of the default library. They are loaded only
 when named in `VECMAT_MODULES`. Public modules live in the `vecmat-vendors`
 repository. The recommended layout is a `vendors/` checkout under this tree.
 That checkout may be a git submodule; it is optional. If the repository is
-checked out elsewhere, pass its path in `VECMAT_MODULES_PATH`. Private
-modules are loaded the same way from their own tree.
+checked out elsewhere, pass its path in `VECMAT_MODULES_PATH`. A relative
+root is resolved from this Vecmat source tree, so `../vecmat-vendors` is the
+sibling checkout. Private modules are loaded the same way from their own tree.
 
 The loader accepts four kinds: `backend`, `width`, `feature`, and `device`.
 A missing `module.cmake`, or any other kind, is `Unknown Vecmat module`.
@@ -146,6 +147,7 @@ cmake --build build
 ```
 
 If the modules are elsewhere, add `-DVECMAT_MODULES_PATH=../vecmat-vendors`.
+A relative `VECMAT_MODULES_PATH` is resolved from this Vecmat source tree.
 `VECMAT_MODULES` entries are paths relative to `vendors/` (or to each
 `VECMAT_MODULES_PATH` root). A private vendors tree is the same.
 
