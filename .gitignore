@@ -11,6 +11,7 @@
 
 # Build directories
 /build/
+/build-*/
 /bin/
 /lib/
 /dist/
@@ -64,4 +65,6 @@ cmake-build-*
 
 # Project vendors/modules
 !module.cmake
+!test/*.cmake
+!test/**/*.cmake
 vendors/*

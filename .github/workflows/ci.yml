@@ -161,6 +161,10 @@ jobs:
         if: matrix.run_tests && matrix.toolchain != 'msvc'
         run: ./build/test/vecmat_tests && ./build/test/vecmat_abi_both && ./build/test/vecmat_abi_mismatch
 
+      - name: Module integration tests
+        if: (matrix.os == 'linux' && matrix.arch == 'x86_64') || matrix.os == 'windows'
+        run: cmake -DVECMAT_SOURCE_DIR="$PWD" -P test/run_module_tests.cmake
+
       - name: Run tests (MSVC)
         if: matrix.run_tests && matrix.toolchain == 'msvc'
         run: ./build/test/Release/vecmat_tests.exe; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; ./build/test/Release/vecmat_abi_both.exe; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; ./build/test/Release/vecmat_abi_mismatch.exe
