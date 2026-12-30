@@ -9,6 +9,17 @@ modules are loaded the same way from their own tree.
 
 The loader accepts four kinds: `backend`, `width`, `feature`, and `device`.
 A missing `module.cmake`, or any other kind, is `Unknown Vecmat module`.
+A from-source consumer sets `VECMAT_MODULES_PATH` and `VECMAT_MODULES`,
+then links `vecmat::vecmat`. That target already carries each loaded
+module's `include/` directory and each loaded device library. Do not add
+those include dirs or device libraries by hand. Optional feature side
+libraries, such as an accelerator archive that repeats symbols already in
+`libvecmat`, stay an explicit consumer choice.
+
+If a named module's last path component is `fp16` or `bf16`, the loader
+enables the matching core width before including `module.cmake`. A
+consumer that wants the scalar width without a width module still sets
+`VECMAT_ENABLE_FP16` or `VECMAT_ENABLE_BF16` itself.
 
 ## Kinds
 
@@ -36,7 +47,10 @@ append to a backend or width register list. Its public header is
 A module is a directory with `module.cmake`. Under the recommended layout
 that is `vendors/<vendor>/<name>/`. `module.cmake` is the only file the
 top-level build includes. It must set `VECMAT_MODULE_KIND`. Use
-`CMAKE_CURRENT_LIST_DIR` for its own sources.
+`CMAKE_CURRENT_LIST_DIR` for its own sources. Before that include, the
+loader sets `VECMAT_SOURCE_DIR`, `VECMAT_INCLUDE_DIR`, and
+`VECMAT_TEST_DIR` from Vecmat's tree. Use those for Vecmat headers and
+tests. `CMAKE_SOURCE_DIR` is the consumer when Vecmat is fetched.
 
 A `backend` module:
 
@@ -111,7 +125,12 @@ vendors/nvidia/ga10x
 ```
 
 `module.cmake` sets `device` and builds `vecmat_nvidia_ga10x`. The
-module's register function calls `vm_device_register`.
+loader links that library onto `vecmat_shared` and `vecmat_static` for
+from-source consumers.
+The default target name is `vecmat_<vendor>_<name>` with `/` and `-`
+turned into `_`. A module whose library name differs sets
+`VECMAT_MODULE_LIBRARY`. The module's register function calls
+`vm_device_register`.
 
 ## Build
 
@@ -130,6 +149,10 @@ If the modules are elsewhere, add `-DVECMAT_MODULES_PATH=../vecmat-vendors`.
 `VECMAT_MODULES` entries are paths relative to `vendors/` (or to each
 `VECMAT_MODULES_PATH` root). A private vendors tree is the same.
 
+A FetchContent or `add_subdirectory` consumer sets those two variables
+before Vecmat is configured, then links `vecmat::vecmat`. Module headers
+and loaded device libraries come with that target.
+
 `module.cmake` appends, depending on kind:
 
 - `backend`: `VECMAT_MODULE_HOOKS` (called from `vecmat_add_float_objects`,
@@ -139,15 +162,19 @@ If the modules are elsewhere, add `-DVECMAT_MODULES_PATH=../vecmat-vendors`.
   `VECMAT_MODULE_BENCH_SOURCES`.
 - `width`: the lists for the width it implements
   (`VECMAT_FP16_MODULE_HOOKS`, `VECMAT_FP16_MODULE_REGISTER_CALLS`).
-  Those lists are consumed only by that width's object lib. The module's
-  own `module.cmake` errors if that width's switch is off. A width module
-  must not append to the backend lists; the loader rejects that.
+  Those lists are consumed only by that width's object lib. Naming a
+  module whose last path component is `fp16` or `bf16` enables that
+  core width. The module's own `module.cmake` still errors if that
+  width's switch is off. A width module must not append to the backend
+  lists; the loader rejects that.
 - `feature`: `VECMAT_MODULE_HOOKS`, and optionally
   `VECMAT_MODULE_TEST_HOOKS`, `VECMAT_MODULE_TEST_SOURCES`,
   `VECMAT_MODULE_BENCH_SOURCES`. Not the backend or width register lists.
 - `device`: its own library, and optionally the test and bench lists.
   Not `VECMAT_MODULE_HOOKS` and not a backend register list.
   The loader rejects those lists. Width lists stay with width modules.
+  After the include, the loader links that device library onto both
+  Vecmat libraries for from-source consumers.
 
 Test and bench sources live in the vendor tree. The mains do not include a
 module header. `VECMAT_MODULE_TEST_HOOKS` runs after the test targets exist

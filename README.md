@@ -281,7 +281,19 @@ cd doc && doxygen Doxyfile
 
 ### Source using `FetchContent`
 
+Set module options before Vecmat is configured. A from-source consumer
+sets `VECMAT_MODULES_PATH` and an explicit `VECMAT_MODULES` list, then
+links `vecmat::vecmat`. That target already publishes each loaded
+module's headers and device library. Do not add those include dirs or
+device libraries by hand. Naming a width module whose last path
+component is `fp16` or `bf16` enables that core width.
+
 ```cmake
+set(VECMAT_MODULES_PATH "${CMAKE_CURRENT_SOURCE_DIR}/vendors" CACHE STRING
+    "Root searched for Vecmat modules")
+set(VECMAT_MODULES "arm/fp16" CACHE STRING
+    "Vecmat modules to load")
+
 if(NOT TARGET vecmat::vecmat)
     include(FetchContent)
     FetchContent_Declare(vecmat
@@ -293,6 +305,9 @@ endif()
 
 target_link_libraries(my_app PRIVATE vecmat::vecmat)
 ```
+
+`find_package` of an installed Vecmat uses the library that was already
+built. Module selection applies when Vecmat is configured from source.
 
 ### Installed Package
 ```cmake
@@ -373,10 +388,10 @@ Integer macros must match the linked library. `VECMAT_USE_F64` is per TU.
 | `VECMAT_ENABLE_AVX` / `AVX2` / `AVX512F` | ON on x86-64                            | Compile that kernel set. Ignored off x86-64. See the [ISA matrix](#isa-matrix).   |
 | `VECMAT_ENABLE_NEON` / `SVE` / `SVE2`    | ON on AArch64                           | Compile that kernel set. SVE/SVE2 are ignored on MSVC. See the [ISA matrix](#isa-matrix). |
 | `VECMAT_STRICT_MATH`                     | OFF                                     | Dispatched mat4 / quat / lerp use mul+add so every backend matches scalar bits.   |
-| `VECMAT_MODULES`                         | empty                                   | Module paths such as `arm/fp16`, relative to `vendors/` or `VECMAT_MODULES_PATH`. |
+| `VECMAT_MODULES`                         | empty                                   | Module paths such as `arm/fp16`, relative to `vendors/` or `VECMAT_MODULES_PATH`. A from-source consumer names the list, then links `vecmat::vecmat`. |
 | `VECMAT_MODULES_PATH`                    | empty                                   | Extra roots when modules are not under `vendors/`.                                |
-| `VECMAT_ENABLE_FP16`                     | OFF                                     | IEEE binary16 and `vm_gemm_fp16f32`. See `doc/fp16.md`. Not a `vm_float_t` width. |
-| `VECMAT_ENABLE_BF16`                     | OFF                                     | bfloat16 and `vm_gemm_bf16f32`. See `doc/bf16.md`. Not a `vm_float_t` width.      |
+| `VECMAT_ENABLE_FP16`                     | OFF                                     | IEEE binary16 and `vm_gemm_fp16f32`. See `doc/fp16.md`. Not a `vm_float_t` width. A named `.../fp16` module turns this on. |
+| `VECMAT_ENABLE_BF16`                     | OFF                                     | bfloat16 and `vm_gemm_bf16f32`. See `doc/bf16.md`. Not a `vm_float_t` width. A named `.../bf16` module turns this on.      |
 | `VECMAT_EXPERIMENTAL`                    | OFF                                     | Build `vm_x_*` sources and define `VECMAT_EXPERIMENTAL`.                          |
 | `VECMAT_BUILD_TESTS`                     | ON when Vecmat is the top-level project | Build `vecmat_tests` and `vecmat_benchmarks`.                                     |
 | `VECMAT_INSTALL`                         | ON when Vecmat is the top-level project | Generate the install rules.                                                       |

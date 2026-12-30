@@ -9,10 +9,13 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS ON)
 
+# Generated into Vecmat's binary directory, not the top-level build root.
+get_filename_component(_vecmat_generated_dir "${CMAKE_CURRENT_BINARY_DIR}/.." ABSOLUTE)
+
 # Tests
 add_executable(vecmat_tests
         test_main.c
-        ${CMAKE_BINARY_DIR}/vecmat_module_register.c
+        ${_vecmat_generated_dir}/vecmat_module_register.c
         test_vector_float.c
         test_vector_int.c
         test_matrix_float.c
@@ -118,7 +121,7 @@ endif()
 # Benchmarks
 add_executable(vecmat_benchmarks
         bench_main.c
-        ${CMAKE_BINARY_DIR}/vecmat_module_register.c
+        ${_vecmat_generated_dir}/vecmat_module_register.c
         bench_vector_float.c
         bench_matrix_float.c
         bench_mat3_vec3.c

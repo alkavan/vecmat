@@ -100,6 +100,14 @@ set(VECMAT_BF16_MODULE_HOOKS "")
 set(VECMAT_BF16_MODULE_REGISTER_INCLUDES "")
 set(VECMAT_BF16_MODULE_REGISTER_CALLS "")
 
+# Roots a module.cmake may use. CMAKE_SOURCE_DIR is the consumer when Vecmat
+# is fetched, so vendor files should not derive these from that variable.
+set(VECMAT_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+set(VECMAT_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
+set(VECMAT_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/test")
+set(_vecmat_module_include_dirs "")
+set(_vecmat_device_libraries "")
+
 # Vendors modules registration
 foreach(_vecmat_mod IN LISTS VECMAT_MODULES)
     set(_vecmat_mod_cmake "")
@@ -114,11 +122,34 @@ foreach(_vecmat_mod IN LISTS VECMAT_MODULES)
             "Unknown Vecmat module '${_vecmat_mod}' "
             "(vendors/${_vecmat_mod}/module.cmake or VECMAT_MODULES_PATH)")
     endif()
+    get_filename_component(_vecmat_mod_dir "${_vecmat_mod_cmake}" DIRECTORY)
+    get_filename_component(_vecmat_mod_name "${_vecmat_mod}" NAME)
+    if(_vecmat_mod_name STREQUAL "fp16")
+        set(VECMAT_ENABLE_FP16 ON CACHE BOOL "IEEE binary16 width" FORCE)
+    elseif(_vecmat_mod_name STREQUAL "bf16")
+        set(VECMAT_ENABLE_BF16 ON CACHE BOOL "bfloat16 width" FORCE)
+    endif()
     set(_vecmat_backend_hooks "${VECMAT_MODULE_HOOKS}")
     set(_vecmat_backend_includes "${VECMAT_MODULE_REGISTER_INCLUDES}")
     set(_vecmat_backend_calls "${VECMAT_MODULE_REGISTER_CALLS}")
     unset(VECMAT_MODULE_KIND)
+    unset(VECMAT_MODULE_LIBRARY)
+    get_property(_vecmat_targets_before DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
     include("${_vecmat_mod_cmake}")
+    get_property(_vecmat_targets_after DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(_vecmat_new_tgt IN LISTS _vecmat_targets_after)
+        if(NOT _vecmat_new_tgt IN_LIST _vecmat_targets_before)
+            get_target_property(_vecmat_new_type ${_vecmat_new_tgt} TYPE)
+            if(NOT _vecmat_new_type STREQUAL "INTERFACE_LIBRARY"
+                    AND NOT _vecmat_new_type STREQUAL "UTILITY")
+                target_include_directories(${_vecmat_new_tgt} PRIVATE
+                    "${VECMAT_INCLUDE_DIR}")
+            endif()
+        endif()
+    endforeach()
+    if(EXISTS "${_vecmat_mod_dir}/include")
+        list(APPEND _vecmat_module_include_dirs "${_vecmat_mod_dir}/include")
+    endif()
     if(VECMAT_MODULE_KIND STREQUAL "backend")
         # Attaches to the f32/f64 object libs and vm_backend_modules_register().
     elseif(VECMAT_MODULE_KIND STREQUAL "width")
@@ -147,6 +178,20 @@ foreach(_vecmat_mod IN LISTS VECMAT_MODULES)
                 "or a backend register list. "
                 "Build a separate library and call vm_device_register().")
         endif()
+        if(VECMAT_MODULE_LIBRARY)
+            set(_vecmat_dev_lib "${VECMAT_MODULE_LIBRARY}")
+        else()
+            string(REPLACE "/" "_" _vecmat_dev_lib "${_vecmat_mod}")
+            string(REPLACE "-" "_" _vecmat_dev_lib "${_vecmat_dev_lib}")
+            set(_vecmat_dev_lib "vecmat_${_vecmat_dev_lib}")
+        endif()
+        if(NOT TARGET "${_vecmat_dev_lib}")
+            message(FATAL_ERROR
+                "Device module '${_vecmat_mod}' did not create library "
+                "'${_vecmat_dev_lib}'. Set VECMAT_MODULE_LIBRARY if the "
+                "target name differs from vecmat_<vendor>_<name>.")
+        endif()
+        list(APPEND _vecmat_device_libraries "${_vecmat_dev_lib}")
     else()
         message(FATAL_ERROR
             "Unknown Vecmat module '${_vecmat_mod}' "
@@ -154,7 +199,7 @@ foreach(_vecmat_mod IN LISTS VECMAT_MODULES)
             "expected 'backend', 'width', 'feature', or 'device')")
     endif()
 endforeach()
-file(WRITE "${CMAKE_BINARY_DIR}/vecmat_module_register.c"
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/vecmat_module_register.c"
 "#include <vecmat.h>
 ${VECMAT_MODULE_REGISTER_INCLUDES}
 void vm_backend_modules_register(void)
@@ -164,7 +209,7 @@ ${VECMAT_MODULE_REGISTER_CALLS}}
 
 # Generate module registration for FP16
 if(VECMAT_ENABLE_FP16)
-    file(WRITE "${CMAKE_BINARY_DIR}/vecmat_fp16_register.c"
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/vecmat_fp16_register.c"
 "${VECMAT_FP16_MODULE_REGISTER_INCLUDES}
 void vm_fp16_modules_register(void)
 {
@@ -174,7 +219,7 @@ endif()
 
 # Generate module registration for BF16
 if(VECMAT_ENABLE_BF16)
-    file(WRITE "${CMAKE_BINARY_DIR}/vecmat_bf16_register.c"
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/vecmat_bf16_register.c"
 "${VECMAT_BF16_MODULE_REGISTER_INCLUDES}
 void vm_bf16_modules_register(void)
 {
@@ -182,6 +227,13 @@ ${VECMAT_BF16_MODULE_REGISTER_CALLS}}
 ")
 endif()
 unset(_vecmat_mod_cmake)
+unset(_vecmat_mod_dir)
+unset(_vecmat_mod_name)
+unset(_vecmat_targets_before)
+unset(_vecmat_targets_after)
+unset(_vecmat_new_tgt)
+unset(_vecmat_new_type)
+unset(_vecmat_dev_lib)
 
 if(VECMAT_ENABLE_AVX AND NOT _vecmat_x86)
     message(WARNING "VECMAT_ENABLE_AVX ignored on non-x86 (${CMAKE_SYSTEM_PROCESSOR})")
@@ -387,6 +439,29 @@ target_include_directories(vecmat_static
         PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
+
+foreach(_vecmat_mod_inc IN LISTS _vecmat_module_include_dirs)
+    target_include_directories(vecmat_shared PUBLIC
+            $<BUILD_INTERFACE:${_vecmat_mod_inc}>)
+    target_include_directories(vecmat_static PUBLIC
+            $<BUILD_INTERFACE:${_vecmat_mod_inc}>)
+endforeach()
+foreach(_vecmat_dev_lib IN LISTS _vecmat_device_libraries)
+    # A static device archive linked into the shared library needs PIC.
+    set_target_properties(${_vecmat_dev_lib} PROPERTIES
+            POSITION_INDEPENDENT_CODE ON)
+    # Build-tree consumers of vecmat::vecmat still get the device library.
+    # install(EXPORT) does not yet package module libraries, so the usage
+    # requirement stays off the installed interface.
+    target_link_libraries(vecmat_shared PUBLIC
+            $<BUILD_INTERFACE:${_vecmat_dev_lib}>)
+    target_link_libraries(vecmat_static PUBLIC
+            $<BUILD_INTERFACE:${_vecmat_dev_lib}>)
+endforeach()
+unset(_vecmat_module_include_dirs)
+unset(_vecmat_device_libraries)
+unset(_vecmat_mod_inc)
+unset(_vecmat_dev_lib)
 
 # ---- CPU SIMD RUNTIME DISPATCH (START) ---------------------------------------
 if(VECMAT_BUILD_ABI_32)
@@ -643,7 +718,7 @@ function(vecmat_add_fp16_objects name extra_private_defs)
     add_library(${name} OBJECT
             src/width/fp16_scalar.c
             src/width/gemm_fp16f32_ref.c
-            ${CMAKE_BINARY_DIR}/vecmat_fp16_register.c)
+            ${CMAKE_CURRENT_BINARY_DIR}/vecmat_fp16_register.c)
     target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
     target_compile_definitions(${name} PRIVATE
             _USE_MATH_DEFINES
@@ -664,7 +739,7 @@ function(vecmat_add_bf16_objects name extra_private_defs)
     add_library(${name} OBJECT
             src/width/bf16_scalar.c
             src/width/gemm_bf16f32_ref.c
-            ${CMAKE_BINARY_DIR}/vecmat_bf16_register.c)
+            ${CMAKE_CURRENT_BINARY_DIR}/vecmat_bf16_register.c)
     target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
     target_compile_definitions(${name} PRIVATE
             _USE_MATH_DEFINES
