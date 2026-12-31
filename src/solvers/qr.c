@@ -135,21 +135,26 @@ static void apply_householder(const vm_mat *M, const vm_mat *QR, const vm_float_
     }
 }
 
-bool vm_qr_factor(vm_mat *A, vm_float_t *tau)
+/**
+ * @brief Unblocked Householder QR of panel columns `[k0, k0+jb)`.
+ *
+ * Reflectors are applied only inside the panel. The trailing columns are
+ * updated later with the compact WY block reflector.
+ *
+ * @param A Matrix.
+ * @param tau Householder scales.
+ * @param k0 Panel start.
+ * @param jb Panel width.
+ * @param tol Scale-aware cutoff.
+ */
+static void qr_factor_panel(vm_mat *A, vm_float_t *tau, const int k0, const int jb,
+                            const vm_float_t tol)
 {
-    if (!A || !A->data || !tau || A->rows <= 0 || A->cols <= 0) {
-        return false;
-    }
-
     const int m = A->rows;
-    const int n = A->cols;
-    const int kmax = min_int(m, n);
-    const vm_float_t tol = factor_tol(mat_max_abs(A), min_int(m, n));
-
-    for (int k = 0; k < kmax; ++k) {
+    const int k_end = k0 + jb;
+    for (int k = k0; k < k_end; ++k) {
         const vm_float_t nrm = householder_norm(A, k, k);
         const vm_float_t akk = *mat_at(A, k, k);
-
         if (nrm <= tol) {
             tau[k] = VM_F(0.0);
             continue;
@@ -163,10 +168,174 @@ bool vm_qr_factor(vm_mat *A, vm_float_t *tau)
         }
         *mat_at(A, k, k) = beta;
 
-        if (k + 1 < n) {
-            apply_householder(A, A, tau[k], k, k + 1, n - (k + 1));
+        if (k + 1 < k_end) {
+            apply_householder(A, A, tau[k], k, k + 1, k_end - (k + 1));
         }
     }
+}
+
+bool vm_qr_factor(vm_mat *A, vm_float_t *tau)
+{
+    if (!A || !A->data || !tau || A->rows <= 0 || A->cols <= 0) {
+        return false;
+    }
+
+    const int m = A->rows;
+    const int n = A->cols;
+    const int k_max = min_int(m, n);
+    const vm_float_t tol = factor_tol(mat_max_abs(A), k_max);
+
+    if (k_max <= 128) {
+        for (int k = 0; k < k_max; ++k) {
+            const vm_float_t nrm = householder_norm(A, k, k);
+            const vm_float_t akk = *mat_at(A, k, k);
+            if (nrm <= tol) {
+                tau[k] = VM_F(0.0);
+                continue;
+            }
+
+            const vm_float_t beta = -VECMAT_COPYSIGN(nrm, akk);
+            tau[k] = (beta - akk) / beta;
+            const vm_float_t scale = VM_F(1.0) / (akk - beta);
+            for (int r = k + 1; r < m; ++r) {
+                *mat_at(A, r, k) *= scale;
+            }
+            *mat_at(A, k, k) = beta;
+
+            if (k + 1 < n) {
+                apply_householder(A, A, tau[k], k, k + 1, n - (k + 1));
+            }
+        }
+
+        return true;
+    }
+
+    enum { QR_NB_MAX = 64 };
+    const int nb = (k_max <= 384) ? 32 : QR_NB_MAX;
+    vm_float_t T[QR_NB_MAX * QR_NB_MAX];
+    vm_float_t *W = (vm_float_t *)malloc((size_t)nb * (size_t)n * sizeof(vm_float_t));
+    if (!W) {
+        for (int k = 0; k < k_max; ++k) {
+            const vm_float_t nrm = householder_norm(A, k, k);
+            const vm_float_t akk = *mat_at(A, k, k);
+            if (nrm <= tol) {
+                tau[k] = VM_F(0.0);
+                continue;
+            }
+
+            const vm_float_t beta = -VECMAT_COPYSIGN(nrm, akk);
+            tau[k] = (beta - akk) / beta;
+            const vm_float_t scale = VM_F(1.0) / (akk - beta);
+            for (int r = k + 1; r < m; ++r) {
+                *mat_at(A, r, k) *= scale;
+            }
+            *mat_at(A, k, k) = beta;
+
+            if (k + 1 < n) {
+                apply_householder(A, A, tau[k], k, k + 1, n - (k + 1));
+            }
+        }
+
+        return true;
+    }
+
+    for (int k = 0; k < k_max; k += nb) {
+        const int jb = min_int(nb, k_max - k);
+        qr_factor_panel(A, tau, k, jb, tol);
+
+        const int trail = n - k - jb;
+        if (trail <= 0) {
+            break;
+        }
+
+        for (int i = 0; i < jb; ++i) {
+            vm_float_t *ti = T + (size_t)i * (size_t)jb;
+            const vm_float_t tau_i = tau[k + i];
+            if (tau_i == VM_F(0.0)) {
+                for (int r = 0; r <= i; ++r) {
+                    ti[r] = VM_F(0.0);
+                }
+                continue;
+            }
+            const int rest = m - (k + i) - 1;
+            const vm_float_t *vi_tail = mat_at(A, k + i + 1, k + i);
+            for (int r = 0; r < i; ++r) {
+                vm_float_t dot = *mat_at(A, k + i, k + r);
+                if (rest > 0) {
+                    dot += vm_dot(mat_at(A, k + i + 1, k + r), vi_tail, rest);
+                }
+                ti[r] = -tau_i * dot;
+            }
+            for (int r = 0; r < i; ++r) {
+                vm_float_t s = T[(size_t)r * (size_t)jb + (size_t)r] * ti[r];
+                for (int c = r + 1; c < i; ++c) {
+                    s += T[(size_t)c * (size_t)jb + (size_t)r] * ti[c];
+                }
+                ti[r] = s;
+            }
+            ti[i] = tau_i;
+            for (int r = i + 1; r < jb; ++r) {
+                ti[r] = VM_F(0.0);
+            }
+        }
+
+        const int rows_below = m - k - jb;
+        for (int c = 0; c < trail; ++c) {
+            const vm_float_t *a12 = mat_at(A, k, k + jb + c);
+            vm_float_t *wc = W + (size_t)c * (size_t)jb;
+            for (int r = 0; r < jb; ++r) {
+                vm_float_t s = a12[r];
+                const vm_float_t *v1r = mat_at(A, k, k + r);
+                for (int p = r + 1; p < jb; ++p) {
+                    s += v1r[p] * a12[p];
+                }
+                wc[r] = s;
+            }
+        }
+
+        if (rows_below > 0) {
+            vm_gemm(W, jb,
+                    mat_at(A, k + jb, k), m,
+                    mat_at(A, k + jb, k + jb), m,
+                    jb, trail, rows_below,
+                    VM_F(1.0), VM_F(1.0), true, false, VM_LAYOUT_COL_MAJOR);
+        }
+
+        for (int c = 0; c < trail; ++c) {
+            vm_float_t *wc = W + (size_t)c * (size_t)jb;
+            for (int r = jb - 1; r >= 0; --r) {
+                const vm_float_t *tr = T + (size_t)r * (size_t)jb;
+                vm_float_t s = tr[r] * wc[r];
+                for (int p = 0; p < r; ++p) {
+                    s += tr[p] * wc[p];
+                }
+                wc[r] = s;
+            }
+        }
+
+        if (rows_below > 0) {
+            vm_gemm(mat_at(A, k + jb, k + jb), m,
+                    mat_at(A, k + jb, k), m,
+                    W, jb,
+                    rows_below, trail, jb,
+                    VM_F(-1.0), VM_F(1.0), false, false, VM_LAYOUT_COL_MAJOR);
+        }
+
+        for (int c = 0; c < trail; ++c) {
+            vm_float_t *a12 = mat_at(A, k, k + jb + c);
+            const vm_float_t *wc = W + (size_t)c * (size_t)jb;
+            for (int r = 0; r < jb; ++r) {
+                const vm_float_t wr = wc[r];
+                a12[r] -= wr;
+                const vm_float_t *v1r = mat_at(A, k, k + r);
+                for (int p = r + 1; p < jb; ++p) {
+                    a12[p] -= v1r[p] * wr;
+                }
+            }
+        }
+    }
+
+    free(W);
     return true;
 }
 

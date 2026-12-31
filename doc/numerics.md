@@ -170,10 +170,12 @@ solve pick up the faster factor. `vm_mat_inverse` factors once, inverts
 pivot permutation.
 
 Householder QR apply forms each reflector product with `vm_dot` and
-updates the contiguous column with `vm_axpy`. `vm_qr_factor`,
-`vm_qr_unpack`, and the `vm_qr_solve` reflector loop share that apply.
-A `tau == 0` reflector is skipped. The scale-aware QR cutoff, unpack, and
-solve contracts stay. The triangular R tail of `vm_qr_solve` is unchanged.
+updates the contiguous column with `vm_axpy`. `vm_qr_unpack` and the
+`vm_qr_solve` reflector loop share that apply. `vm_qr_factor` uses the
+same unblocked apply when `min(m, n) <= 128`. Larger factors use a
+compact-WY block reflector and a trailing `vm_gemm` update. A `tau == 0`
+reflector is skipped. The scale-aware QR cutoff, unpack, and solve
+contracts stay. The triangular R tail of `vm_qr_solve` is unchanged.
 
 `vm_chol_factor` keeps the left-looking kernel for orders up to 16. Larger
 orders use a right-looking column update. Orders above 32 factor a panel,

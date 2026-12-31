@@ -146,7 +146,9 @@ VEC_API bool vm_lu_solve(const vm_mat *LU, const int *pivot, const vm_float_t *b
  * On success the upper triangle of `A` is R and the strict lower part
  * stores Householder vectors. `tau` must hold `min(m, n)` scalars.
  * Each reflector product uses `vm_dot`, and each contiguous column
- * update uses `vm_axpy`. A `tau == 0` reflector is skipped.
+ * update uses `vm_axpy`. A `tau == 0` reflector is skipped. Orders with
+ * `min(m, n) > 128` use a compact-WY blocked update of the trailing
+ * columns. Unpack and solve keep the unblocked reflector apply.
  *
  * @param A Matrix overwritten with R and Householder vectors.
  * @param tau Householder scales, length `min(m, n)`.

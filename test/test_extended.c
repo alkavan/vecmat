@@ -520,6 +520,39 @@ TEST_CASE(vm_qr_reconstruct, "[solvers]") {
     vm_mat_free(&R);
 }
 
+TEST_CASE(vm_qr_reconstruct_blocked, "[solvers]") {
+    enum { m = 160, n = 96 };
+    vm_mat A = vm_mat_alloc(m, n);
+    vm_mat QR = { 0 };
+    for (int j = 0; j < n; ++j) {
+        for (int i = 0; i < m; ++i) {
+            vm_float_t v = VM_F(0.03) * (vm_float_t)((i * 11 + j * 5) % 23);
+            if (i == j) {
+                v += VM_F(2.0);
+            }
+            vm_mat_set(&A, i, j, v);
+        }
+    }
+    REQUIRE(vm_mat_copy(&QR, &A));
+    vm_float_t tau[n];
+    REQUIRE(vm_qr_factor(&QR, tau));
+    vm_mat Q = { 0 };
+    vm_mat R = { 0 };
+    REQUIRE(vm_qr_unpack(&Q, &R, &QR, tau));
+    vm_float_t *recon = (vm_float_t *)malloc((size_t)m * (size_t)n * sizeof(vm_float_t));
+    REQUIRE(recon != NULL);
+    vm_gemm(recon, m, Q.data, m, R.data, R.rows, m, n, Q.cols,
+            VM_F(1.0), VM_F(0.0), false, false, VM_LAYOUT_COL_MAJOR);
+    for (int i = 0; i < m * n; ++i) {
+        REQUIRE(VECMAT_EQ(recon[i], A.data[i], EPSILON * VM_F(256.0)));
+    }
+    free(recon);
+    vm_mat_free(&A);
+    vm_mat_free(&QR);
+    vm_mat_free(&Q);
+    vm_mat_free(&R);
+}
+
 TEST_CASE(vm_qr_solve_least_squares, "[solvers]") {
     vm_mat A = vm_mat_alloc(3, 2);
     vm_mat_set(&A, 0, 0, 1); vm_mat_set(&A, 1, 0, 0); vm_mat_set(&A, 2, 0, 0);
