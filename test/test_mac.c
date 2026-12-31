@@ -415,6 +415,34 @@ static void require_boundaries(const mac_buf *b, const vm_float_t *au, const vm_
     }
 }
 
+TEST_CASE(vm_mac_face_counts_reject_overflow, "[mac]") {
+    const vm_grid3 wide_u = vm_grid3_make(1, 2000000000, 1, VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    REQUIRE(vm_grid_ncells(wide_u) == 2000000000);
+    REQUIRE(vm_mac_nu(wide_u) == 0);
+
+    const vm_grid3 wide_v = vm_grid3_make(2000000000, 1, 1, VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    REQUIRE(vm_grid_ncells(wide_v) == 2000000000);
+    REQUIRE(vm_mac_nv(wide_v) == 0);
+
+    const vm_grid3 wide_w = vm_grid3_make(1000, 1000, 2147, VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    REQUIRE(vm_grid_ncells(wide_w) == 2147000000);
+    REQUIRE(vm_mac_nw(wide_w) == 0);
+
+    const vm_grid3 max_x = vm_grid3_make(VECMAT_INT_MAX, 1, 1, VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    REQUIRE(vm_grid_ncells(max_x) == VECMAT_INT_MAX);
+    REQUIRE(vm_mac_nu(max_x) == 0);
+
+    const vm_grid3 ok2 = vm_grid3_make(8, 8, 1, VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    REQUIRE(vm_mac_nu(ok2) == 72);
+    REQUIRE(vm_mac_nv(ok2) == 72);
+    REQUIRE(vm_mac_nw(ok2) == 0);
+
+    const vm_grid3 ok3 = vm_grid3_make(8, 8, 8, VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    REQUIRE(vm_mac_nu(ok3) == 576);
+    REQUIRE(vm_mac_nv(ok3) == 576);
+    REQUIRE(vm_mac_nw(ok3) == 576);
+}
+
 TEST_CASE(mac_curl_2d_matches_curl_z, "[mac]") {
     for (int t = 0; t < 2; ++t) {
         const vm_float_t hs[2] = { VM_F(1.0), VM_F(0.5) };

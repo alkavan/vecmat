@@ -569,13 +569,32 @@ int vm_grid_cell(const vm_grid3 g, const int i, const int j, const int k)
     return i + g.nx * (j + g.ny * k);
 }
 
+static int mac_face_count(const int64_t a, const int64_t b, const int64_t c)
+{
+    if (a <= 0 || b <= 0 || c <= 0) {
+        return 0;
+    }
+
+    if (a > (int64_t)VECMAT_INT_MAX / b) {
+        return 0;
+    }
+
+    const int64_t ab = a * b;
+    if (ab > (int64_t)VECMAT_INT_MAX / c) {
+        return 0;
+    }
+
+    return (int)(ab * c);
+}
+
 int vm_mac_nu(const vm_grid3 g)
 {
     const int nz = (g.nz > 0) ? g.nz : 1;
     if (g.nx <= 0 || g.ny <= 0) {
         return 0;
     }
-    return (g.nx + 1) * g.ny * nz;
+    /* Promote before nx + 1: INT_MAX + 1 overflows int. */
+    return mac_face_count((int64_t)g.nx + 1, g.ny, nz);
 }
 
 int vm_mac_nv(const vm_grid3 g)
@@ -584,7 +603,7 @@ int vm_mac_nv(const vm_grid3 g)
     if (g.nx <= 0 || g.ny <= 0) {
         return 0;
     }
-    return g.nx * (g.ny + 1) * nz;
+    return mac_face_count(g.nx, (int64_t)g.ny + 1, nz);
 }
 
 int vm_mac_nw(const vm_grid3 g)
@@ -592,7 +611,7 @@ int vm_mac_nw(const vm_grid3 g)
     if (g.nz <= 1 || g.nx <= 0 || g.ny <= 0) {
         return 0;
     }
-    return g.nx * g.ny * (g.nz + 1);
+    return mac_face_count(g.nx, g.ny, (int64_t)g.nz + 1);
 }
 
 int vm_mac_u(const vm_grid3 g, const int i, const int j, const int k)
