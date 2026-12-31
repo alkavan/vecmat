@@ -93,9 +93,9 @@ endif()
 # Exit test: an f32 TU and an f64 TU link the same BOTH library and run.
 if(VECMAT_BUILD_ABI_32 AND VECMAT_BUILD_ABI_64)
     add_executable(vecmat_abi_both
-            abi_tu32.c
-            abi_tu64.c
-            abi_both_main.c)
+            abi/abi_tu32.c
+            abi/abi_tu64.c
+            abi/abi_both_main.c)
     # abi_tu64.c defines VECMAT_USE_F64 itself so it does not inherit the test TU.
     if(MSVC)
         target_link_libraries(vecmat_abi_both PRIVATE vecmat_static)
@@ -105,7 +105,7 @@ if(VECMAT_BUILD_ABI_32 AND VECMAT_BUILD_ABI_64)
 endif()
 
 # Exit test: an f32 TU against a 64-only vm_compiled_float_bits trips.
-add_executable(vecmat_abi_mismatch abi_mismatch.c
+add_executable(vecmat_abi_mismatch abi/abi_mismatch.c
         ${CMAKE_SOURCE_DIR}/src/features/cpu.c)
 target_include_directories(vecmat_abi_mismatch PRIVATE
         ${CMAKE_SOURCE_DIR}/include
@@ -117,12 +117,12 @@ endif()
 
 # Integration test: documented minimal includes compile and link without vecmat.h.
 add_executable(vecmat_minimal_includes
-        minimal_includes_main.c
-        minimal_includes_types.c
-        minimal_includes_vec.c
-        minimal_includes_cpu.c
-        minimal_includes_device.c
-        minimal_includes_backend.c)
+        minimal_includes/minimal_includes_main.c
+        minimal_includes/minimal_includes_types.c
+        minimal_includes/minimal_includes_vec.c
+        minimal_includes/minimal_includes_cpu.c
+        minimal_includes/minimal_includes_device.c
+        minimal_includes/minimal_includes_backend.c)
 if(VECMAT_USE_F64)
     target_compile_definitions(vecmat_minimal_includes PRIVATE VECMAT_USE_F64)
 endif()
