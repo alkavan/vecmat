@@ -181,6 +181,16 @@ TEST_CASE(array_scal_copy_iamax, "[array]") {
     REQUIRE(zeros[1] == VM_F(0.0) && !signbit(zeros[1]));
     REQUIRE(VECMAT_EQ(zeros[2], VM_F(-1.0), EPSILON));
     REQUIRE(VECMAT_EQ(zeros[3], VM_F(1.0), EPSILON));
+
+    /* Cross the short-vector cutoff used by `vm_scal`. */
+    vm_float_t x32[32];
+    for (int i = 0; i < 32; ++i) {
+        x32[i] = VM_F(0.5);
+    }
+    vm_scal(x32, VM_F(4.0), 32);
+    for (int i = 0; i < 32; ++i) {
+        REQUIRE(VECMAT_EQ(x32[i], VM_F(2.0), EPSILON));
+    }
 }
 
 TEST_CASE(array_nrm2_asum, "[array]") {

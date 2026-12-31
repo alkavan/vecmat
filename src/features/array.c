@@ -180,6 +180,14 @@ void vm_scal(vm_float_t *x, const vm_float_t alpha, const int n)
     if (n <= 0 || !x) {
         return;
     }
+
+    if (n < 32) {
+        for (int i = 0; i < n; ++i) {
+            x[i] *= alpha;
+        }
+        return;
+    }
+
 #if defined(VECMAT_ENABLE_AVX2)
     if (vm_cpu_has(VM_LEVEL_AVX2)) {
         vm_scal_avx2(x, alpha, n);
@@ -192,6 +200,7 @@ void vm_scal(vm_float_t *x, const vm_float_t alpha, const int n)
         return;
     }
 #endif
+
     for (int i = 0; i < n; ++i) {
         x[i] *= alpha;
     }

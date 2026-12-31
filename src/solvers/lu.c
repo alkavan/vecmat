@@ -63,6 +63,30 @@ enum {
 };
 
 /**
+ * @brief `y += alpha * x` for a column segment.
+ *
+ * Segments shorter than 32 stay on an inline loop. A `vm_axpy` call plus
+ * SIMD dispatch costs more than the arithmetic there, which is the whole
+ * trailing update of a tiny factorization.
+ *
+ * @param y Output segment.
+ * @param alpha Scale on `x`.
+ * @param x Input segment.
+ * @param n Segment length.
+ */
+static void lu_axpy(vm_float_t *y, const vm_float_t alpha, const vm_float_t *x, const int n)
+{
+    if (n < 32) {
+        for (int i = 0; i < n; ++i) {
+            const vm_float_t term = alpha * x[i];
+            y[i] = y[i] + term;
+        }
+        return;
+    }
+    vm_axpy(y, alpha, x, n);
+}
+
+/**
  * @brief Swap rows `r1` and `r2` over columns `[c0, c1)`.
  *
  * @param A Matrix.
@@ -103,7 +127,7 @@ static void lu_apply_pivot_index(int *pivot, int *sgn, const int k, const int pi
  * @brief Unblocked right-looking LU with partial pivoting.
  *
  * Used for `n` below `VM_LU_UNBLOCKED_MAX`. Each trailing rank-1 update is
- * one `vm_axpy` per remaining column.
+ * one column axpy per remaining column.
  *
  * @param A Square matrix, overwritten with L and U.
  * @param pivot Row permutation; length `A->rows`.
@@ -138,9 +162,17 @@ static bool lu_factor_unblocked(const vm_mat *A, int *pivot, int *sgn, const vm_
         for (int i = k + 1; i < n; ++i) {
             *mat_at(A, i, k) /= akk;
         }
-        if (k + 1 < n) {
+        if (n <= 4) {
+            /* Row update: for n=4 the column segments are length 1..3. */
+            for (int i = k + 1; i < n; ++i) {
+                const vm_float_t lik = *mat_at(A, i, k);
+                for (int j = k + 1; j < n; ++j) {
+                    *mat_at(A, i, j) -= lik * *mat_at(A, k, j);
+                }
+            }
+        } else if (k + 1 < n) {
             for (int j = k + 1; j < n; ++j) {
-                vm_axpy(mat_at(A, k + 1, j), -*mat_at(A, k, j),
+                lu_axpy(mat_at(A, k + 1, j), -*mat_at(A, k, j),
                         mat_at(A, k + 1, k), n - k - 1);
             }
         }
@@ -197,7 +229,7 @@ static bool lu_factor_panel(const vm_mat *A, int *pivot, int *sgn, const vm_floa
         }
         if (j + 1 < k_end) {
             for (int c = j + 1; c < k_end; ++c) {
-                vm_axpy(mat_at(A, j + 1, c), -*mat_at(A, j, c),
+                lu_axpy(mat_at(A, j + 1, c), -*mat_at(A, j, c),
                         mat_at(A, j + 1, j), n - j - 1);
             }
         }
@@ -250,7 +282,7 @@ static void lu_panel_solve(const vm_mat *A, const int k, const int jb)
     for (int j = k_end; j < n; ++j) {
         for (int i = 0; i < jb; ++i) {
             if (i + 1 < jb) {
-                vm_axpy(mat_at(A, k + i + 1, j), -*mat_at(A, k + i, j),
+                lu_axpy(mat_at(A, k + i + 1, j), -*mat_at(A, k + i, j),
                         mat_at(A, k + i + 1, k + i), jb - i - 1);
             }
         }
@@ -340,7 +372,7 @@ bool vm_lu_solve(const vm_mat *LU, const int *pivot, const vm_float_t *b, vm_flo
 
     for (int j = 0; j < n; ++j) {
         if (j + 1 < n) {
-            vm_axpy(x + j + 1, -x[j], mat_at(LU, j + 1, j), n - j - 1);
+            lu_axpy(x + j + 1, -x[j], mat_at(LU, j + 1, j), n - j - 1);
         }
     }
 
@@ -351,7 +383,7 @@ bool vm_lu_solve(const vm_mat *LU, const int *pivot, const vm_float_t *b, vm_flo
         }
         x[j] /= ujj;
         if (j > 0) {
-            vm_axpy(x, -x[j], mat_at(LU, 0, j), j);
+            lu_axpy(x, -x[j], mat_at(LU, 0, j), j);
         }
     }
     return true;

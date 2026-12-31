@@ -48,6 +48,8 @@ TEST_CASE(vm_dot_uncompensated, "[reduce]") {
     REQUIRE(VECMAT_EQ(vm_dot(ones, ones, n), (vm_float_t)n, EPSILON * VM_F(8.0)));
     REQUIRE(VECMAT_EQ(vm_dot(ones, ramp, n), (vm_float_t)n * (vm_float_t)(n + 1) / VM_F(2.0),
                       EPSILON * (vm_float_t)n * (vm_float_t)n));
+    REQUIRE(VECMAT_EQ(vm_dot(ones, ramp, 16), VM_F(136.0), EPSILON * VM_F(16.0)));
+    REQUIRE(VECMAT_EQ(vm_dot(ones, ramp, 32), VM_F(528.0), EPSILON * VM_F(32.0)));
 #if VECMAT_FLOAT_BITS == 64
     REQUIRE(vm_dot64(a, b, 3) == vm_dot(a, b, 3));
 #else

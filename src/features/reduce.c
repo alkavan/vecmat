@@ -42,12 +42,13 @@ vm_float_t vm_sum_compensated(const vm_float_t *x, const int n)
     return total;
 }
 
-vm_float_t vm_dot(const vm_float_t *a, const vm_float_t *b, const int n)
+/**
+ * @brief SIMD `vm_dot` for a vector long enough to fill one 4-accumulator block.
+ *
+ * Kept out of line so the short `vm_dot` path stays a leaf.
+ */
+static vm_float_t dot_long(const vm_float_t *a, const vm_float_t *b, const int n)
 {
-    if (n <= 0 || !a || !b) {
-        return VM_F(0.0);
-    }
-
 #if defined(VECMAT_ENABLE_AVX2)
     if (vm_cpu_has(VM_LEVEL_AVX2)) {
         return vm_dot_avx2(a, b, n);
@@ -63,7 +64,28 @@ vm_float_t vm_dot(const vm_float_t *a, const vm_float_t *b, const int n)
     for (int i = 0; i < n; ++i) {
         sum += a[i] * b[i];
     }
+    return sum;
+}
 
+vm_float_t vm_dot(const vm_float_t *a, const vm_float_t *b, const int n)
+{
+    if (n <= 0 || !a || !b) {
+        return VM_F(0.0);
+    }
+
+    /* Below one SIMD dot block the dispatched kernel is a scalar tail plus call overhead. */
+#if defined(VECMAT_USE_F64)
+    if (n >= 16) {
+#else
+    if (n >= 32) {
+#endif
+        return dot_long(a, b, n);
+    }
+
+    vm_float_t sum = VM_F(0.0);
+    for (int i = 0; i < n; ++i) {
+        sum += a[i] * b[i];
+    }
     return sum;
 }
 

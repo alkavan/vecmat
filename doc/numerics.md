@@ -56,7 +56,7 @@ vm_gemm(C, n, A, n, B, n, n, n, n,
 
 ## Contiguous arrays
 
-Scalar loops on length-`n` buffers. `n <= 0` does not read. An elementwise result may exactly alias an input. `vm_array_add`, `vm_array_sub`, `vm_array_mul`, `vm_array_div`, `vm_array_fma`, `vm_axpy`, `vm_scal`, `vm_dot`, `vm_asum`, and the safe `vm_nrm2` path use AVX2 or NEON when the runtime CPU has it; the scalar path remains the fallback. `vm_array_fma` is one rounding through `VECMAT_FMA` (`fma` / `fmaf`). `vm_axpy` is `y += alpha * x`, a multiply then an add (not fused). Compensated sums stay Neumaier. `vm_sum_f32f64` and `vm_dot_f32f64` are compiled once and are not width-remapped; the dot widens each factor before the multiply.
+Scalar loops on length-`n` buffers. `n <= 0` does not read. An elementwise result may exactly alias an input. `vm_array_add`, `vm_array_sub`, `vm_array_mul`, `vm_array_div`, `vm_array_fma`, `vm_axpy`, `vm_asum`, and the safe `vm_nrm2` path use AVX2 or NEON when the runtime CPU has it; the scalar path remains the fallback. `vm_scal` stays on a scalar loop for `n < 32`, then uses AVX2 or NEON. `vm_dot` stays on a scalar loop below one SIMD block (`n < 32` in f32, `n < 16` in f64). `vm_array_fma` is one rounding through `VECMAT_FMA` (`fma` / `fmaf`). `vm_axpy` is `y += alpha * x`, a multiply then an add (not fused). Compensated sums stay Neumaier. `vm_sum_f32f64` and `vm_dot_f32f64` are compiled once and are not width-remapped; the dot widens each factor before the multiply.
 
 - `vm_array_add`, `vm_array_sub`, `vm_array_mul`, `vm_array_div`, `vm_array_fma`, `vm_axpy`
 - `vm_scal` is `x[i] *= alpha`. `alpha == 1` still writes. `vm_copy` is `y[i] = x[i]` and stays scalar.
@@ -65,7 +65,7 @@ Scalar loops on length-`n` buffers. `n <= 0` does not read. An elementwise resul
 - `vm_nrm2` is the Euclidean norm. Finite values in a safe exponent band use a SIMD sum of squares. A NaN, an infinity, or a magnitude outside that band uses the scaled loop so a finite result does not overflow early.
 - `vm_asum` is a compensated sum of absolute values. SIMD takes the absolute value of a block and Neumaier-combines the block sums. The scalar path stays element-wise Neumaier.
 - `vm_rsqrt_array` returns `1 / sqrt(x)` for each element using a real square root then a divide (not a cheap estimate). Ordinary positive numbers are accurate to within 2 ULP; `+0` → `+inf`, `−0` → `−inf`, `+inf` → `+0`, and any negative number → `NaN`.
-- `vm_dot` is the uncompensated Level-1 product. SIMD may add the products in a different order from the scalar loop. `vm_dot_compensated` stays the accurate path. Small `vec2` / `vec3` / `vec4` dots stay on those types.
+- `vm_dot` is the uncompensated Level-1 product. Below one SIMD block the scalar loop adds the products in order. Longer vectors may use SIMD, which may add those products in a different order. `vm_dot_compensated` stays the accurate path. Small `vec2` / `vec3` / `vec4` dots stay on those types.
 - `vm_sum_compensated`, `vm_dot_compensated`, `vm_sum_f32f64`, `vm_dot_f32f64`
 - `vm_array_minmax` ignores NaNs. The minimum of `±0` is `−0` and the maximum is `+0`
 - `vm_periodic_delta_ortho` is the orthorhombic minimum image of `a − b` on `vector3` arrays, ties-to-even, in `[-L/2, L/2]`
@@ -157,12 +157,14 @@ not modular inverse — the declaration says so.
 
 `vm_lu_factor` keeps partial pivoting, the `pivot[i]` / `sign` layout, and
 the scale-aware singularity cutoff. Orders below 32 stay unblocked: each
-trailing rank-1 update is one `vm_axpy` per remaining column. Larger
+trailing rank-1 update is one column axpy per remaining column. Order 4
+and below use a row-oriented update. Larger
 orders use a right-looking blocked factorization with a fixed panel width
 of 64. Each panel is factored, the panel row swaps are applied to the rest
 of the matrix, the panel is triangular-solved, and the trailing submatrix
 is updated with `vm_gemm` as `C := C - L_panel * U_panel`. `vm_lu_solve`
-uses the same column `vm_axpy` updates. `vm_mat_det`, `vm_mat_inverse`,
+uses the same column updates. Segments shorter than 32 stay on an inline
+loop; longer segments use `vm_axpy`. `vm_mat_det`, `vm_mat_inverse`,
 and the AMG coarse solve pick up the faster factor.
 
 Householder QR apply forms each reflector product with `vm_dot` and
