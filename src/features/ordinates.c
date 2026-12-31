@@ -2,7 +2,9 @@
 // SPDX-FileCopyrightText: 2026 ALKONTEK <git@alkontek.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <limits.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <string.h>
 #include <vecmat.h>
 
@@ -25,6 +27,24 @@ static bool grid_ok(const vm_grid3 g)
         return false;
     }
 
+    return true;
+}
+
+static bool mul_i64(const int64_t a, const int64_t b, int64_t *out)
+{
+    if (a > 0 && b > INT64_MAX / a) {
+        return false;
+    }
+    *out = a * b;
+    return true;
+}
+
+static bool add_i64(const int64_t a, const int64_t b, int64_t *out)
+{
+    if (b > 0 && a > INT64_MAX - b) {
+        return false;
+    }
+    *out = a + b;
     return true;
 }
 
@@ -185,12 +205,33 @@ int vm_ordinates_sweep_work(const vm_grid3 g)
     }
 
     const int nz = grid_nz(g);
-    int n = (g.nx + 1) * g.ny * nz + g.nx * (g.ny + 1) * nz;
+    int64_t xfaces = 0;
+    int64_t yfaces = 0;
+    int64_t n = 0;
+
+    if (!mul_i64((int64_t)g.nx + 1, g.ny, &xfaces) || !mul_i64(xfaces, nz, &xfaces)) {
+        return 0;
+    }
+    if (!mul_i64(g.nx, (int64_t)g.ny + 1, &yfaces) || !mul_i64(yfaces, nz, &yfaces)) {
+        return 0;
+    }
+    if (!add_i64(xfaces, yfaces, &n)) {
+        return 0;
+    }
     if (nz > 1) {
-        n += g.nx * g.ny * (nz + 1);
+        int64_t zfaces = 0;
+        if (!mul_i64(g.nx, g.ny, &zfaces) || !mul_i64(zfaces, (int64_t)nz + 1, &zfaces)) {
+            return 0;
+        }
+        if (!add_i64(n, zfaces, &n)) {
+            return 0;
+        }
+    }
+    if (n <= 0 || n > INT_MAX) {
+        return 0;
     }
 
-    return n;
+    return (int)n;
 }
 
 bool vm_ordinates_sweep(vm_float_t *I, const vm_float_t *Q, const vm_float_t *sigma,
@@ -207,7 +248,7 @@ bool vm_ordinates_sweep(vm_float_t *I, const vm_float_t *Q, const vm_float_t *si
     const int use_z = (nz > 1);
 
     if (!I || !Q || !sigma || !mu || !eta || !xi || !work || nord <= 0 ||
-        ncells <= 0 || need <= 0 || nwork < need) {
+        ncells <= 0 || need <= 0 || nwork < need || ncells > INT_MAX / nord) {
         return false;
     }
 
@@ -218,8 +259,10 @@ bool vm_ordinates_sweep(vm_float_t *I, const vm_float_t *Q, const vm_float_t *si
     }
 
     vm_float_t *psi_x = work;
-    vm_float_t *psi_y = work + (g.nx + 1) * g.ny * nz;
-    vm_float_t *psi_z = use_z ? (psi_y + g.nx * (g.ny + 1) * nz) : NULL;
+    vm_float_t *psi_y = work + (size_t)(((int64_t)g.nx + 1) * (int64_t)g.ny * (int64_t)nz);
+    vm_float_t *psi_z = use_z
+        ? (psi_y + (size_t)((int64_t)g.nx * ((int64_t)g.ny + 1) * (int64_t)nz))
+        : NULL;
 
     for (int m = 0; m < nord; ++m) {
         const vm_float_t amu = VECMAT_FABS(mu[m]);

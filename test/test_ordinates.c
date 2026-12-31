@@ -239,3 +239,18 @@ TEST_CASE(ordinates_invalid_inputs, "[ordinates]") {
     REQUIRE(!vm_ordinates_sweep_slab(NULL, NULL, NULL, NULL, 2, 8, VM_F(1.0), NULL, NULL));
     REQUIRE(vm_ordinates_sweep_work(vm_grid3_make(0, 2, 2, VM_F(1.0), VM_F(1.0), VM_F(1.0))) == 0);
 }
+
+TEST_CASE(ordinates_sweep_work_rejects_overflow, "[ordinates]") {
+    const vm_grid3 issue = vm_grid3_make(5, 1000000001, 1, VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    REQUIRE(vm_ordinates_sweep_work(issue) == 0);
+
+    const vm_grid3 wrap = vm_grid3_make(2, 2, 268435456, VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    REQUIRE(vm_grid_ncells(wrap) == 1073741824);
+    REQUIRE(vm_ordinates_sweep_work(wrap) == 0);
+
+    vm_float_t dummy = VM_F(0.0);
+    REQUIRE(!vm_ordinates_sweep(&dummy, &dummy, &dummy, &dummy, &dummy, &dummy, 1, issue,
+                                NULL, NULL, NULL, NULL, NULL, NULL, &dummy, 0));
+    REQUIRE(!vm_ordinates_sweep(&dummy, &dummy, &dummy, &dummy, &dummy, &dummy, 1, wrap,
+                                NULL, NULL, NULL, NULL, NULL, NULL, &dummy, 0));
+}

@@ -123,7 +123,8 @@ VEC_API bool vm_ordinates_sweep_slab(vm_float_t *I, const vm_float_t *Q,
 /**
  * @brief Workspace length for one Cartesian sweep.
  * @param g Grid dimensions.
- * @return Face-buffer length, or 0 if the grid is invalid.
+ * @return Face-buffer length, or 0 if the grid is invalid or the face count
+ *         does not fit in `int`.
  */
 VEC_API int vm_ordinates_sweep_work(vm_grid3 g);
 
