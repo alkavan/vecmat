@@ -343,9 +343,10 @@ VEC_API int vm_sph_prefix(int *offsets, const int *counts, int n);
  * @brief Bin particles into cells.
  *
  * `cell_of[i]` is the linear cell of particle `i`, or -1 if it is outside
- * the grid. `cell_offsets` / `cell_particles` is the CSR of particles per
- * cell: cell `c` holds `cell_particles[cell_offsets[c] .. cell_offsets[c+1])`,
- * in increasing particle index. Particles outside the grid are omitted.
+ * the grid or a coordinate is non-finite. `cell_offsets` / `cell_particles`
+ * is the CSR of particles per cell: cell `c` holds
+ * `cell_particles[cell_offsets[c] .. cell_offsets[c+1])`, in increasing
+ * particle index. Particles outside the grid are omitted.
  *
  * @param cell_of Output cell per particle; length `n`.
  * @param cell_offsets Output; length `vm_sph_ncells(g) + 1`.

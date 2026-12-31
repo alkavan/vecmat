@@ -382,6 +382,56 @@ TEST_CASE(sph_grid_fit_rejects_unrepresentable_axis, "[sph]") {
     REQUIRE(vm_sph_grid_fit(&g, x, NULL, NULL, 2, VM_F(1.0), 1));
 }
 
+TEST_CASE(sph_bin_rejects_outside_and_nonfinite, "[sph]") {
+    const vm_float_t x[] = { VM_F(0.0), VM_F(0.4), VM_F(1.2), VM_F(0.1) };
+    const vm_float_t y[] = { VM_F(0.0), VM_F(0.2), VM_F(0.9), VM_F(0.3) };
+    vm_sph_grid g;
+    REQUIRE(vm_sph_grid_fit(&g, x, y, NULL, 4, VM_F(0.5), 2));
+
+    const int ncells = vm_sph_ncells(&g);
+    REQUIRE(ncells > 0);
+    int cell_of[5];
+    int cell_offsets[64];
+    int cell_particles[5];
+    REQUIRE(ncells + 1 <= 64);
+
+    vm_float_t px[5] = { VM_F(0.0), VM_F(0.4), VM_F(1.2), VM_F(0.1), VM_F(0.1) };
+    vm_float_t py[5] = { VM_F(0.0), VM_F(0.2), VM_F(0.9), VM_F(0.3), VM_F(1.0e10) };
+    REQUIRE(vm_sph_bin(cell_of, cell_offsets, cell_particles, px, py, NULL, 5, &g, 2));
+    REQUIRE(cell_of[4] == -1);
+    REQUIRE(cell_of[0] >= 0);
+
+    px[4] = VM_F(1.0e10);
+    py[4] = VM_F(0.2);
+    REQUIRE(vm_sph_bin(cell_of, cell_offsets, cell_particles, px, py, NULL, 5, &g, 2));
+    REQUIRE(cell_of[4] == -1);
+
+    px[4] = VM_F(0.1);
+    py[4] = (vm_float_t)INFINITY;
+    REQUIRE(vm_sph_bin(cell_of, cell_offsets, cell_particles, px, py, NULL, 5, &g, 2));
+    REQUIRE(cell_of[4] == -1);
+
+    py[4] = (vm_float_t)NAN;
+    REQUIRE(vm_sph_bin(cell_of, cell_offsets, cell_particles, px, py, NULL, 5, &g, 2));
+    REQUIRE(cell_of[4] == -1);
+
+    px[4] = (vm_float_t)NAN;
+    py[4] = VM_F(0.2);
+    REQUIRE(vm_sph_bin(cell_of, cell_offsets, cell_particles, px, py, NULL, 5, &g, 2));
+    REQUIRE(cell_of[4] == -1);
+
+    /* Far edge of the last cell stays inside; past that edge is outside. */
+    px[4] = g.x0 + (vm_float_t)g.nx * g.cell;
+    py[4] = VM_F(0.2);
+    REQUIRE(vm_sph_bin(cell_of, cell_offsets, cell_particles, px, py, NULL, 5, &g, 2));
+    REQUIRE(cell_of[4] >= 0);
+    REQUIRE(cell_of[4] < ncells);
+
+    px[4] = g.x0 + (vm_float_t)g.nx * g.cell + VM_F(0.01);
+    REQUIRE(vm_sph_bin(cell_of, cell_offsets, cell_particles, px, py, NULL, 5, &g, 2));
+    REQUIRE(cell_of[4] == -1);
+}
+
 TEST_CASE(sph_continuity_approaching, "[sph]") {
     const vm_float_t x[] = { VM_F(0.0), VM_F(1.0) };
     const vm_float_t vx[] = { VM_F(1.0), VM_F(-1.0) };

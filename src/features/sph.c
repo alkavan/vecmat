@@ -896,7 +896,10 @@ int vm_sph_prefix(int *offsets, const int *counts, const int n)
     return sum;
 }
 
-static int sph_cell(const vm_sph_grid *g, const int dim,
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((always_inline))
+#endif
+static inline int sph_cell(const vm_sph_grid *g, const int dim,
                     const vm_float_t px, const vm_float_t py, const vm_float_t pz)
 {
     const vm_float_t cell = g->cell;
@@ -906,11 +909,14 @@ static int sph_cell(const vm_sph_grid *g, const int dim,
         return -1;
     }
 
-    int i = (int)VECMAT_FLOOR(dx / cell);
-    if (i >= g->nx) {
-        if (dx > (vm_float_t)g->nx * cell) {
-            return -1;
-        }
+    /* Convert only a finite quotient in [0, nx). NaN/Inf fail the compare. */
+    const vm_float_t qx = VECMAT_FLOOR(dx / cell);
+    int i;
+    if (qx < (vm_float_t)g->nx) {
+        i = (int)qx;
+    } else if (!isfinite(dx) || !isfinite(qx) || dx > (vm_float_t)g->nx * cell) {
+        return -1;
+    } else {
         i = g->nx - 1;
     }
 
@@ -921,11 +927,12 @@ static int sph_cell(const vm_sph_grid *g, const int dim,
             return -1;
         }
 
-        j = (int)VECMAT_FLOOR(dy / cell);
-        if (j >= g->ny) {
-            if (dy > (vm_float_t)g->ny * cell) {
-                return -1;
-            }
+        const vm_float_t qy = VECMAT_FLOOR(dy / cell);
+        if (qy < (vm_float_t)g->ny) {
+            j = (int)qy;
+        } else if (!isfinite(dy) || !isfinite(qy) || dy > (vm_float_t)g->ny * cell) {
+            return -1;
+        } else {
             j = g->ny - 1;
         }
     }
@@ -937,11 +944,12 @@ static int sph_cell(const vm_sph_grid *g, const int dim,
             return -1;
         }
 
-        k = (int)VECMAT_FLOOR(dz / cell);
-        if (k >= g->nz) {
-            if (dz > (vm_float_t)g->nz * cell) {
-                return -1;
-            }
+        const vm_float_t qz = VECMAT_FLOOR(dz / cell);
+        if (qz < (vm_float_t)g->nz) {
+            k = (int)qz;
+        } else if (!isfinite(dz) || !isfinite(qz) || dz > (vm_float_t)g->nz * cell) {
+            return -1;
+        } else {
             k = g->nz - 1;
         }
     }
