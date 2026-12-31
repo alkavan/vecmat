@@ -813,8 +813,17 @@ int vm_sph_ncells(const vm_sph_grid *g)
 static int axis_cells(const vm_float_t lo, const vm_float_t hi, const vm_float_t cell)
 {
     const vm_float_t extent = hi - lo;
+    if (!(extent > VM_F(0.0))) {
+        return 1;
+    }
 
-    int n = (extent > VM_F(0.0)) ? (int)VECMAT_CEIL(extent / cell) : 1;
+    /* Compare in double: (float)INT_MAX is 2^31, which is not a safe int bound. */
+    const double q = ceil((double)extent / (double)cell);
+    if (!isfinite(q) || q > (double)INT_MAX) {
+        return 0;
+    }
+
+    int n = (int)q;
     if (n < 1) {
         n = 1;
     }
@@ -827,7 +836,7 @@ bool vm_sph_grid_fit(vm_sph_grid *g,
                      const vm_float_t *z, const int n,
                      const vm_float_t cell, const int dim)
 {
-    if (!g || !x || n <= 0 || cell <= VM_F(0.0) || dim < 1 || dim > 3
+    if (!g || !x || n <= 0 || !(cell > VM_F(0.0)) || !isfinite(cell) || dim < 1 || dim > 3
         || (dim >= 2 && !y) || (dim >= 3 && !z)) {
         return false;
     }

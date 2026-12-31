@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ALKONTEK <git@alkontek.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <math.h>
 #include <vecmat.h>
 
 #include "unitest.h"
@@ -367,6 +368,18 @@ TEST_CASE(sph_ncells_rejects_overflow, "[sph]") {
     const vm_float_t x[3] = { VM_F(0.0), VM_F(0.5), VM_F(65538.0) };
     const vm_float_t y[3] = { VM_F(0.0), VM_F(1.5), VM_F(65535.0) };
     REQUIRE(!vm_sph_grid_fit(&g, x, y, NULL, 3, VM_F(1.0), 2));
+}
+
+TEST_CASE(sph_grid_fit_rejects_unrepresentable_axis, "[sph]") {
+    vm_sph_grid g;
+    const vm_float_t far_x[2] = { VM_F(0.0), VM_F(4.0e9) };
+    REQUIRE(!vm_sph_grid_fit(&g, far_x, NULL, NULL, 2, VM_F(1.0), 1));
+
+    const vm_float_t x[2] = { VM_F(0.0), VM_F(1.0) };
+    REQUIRE(!vm_sph_grid_fit(&g, x, NULL, NULL, 2, (vm_float_t)NAN, 1));
+    REQUIRE(!vm_sph_grid_fit(&g, x, NULL, NULL, 2, (vm_float_t)INFINITY, 1));
+    REQUIRE(!vm_sph_grid_fit(&g, x, NULL, NULL, 2, VM_F(1.0e-30), 1));
+    REQUIRE(vm_sph_grid_fit(&g, x, NULL, NULL, 2, VM_F(1.0), 1));
 }
 
 TEST_CASE(sph_continuity_approaching, "[sph]") {

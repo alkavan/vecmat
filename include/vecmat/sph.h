@@ -317,9 +317,10 @@ VEC_API int vm_sph_ncells(const vm_sph_grid *g);
  * @param y Particle y coordinates, or NULL below 2-D.
  * @param z Particle z coordinates, or NULL below 3-D.
  * @param n Number of particles.
- * @param cell Cell size. Must be positive.
+ * @param cell Cell size. Must be positive and finite.
  * @param dim Dimension, 1, 2, or 3.
- * @return false on invalid input.
+ * @return false on invalid input, a non-finite cell, or an axis count that
+ *         does not fit in `int`.
  */
 VEC_API bool vm_sph_grid_fit(vm_sph_grid *g,
                              const vm_float_t *x, const vm_float_t *y,
