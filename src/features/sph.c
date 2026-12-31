@@ -2,8 +2,10 @@
 // SPDX-FileCopyrightText: 2026 ALKONTEK <git@alkontek.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <limits.h>
 #include <math.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <vecmat.h>
 
 #include "vecmat/sph.h"
@@ -794,7 +796,13 @@ static int sph_ncells_raw(const vm_sph_grid *g)
         return 0;
     }
 
-    return g->nx * g->ny * g->nz;
+    const int64_t nxy = (int64_t)g->nx * (int64_t)g->ny;
+    /* cell_offsets has length ncells + 1, so the product must fit in INT_MAX - 1. */
+    if (nxy > (int64_t)(INT_MAX - 1) / (int64_t)g->nz) {
+        return 0;
+    }
+
+    return (int)(nxy * (int64_t)g->nz);
 }
 
 int vm_sph_ncells(const vm_sph_grid *g)

@@ -301,7 +301,8 @@ typedef struct {
 /**
  * @brief Number of cells, `nx * ny * nz`.
  *
- * @return 0 if the grid is NULL or a dimension is non-positive.
+ * @return 0 if the grid is NULL, a dimension is non-positive, or the product
+ *         does not fit in `int` with room for `ncells + 1`.
  */
 VEC_API int vm_sph_ncells(const vm_sph_grid *g);
 

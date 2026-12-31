@@ -352,6 +352,23 @@ TEST_CASE(sph_neighbor_rejects_bad_input, "[sph]") {
     REQUIRE(vm_sph_ncells(NULL) == 0);
 }
 
+TEST_CASE(sph_ncells_rejects_overflow, "[sph]") {
+    vm_sph_grid g = {
+        .x0 = VM_F(0.0),
+        .y0 = VM_F(0.0),
+        .z0 = VM_F(0.0),
+        .cell = VM_F(1.0),
+        .nx = 65538,
+        .ny = 65535,
+        .nz = 1
+    };
+    REQUIRE(vm_sph_ncells(&g) == 0);
+
+    const vm_float_t x[3] = { VM_F(0.0), VM_F(0.5), VM_F(65538.0) };
+    const vm_float_t y[3] = { VM_F(0.0), VM_F(1.5), VM_F(65535.0) };
+    REQUIRE(!vm_sph_grid_fit(&g, x, y, NULL, 3, VM_F(1.0), 2));
+}
+
 TEST_CASE(sph_continuity_approaching, "[sph]") {
     const vm_float_t x[] = { VM_F(0.0), VM_F(1.0) };
     const vm_float_t vx[] = { VM_F(1.0), VM_F(-1.0) };
