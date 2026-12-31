@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2026 ALKONTEK <git@alkontek.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include <limits.h>
 #include <math.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -797,8 +796,8 @@ static int sph_ncells_raw(const vm_sph_grid *g)
     }
 
     const int64_t nxy = (int64_t)g->nx * (int64_t)g->ny;
-    /* cell_offsets has length ncells + 1, so the product must fit in INT_MAX - 1. */
-    if (nxy > (int64_t)(INT_MAX - 1) / (int64_t)g->nz) {
+    /* cell_offsets has length ncells + 1, so the product must fit in VECMAT_INT_MAX - 1. */
+    if (nxy > (int64_t)(VECMAT_INT_MAX - 1) / (int64_t)g->nz) {
         return 0;
     }
 
@@ -817,9 +816,9 @@ static int axis_cells(const vm_float_t lo, const vm_float_t hi, const vm_float_t
         return 1;
     }
 
-    /* Compare in double: (float)INT_MAX is 2^31, which is not a safe int bound. */
+    /* Compare in double: (float)VECMAT_INT_MAX is 2^31, which is not a safe int bound. */
     const double q = ceil((double)extent / (double)cell);
-    if (!isfinite(q) || q > (double)INT_MAX) {
+    if (!isfinite(q) || q > (double)VECMAT_INT_MAX) {
         return 0;
     }
 

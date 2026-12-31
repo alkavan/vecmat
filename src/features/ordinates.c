@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2026 ALKONTEK <git@alkontek.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -32,7 +31,7 @@ static bool grid_ok(const vm_grid3 g)
 
 static bool mul_i64(const int64_t a, const int64_t b, int64_t *out)
 {
-    if (a > 0 && b > INT64_MAX / a) {
+    if (a > 0 && b > VECMAT_INT64_MAX / a) {
         return false;
     }
     *out = a * b;
@@ -41,7 +40,7 @@ static bool mul_i64(const int64_t a, const int64_t b, int64_t *out)
 
 static bool add_i64(const int64_t a, const int64_t b, int64_t *out)
 {
-    if (b > 0 && a > INT64_MAX - b) {
+    if (b > 0 && a > VECMAT_INT64_MAX - b) {
         return false;
     }
     *out = a + b;
@@ -227,7 +226,7 @@ int vm_ordinates_sweep_work(const vm_grid3 g)
             return 0;
         }
     }
-    if (n <= 0 || n > INT_MAX) {
+    if (n <= 0 || n > VECMAT_INT_MAX) {
         return 0;
     }
 
@@ -248,7 +247,7 @@ bool vm_ordinates_sweep(vm_float_t *I, const vm_float_t *Q, const vm_float_t *si
     const int use_z = (nz > 1);
 
     if (!I || !Q || !sigma || !mu || !eta || !xi || !work || nord <= 0 ||
-        ncells <= 0 || need <= 0 || nwork < need || ncells > INT_MAX / nord) {
+        ncells <= 0 || need <= 0 || nwork < need || ncells > VECMAT_INT_MAX / nord) {
         return false;
     }
 

@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2026 ALKONTEK <git@alkontek.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include <limits.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -559,7 +558,7 @@ int vm_grid_ncells(const vm_grid3 g)
     }
 
     const int64_t nxy = (int64_t)g.nx * (int64_t)g.ny;
-    if (nxy > (int64_t)INT_MAX / (int64_t)nz) {
+    if (nxy > (int64_t)VECMAT_INT_MAX / (int64_t)nz) {
         return 0;
     }
 
@@ -641,7 +640,7 @@ bool vm_grid_laplacian(vm_spmat *A, const vm_grid3 g, const vm_bc_t bc)
     if (!A || n <= 0 || g.dx == VM_F(0.0) || g.dy == VM_F(0.0) || (nz > 1 && g.dz == VM_F(0.0))) {
         return false;
     }
-    if (n > INT_MAX / 7) {
+    if (n > VECMAT_INT_MAX / 7) {
         return false;
     }
 

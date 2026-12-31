@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2026 ALKONTEK <git@alkontek.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include <limits.h>
 #include <math.h>
 #include <stdlib.h>
 #include <vecmat.h>
@@ -100,7 +99,7 @@ bool vm_raddiff_laplacian(vm_spmat *A, const vm_float_t *D,
         (nz > 1 && g.dz == VM_F(0.0))) {
         return false;
     }
-    if (n > INT_MAX / 7) {
+    if (n > VECMAT_INT_MAX / 7) {
         return false;
     }
 

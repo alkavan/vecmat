@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2026 ALKONTEK <git@alkontek.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include <limits.h>
 #include <math.h>
 #include <stdint.h>
 #include <vecmat.h>
@@ -98,7 +97,7 @@ static int fft_next_pow2(const int x)
         return 0;
     }
     while (m < x) {
-        if (m > (INT_MAX >> 1)) {
+        if (m > (VECMAT_INT_MAX >> 1)) {
             return 0;
         }
         m <<= 1;
@@ -112,13 +111,13 @@ static int fft_next_pow2(const int x)
  */
 static int fft_bluestein_m(const int n)
 {
-    if (n < 1 || n > (INT_MAX / 2)) {
+    if (n < 1 || n > (VECMAT_INT_MAX / 2)) {
         return 0;
     }
 
     const int need = 2 * n - 1;
     const int m = fft_next_pow2(need);
-    if (m < 1 || m > (INT_MAX / 2)) {
+    if (m < 1 || m > (VECMAT_INT_MAX / 2)) {
         return 0;
     }
     return m;

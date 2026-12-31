@@ -11,6 +11,7 @@
  * @ingroup vecmat_core
  */
 
+#include <limits.h>
 #include <math.h>
 #if defined(_MSC_VER)
 #include <float.h>
@@ -173,5 +174,11 @@ typedef int32_t vm_int_t;
 #define VEC_INT_MAX INT32_MAX
 #define VEC_INT_MIN INT32_MIN
 #endif
+
+/* C `int` limits for public sizes, counts, and indices. Not `vm_int_t`. */
+#define VECMAT_INT_MAX INT_MAX
+#define VECMAT_INT_MIN INT_MIN
+#define VECMAT_INT64_MAX INT64_MAX
+#define VECMAT_INT64_MIN INT64_MIN
 
 #endif /* VECMAT_CONFIG_H */
