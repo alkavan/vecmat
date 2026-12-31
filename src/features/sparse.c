@@ -1805,11 +1805,16 @@ static vm_float_t *mat_at(const vm_mat *m, const int r, const int c)
     return &m->data[r + c * m->rows];
 }
 
-bool vm_chol_factor(vm_mat *A)
+/**
+ * @brief Left-looking Cholesky. Writes each lower entry once.
+ *
+ * Used for tiny orders that already fit in L1.
+ *
+ * @param A Square SPD matrix.
+ * @return True on success.
+ */
+static bool chol_factor_left(vm_mat *A)
 {
-    if (!A || !A->data || A->rows <= 0 || A->rows != A->cols) {
-        return false;
-    }
     const int n = A->rows;
     for (int j = 0; j < n; ++j) {
         vm_float_t d = *mat_at(A, j, j);
@@ -1832,7 +1837,105 @@ bool vm_chol_factor(vm_mat *A)
             *mat_at(A, i, j) = s / d;
         }
     }
+    return true;
+}
 
+/**
+ * @brief Right-looking Cholesky of the trailing block `A[k0:k0+m, k0:k0+m]`.
+ *
+ * Only the lower triangle of that block is read or written.
+ *
+ * @param A Square matrix.
+ * @param k0 First row and column of the block.
+ * @param m Block order.
+ * @return True on success.
+ */
+static bool chol_factor_right(vm_mat *A, const int k0, const int m)
+{
+    const int n = A->rows;
+    for (int j = 0; j < m; ++j) {
+        vm_float_t *col_j = mat_at(A, k0 + j, k0 + j);
+        const vm_float_t d = col_j[0];
+        if (d <= VECMAT_EPSILON) {
+            return false;
+        }
+        const vm_float_t root = VECMAT_SQRT(d);
+        col_j[0] = root;
+        const int rem = m - j - 1;
+        if (rem <= 0) {
+            continue;
+        }
+        vm_float_t *lj = col_j + 1;
+        vm_scal(lj, VM_F(1.0) / root, rem);
+        for (int c = 0; c < rem; ++c) {
+            /* Start at the trailing diagonal so the strict upper triangle stays unread. */
+            vm_axpy(mat_at(A, k0 + j + 1 + c, k0 + j + 1 + c), -lj[c], lj + c, rem - c);
+        }
+    }
+    return true;
+}
+
+bool vm_chol_factor(vm_mat *A)
+{
+    if (!A || !A->data || A->rows <= 0 || A->rows != A->cols) {
+        return false;
+    }
+    const int n = A->rows;
+    if (n <= 16) {
+        return chol_factor_left(A);
+    }
+    if (n <= 32) {
+        return chol_factor_right(A, 0, n);
+    }
+
+    enum { CHOL_NB = 64 };
+    const int nb = (n <= 96) ? 32 : CHOL_NB;
+    vm_float_t diag_tmp[CHOL_NB * CHOL_NB];
+
+    for (int k = 0; k < n; k += nb) {
+        const int jb = (n - k < nb) ? (n - k) : nb;
+        if (!chol_factor_right(A, k, jb)) {
+            return false;
+        }
+        const int trail = n - k - jb;
+        if (trail <= 0) {
+            break;
+        }
+
+        /* L21 <- A21 * L11^{-T}: scale each panel column, then axpy the rest. */
+        for (int j = 0; j < jb; ++j) {
+            vm_float_t *col_j = mat_at(A, k + jb, k + j);
+            vm_scal(col_j, VM_F(1.0) / *mat_at(A, k + j, k + j), trail);
+            for (int c = j + 1; c < jb; ++c) {
+                vm_axpy(mat_at(A, k + jb, k + c), -*mat_at(A, k + c, k + j), col_j, trail);
+            }
+        }
+
+        /* Trailing SYRK on the lower triangle: A22 -= L21 L21^T. */
+        for (int c = 0; c < trail; c += CHOL_NB) {
+            const int cb = (trail - c < CHOL_NB) ? (trail - c) : CHOL_NB;
+            vm_gemm(diag_tmp, cb,
+                    mat_at(A, k + jb + c, k), n,
+                    mat_at(A, k + jb + c, k), n,
+                    cb, cb, jb,
+                    VM_F(1.0), VM_F(0.0), false, true, VM_LAYOUT_COL_MAJOR);
+            for (int j = 0; j < cb; ++j) {
+                vm_float_t *dst = mat_at(A, k + jb + c + j, k + jb + c + j);
+                const vm_float_t *src = diag_tmp + (size_t)j * (size_t)cb + (size_t)j;
+                for (int i = 0; i < cb - j; ++i) {
+                    dst[i] -= src[i];
+                }
+            }
+            const int below = trail - c - cb;
+            if (below > 0) {
+                vm_gemm(mat_at(A, k + jb + c + cb, k + jb + c), n,
+                        mat_at(A, k + jb + c + cb, k), n,
+                        mat_at(A, k + jb + c, k), n,
+                        below, cb, jb,
+                        VM_F(-1.0), VM_F(1.0), false, true, VM_LAYOUT_COL_MAJOR);
+            }
+        }
+    }
     return true;
 }
 

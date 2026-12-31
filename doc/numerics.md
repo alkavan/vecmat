@@ -173,8 +173,11 @@ updates the contiguous column with `vm_axpy`. `vm_qr_factor`,
 A `tau == 0` reflector is skipped. The scale-aware QR cutoff, unpack, and
 solve contracts stay. The triangular R tail of `vm_qr_solve` is unchanged.
 
-`vm_chol_factor` stays the current scalar kernel. The strict upper
-triangle is unread, and the diagonal cutoff stays `VECMAT_EPSILON`.
+`vm_chol_factor` keeps the left-looking kernel for orders up to 16. Larger
+orders use a right-looking column update. Orders above 32 factor a panel,
+solve the panel with column `vm_scal` / `vm_axpy`, and update the trailing
+lower triangle with `vm_gemm`. The strict upper triangle is unread, and
+the diagonal cutoff stays `VECMAT_EPSILON`.
 `vm_chol_solve` copies `b` into `x`. The forward solve scales `x[j]` by
 `L[j, j]`, then `vm_axpy`s the remaining lower column into `x[j+1:]`.
 The backsolve keeps the left-looking contiguous lower column and replaces

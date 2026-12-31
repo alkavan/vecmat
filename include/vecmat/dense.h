@@ -201,6 +201,10 @@ VEC_API bool vm_svd_factor(const vm_mat *A, vm_mat *U, vm_float_t *s, vm_mat *V)
  * @brief In-place dense Cholesky A = L Lᵀ (lower triangle overwritten).
  *
  * `A` must be square SPD. The strict upper triangle is left untouched.
+ * Orders up to 16 stay on the left-looking kernel. Larger orders use a
+ * right-looking column update, and orders above 32 use a blocked trailing
+ * `vm_gemm` update of the lower triangle. The diagonal cutoff stays
+ * `VECMAT_EPSILON`.
  *
  * @param A Square dense matrix (destroyed / factored in place).
  * @return true on success, false if not SPD or invalid input.

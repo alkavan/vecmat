@@ -343,6 +343,50 @@ TEST_CASE(vm_chol_dense_solve_recovers_rhs, "[solvers]") {
     vm_mat_free(&L);
 }
 
+TEST_CASE(vm_chol_dense_blocked_upper_unread, "[solvers]") {
+    enum { n = 80 };
+    vm_mat A = vm_mat_alloc(n, n);
+    vm_mat L = vm_mat_alloc(n, n);
+    vm_float_t xtrue[n];
+    vm_float_t b[n];
+    vm_float_t x[n];
+    vm_float_t ax[n];
+    for (int j = 0; j < n; ++j) {
+        xtrue[j] = (vm_float_t)((j % 5) - 2);
+        for (int i = 0; i < n; ++i) {
+            vm_float_t aij = VM_F(0.0);
+            if (i == j) {
+                aij = (vm_float_t)n + VM_F(2.0);
+            } else if (i > j) {
+                aij = VM_F(0.01) * (vm_float_t)((i + 3 * j) % 7);
+            } else {
+                aij = VM_F(0.01) * (vm_float_t)((j + 3 * i) % 7);
+            }
+            vm_mat_set(&A, i, j, aij);
+        }
+    }
+    vm_gemv(b, VM_F(1.0), &A, xtrue, VM_F(0.0), false);
+    REQUIRE(vm_mat_copy(&L, &A));
+    for (int j = 0; j < n; ++j) {
+        for (int i = 0; i < j; ++i) {
+            vm_mat_set(&L, i, j, VM_F(99.0));
+        }
+    }
+    REQUIRE(vm_chol_factor(&L));
+    for (int j = 0; j < n; ++j) {
+        for (int i = 0; i < j; ++i) {
+            REQUIRE(vm_mat_get(&L, i, j) == VM_F(99.0));
+        }
+    }
+    REQUIRE(vm_chol_solve(&L, b, x));
+    vm_gemv(ax, VM_F(1.0), &A, x, VM_F(0.0), false);
+    for (int i = 0; i < n; ++i) {
+        REQUIRE(VECMAT_EQ(ax[i], b[i], EPSILON * VM_F(128.0)));
+    }
+    vm_mat_free(&A);
+    vm_mat_free(&L);
+}
+
 TEST_CASE(mat3_spd_solve_identity, "[physics]") {
     const matrix3 I = mat3_identity();
     const vector3 b = { .x = 3, .y = -2, .z = 4 };
