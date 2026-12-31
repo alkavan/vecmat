@@ -420,6 +420,93 @@ vm_float_t vm_mat_det(const vm_mat *A)
     return det;
 }
 
+/**
+ * @brief Invert the upper-triangular block `A[j0:j0+m, j0:j0+m]` in place.
+ *
+ * @param A Factored matrix; leading dimension `A->rows`.
+ * @param j0 First row and column of the block.
+ * @param m Block order.
+ * @param tol Diagonal singularity cutoff.
+ * @return True on success.
+ */
+static bool trtri_upper_unblocked(const vm_mat *A, const int j0, const int m, const vm_float_t tol)
+{
+    for (int j = 0; j < m; ++j) {
+        vm_float_t *col_j = mat_at(A, j0, j0 + j);
+        const vm_float_t ujj = col_j[j];
+        if (VECMAT_FABS(ujj) <= tol) {
+            return false;
+        }
+        const vm_float_t inv_ujj = VM_F(1.0) / ujj;
+        col_j[j] = inv_ujj;
+        if (j > 0) {
+            for (int k = 0; k < j; ++k) {
+                const vm_float_t t = col_j[k];
+                const vm_float_t *col_k = mat_at(A, j0, j0 + k);
+                vm_axpy(col_j, t, col_k, k);
+                col_j[k] = t * col_k[k];
+            }
+            vm_scal(col_j, -inv_ujj, j);
+        }
+    }
+    return true;
+}
+
+/**
+ * @brief Invert the upper triangle of a factored LU matrix in place.
+ *
+ * @param A Factored matrix; `U` is on and above the diagonal.
+ * @param tol Diagonal singularity cutoff.
+ * @return True on success.
+ */
+static bool trtri_upper_blocked(const vm_mat *A, const vm_float_t tol)
+{
+    const int n = A->rows;
+    if (n <= 32) {
+        return trtri_upper_unblocked(A, 0, n, tol);
+    }
+
+    enum { TRTRI_NB = 64 };
+    for (int j = 0; j < n; j += TRTRI_NB) {
+        const int jb = (n - j < TRTRI_NB) ? (n - j) : TRTRI_NB;
+        if (j > 0) {
+            for (int k = 0; k < j; k += TRTRI_NB) {
+                const int kb = (j - k < TRTRI_NB) ? (j - k) : TRTRI_NB;
+                if (k > 0) {
+                    vm_gemm(mat_at(A, 0, j), n,
+                            mat_at(A, 0, k), n,
+                            mat_at(A, k, j), n,
+                            k, jb, kb,
+                            VM_F(1.0), VM_F(1.0), false, false, VM_LAYOUT_COL_MAJOR);
+                }
+                for (int col = 0; col < jb; ++col) {
+                    vm_float_t *cptr = mat_at(A, k, j + col);
+                    for (int r = 0; r < kb; ++r) {
+                        const vm_float_t t = cptr[r];
+                        vm_axpy(cptr, t, mat_at(A, k, k + r), r);
+                        cptr[r] = t * *mat_at(A, k + r, k + r);
+                    }
+                }
+            }
+            for (int c = 0; c < jb; ++c) {
+                const vm_float_t ujj = *mat_at(A, j + c, j + c);
+                if (VECMAT_FABS(ujj) <= tol) {
+                    return false;
+                }
+                vm_float_t *col_c = mat_at(A, 0, j + c);
+                vm_scal(col_c, -VM_F(1.0) / ujj, j);
+                for (int r = c + 1; r < jb; ++r) {
+                    vm_axpy(mat_at(A, 0, j + r), *mat_at(A, j + c, j + r), col_c, j);
+                }
+            }
+        }
+        if (!trtri_upper_unblocked(A, j, jb, tol)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool vm_mat_inverse(vm_mat *out, const vm_mat *A)
 {
     if (!out || !A || !A->data || A->rows != A->cols || A->rows <= 0) {
@@ -433,55 +520,93 @@ bool vm_mat_inverse(vm_mat *out, const vm_mat *A)
 
     const int n = A->rows;
     int *pivot = (int *)malloc((size_t)n * sizeof(int));
-    vm_float_t *b = (vm_float_t *)malloc((size_t)n * sizeof(vm_float_t));
-    vm_float_t *x = (vm_float_t *)malloc((size_t)n * sizeof(vm_float_t));
-    if (!pivot || !b || !x) {
-        free(pivot);
-        free(b);
-        free(x);
+    if (!pivot) {
         vm_mat_free(&lu);
         return false;
     }
 
     if (!vm_lu_factor(&lu, pivot, NULL)) {
         free(pivot);
-        free(b);
-        free(x);
         vm_mat_free(&lu);
         return false;
     }
+
+    vm_float_t u_scale = VM_F(0.0);
+    for (int i = 0; i < n; ++i) {
+        const vm_float_t a = VECMAT_FABS(*mat_at(&lu, i, i));
+        if (a > u_scale) {
+            u_scale = a;
+        }
+    }
+    const vm_float_t tol = factor_tol(u_scale, n);
+
+    if (!trtri_upper_blocked(&lu, tol)) {
+        free(pivot);
+        vm_mat_free(&lu);
+        return false;
+    }
+
+    enum { INV_NB = 64 };
+    const int nb = (n <= 32) ? n : INV_NB;
+    vm_float_t *work = (vm_float_t *)malloc((size_t)n * (size_t)nb * sizeof(vm_float_t));
+    if (!work) {
+        free(pivot);
+        vm_mat_free(&lu);
+        return false;
+    }
+
+    /* Y * L = U^{-1}, walking panels from the bottom right. */
+    const int j_start = ((n - 1) / nb) * nb;
+    for (int j = j_start; j >= 0; j -= nb) {
+        const int jb = (n - j < nb) ? (n - j) : nb;
+        const int rows_l = n - j;
+
+        for (int c = 0; c < jb; ++c) {
+            vm_float_t *col = mat_at(&lu, j, j + c);
+            vm_float_t *wcol = work + (size_t)c * (size_t)rows_l;
+            for (int r = c + 1; r < rows_l; ++r) {
+                wcol[r] = col[r];
+                col[r] = VM_F(0.0);
+            }
+        }
+
+        const int trail = n - j - jb;
+        if (trail > 0) {
+            vm_gemm(mat_at(&lu, 0, j), n,
+                    mat_at(&lu, 0, j + jb), n,
+                    work + jb, rows_l,
+                    n, jb, trail,
+                    VM_F(-1.0), VM_F(1.0), false, false, VM_LAYOUT_COL_MAJOR);
+        }
+
+        for (int c = jb - 1; c >= 0; --c) {
+            const vm_float_t *col_c = mat_at(&lu, 0, j + c);
+            for (int k = 0; k < c; ++k) {
+                vm_axpy(mat_at(&lu, 0, j + k),
+                        -work[(size_t)k * (size_t)rows_l + (size_t)c],
+                        col_c, n);
+            }
+        }
+    }
+
+    free(work);
 
     if (!out->data || out->rows != n || out->cols != n) {
         vm_mat_free(out);
         *out = vm_mat_alloc(n, n);
         if (!out->data) {
             free(pivot);
-            free(b);
-            free(x);
             vm_mat_free(&lu);
             return false;
         }
     }
 
-    for (int col = 0; col < n; ++col) {
-        for (int i = 0; i < n; ++i) {
-            b[i] = (i == col) ? VM_F(1.0) : VM_F(0.0);
-        }
-        if (!vm_lu_solve(&lu, pivot, b, x)) {
-            free(pivot);
-            free(b);
-            free(x);
-            vm_mat_free(&lu);
-            return false;
-        }
-        for (int i = 0; i < n; ++i) {
-            vm_mat_set(out, i, col, x[i]);
-        }
+    /* PA = LU, so A^{-1} = (LU)^{-1} P. Column k of LU^{-1} lands in column pivot[k]. */
+    for (int k = 0; k < n; ++k) {
+        vm_copy(mat_at(out, 0, pivot[k]), mat_at(&lu, 0, k), n);
     }
 
     free(pivot);
-    free(b);
-    free(x);
     vm_mat_free(&lu);
     return true;
 }

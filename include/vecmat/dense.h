@@ -101,7 +101,8 @@ VEC_API vm_float_t vm_mat_det(const vm_mat *A);
 /**
  * @brief Inverse of a square matrix via LU.
  *
- * Allocates or resizes `out` when it is not already `n` x `n`.
+ * Factors `A`, inverts `U`, solves `Y L = U^{-1}`, and applies the pivot
+ * permutation. Allocates or resizes `out` when it is not already `n` x `n`.
  *
  * @param out Inverse on success.
  * @param A Square matrix (not modified).

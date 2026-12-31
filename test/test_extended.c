@@ -422,6 +422,38 @@ TEST_CASE(vm_mat_inverse_roundtrip, "[dense]") {
     vm_mat_free(&inv);
 }
 
+TEST_CASE(vm_mat_inverse_blocked_pivot, "[dense]") {
+    enum { n = 80 };
+    vm_mat A = vm_mat_alloc(n, n);
+    vm_mat inv = { 0 };
+    for (int j = 0; j < n; ++j) {
+        for (int i = 0; i < n; ++i) {
+            vm_float_t v = VM_F(0.02) * (vm_float_t)((i * 17 + j * 13) % 19);
+            if (i == j) {
+                v += VM_F(3.0);
+            }
+            vm_mat_set(&A, i, j, v);
+        }
+    }
+    vm_mat_set(&A, 0, 0, VM_F(0.01));
+    vm_mat_set(&A, 1, 0, VM_F(9.0));
+    REQUIRE(vm_mat_inverse(&inv, &A));
+
+    vm_float_t *I = (vm_float_t *)malloc((size_t)n * (size_t)n * sizeof(vm_float_t));
+    REQUIRE(I != NULL);
+    vm_gemm(I, n, A.data, n, inv.data, n, n, n, n,
+            VM_F(1.0), VM_F(0.0), false, false, VM_LAYOUT_COL_MAJOR);
+    for (int j = 0; j < n; ++j) {
+        for (int i = 0; i < n; ++i) {
+            const vm_float_t want = (i == j) ? VM_F(1.0) : VM_F(0.0);
+            REQUIRE(VECMAT_EQ(I[i + j * n], want, EPSILON * VM_F(256.0)));
+        }
+    }
+    free(I);
+    vm_mat_free(&A);
+    vm_mat_free(&inv);
+}
+
 TEST_CASE(vm_qr_reconstruct, "[solvers]") {
     vm_mat A = vm_mat_alloc(3, 2);
     vm_mat_set(&A, 0, 0, 1); vm_mat_set(&A, 1, 0, 1); vm_mat_set(&A, 2, 0, 1);

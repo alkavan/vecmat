@@ -164,8 +164,10 @@ of 64. Each panel is factored, the panel row swaps are applied to the rest
 of the matrix, the panel is triangular-solved, and the trailing submatrix
 is updated with `vm_gemm` as `C := C - L_panel * U_panel`. `vm_lu_solve`
 uses the same column updates. Segments shorter than 32 stay on an inline
-loop; longer segments use `vm_axpy`. `vm_mat_det`, `vm_mat_inverse`,
-and the AMG coarse solve pick up the faster factor.
+loop; longer segments use `vm_axpy`. `vm_mat_det` and the AMG coarse
+solve pick up the faster factor. `vm_mat_inverse` factors once, inverts
+`U`, solves `Y L = U^{-1}` with a trailing `vm_gemm`, and applies the
+pivot permutation.
 
 Householder QR apply forms each reflector product with `vm_dot` and
 updates the contiguous column with `vm_axpy`. `vm_qr_factor`,
