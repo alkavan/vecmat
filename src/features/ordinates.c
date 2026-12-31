@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include <stddef.h>
-#include <stdint.h>
 #include <string.h>
 #include <vecmat.h>
 

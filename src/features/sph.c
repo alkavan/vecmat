@@ -4,7 +4,6 @@
 
 #include <math.h>
 #include <stddef.h>
-#include <stdint.h>
 #include <vecmat.h>
 
 #include "vecmat/sph.h"
