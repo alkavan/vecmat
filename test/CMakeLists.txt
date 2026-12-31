@@ -57,6 +57,9 @@ add_executable(vecmat_tests
         test_device.c
         test_abi.c
         test_random.c
+        test_hash.c
+        test_lattice.c
+        test_simplex.c
         test_fft.c
         ${VECMAT_MODULE_TEST_SOURCES}
 )

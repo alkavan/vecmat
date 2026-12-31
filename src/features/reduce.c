@@ -148,6 +148,33 @@ bool vm_array_minmax(vm_float_t *min_value, vm_float_t *max_value,
     return true;
 }
 
+void vm_knn_reset(vm_float_t *dist, int *id, const int k)
+{
+    if (k <= 0 || !dist || !id) {
+        return;
+    }
+    for (int i = 0; i < k; ++i) {
+        dist[i] = (vm_float_t)INFINITY;
+        id[i] = -1;
+    }
+}
+
+bool vm_knn_insert(vm_float_t *dist, int *id, const int k, const vm_float_t d, const int seed_id)
+{
+    if (k <= 0 || !dist || !id || !isfinite(d) || !(d < dist[k - 1])) {
+        return false;
+    }
+    int slot = k - 1;
+    while (slot > 0 && d < dist[slot - 1]) {
+        dist[slot] = dist[slot - 1];
+        id[slot] = id[slot - 1];
+        --slot;
+    }
+    dist[slot] = d;
+    id[slot] = seed_id;
+    return true;
+}
+
 /*
  * f32 acc. f64 reductions. Fixed names, not remapped in abi.h.
  * Emitted from only one float object library so the symbols appear once:

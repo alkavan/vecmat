@@ -113,4 +113,32 @@ VEC_API vm_float64_t vm_dot_f32f64(const vm_float32_t *a, const vm_float32_t *b,
 VEC_API bool vm_array_minmax(vm_float_t *min_value, vm_float_t *max_value,
                              const vm_float_t *x, int n);
 
+/**
+ * @brief Reset a k-nearest buffer.
+ *
+ * Fill `dist` with `+inf` and `id` with `-1`. `k <= 0` or a null pointer
+ * writes nothing.
+ *
+ * @param dist Distances; length `k`.
+ * @param id Seed ids; length `k`.
+ * @param k Keep count.
+ */
+VEC_API void vm_knn_reset(vm_float_t *dist, int *id, int k);
+
+/**
+ * @brief Insert one distance into a k-nearest buffer.
+ *
+ * Insert when `d` is finite and strictly closer than the current k-th
+ * value. Keep ascending order. Ties keep the earlier id. `k <= 0` or a
+ * null pointer returns false and writes nothing.
+ *
+ * @param dist Distances; length `k`.
+ * @param id Seed ids; length `k`.
+ * @param k Keep count.
+ * @param d Candidate distance.
+ * @param seed_id Candidate id.
+ * @return true when the arrays changed.
+ */
+VEC_API bool vm_knn_insert(vm_float_t *dist, int *id, int k, vm_float_t d, int seed_id);
+
 #endif /* VECMAT_REDUCE_H */

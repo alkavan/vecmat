@@ -320,6 +320,7 @@ set(VECMAT_COMMON_SOURCES
         src/matrix3i_ptr.c
         src/features/cpu.c
         src/features/device.c
+        src/features/lattice.c
 )
 
 set(VECMAT_FLOAT_SOURCES
@@ -356,6 +357,8 @@ set(VECMAT_FLOAT_SOURCES
         src/features/sparse.c
         src/features/spectral.c
         src/features/random.c
+        src/features/hash.c
+        src/features/simplex.c
         src/features/fft.c
         src/features/sym3.c
         src/features/strain.c

@@ -120,3 +120,18 @@ TEST_CASE(array_minmax_policy, "[reduce]") {
     REQUIRE(isinf(lo) && signbit(lo));
     REQUIRE(isinf(hi) && !signbit(hi));
 }
+
+TEST_CASE(knn_keeps_three_smallest, "[reduce][knn]") {
+    vm_float_t dist[3];
+    int id[3];
+    vm_knn_reset(dist, id, 3);
+    REQUIRE(vm_knn_insert(dist, id, 3, VM_F(5.0), 1));
+    REQUIRE(vm_knn_insert(dist, id, 3, VM_F(1.0), 2));
+    REQUIRE(vm_knn_insert(dist, id, 3, VM_F(3.0), 3));
+    REQUIRE(vm_knn_insert(dist, id, 3, VM_F(4.0), 4));
+    REQUIRE(!vm_knn_insert(dist, id, 3, VM_F(9.0), 5));
+    REQUIRE(!vm_knn_insert(dist, id, 3, NAN, 6));
+    REQUIRE(dist[0] == VM_F(1.0) && id[0] == 2);
+    REQUIRE(dist[1] == VM_F(3.0) && id[1] == 3);
+    REQUIRE(dist[2] == VM_F(4.0) && id[2] == 4);
+}

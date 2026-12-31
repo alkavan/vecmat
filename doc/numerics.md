@@ -229,6 +229,32 @@ decomposition `F = R U` (Newton on `C = Fᵀ F`). A reflection is a failure.
 - `vm_laplacian` — unnormalized graph Laplacian `L = D − A`
 - `vm_syev_topk` — thin wrapper for the leading k eigenpairs
 
+## Lattice hash, neighbors, and simplex maps
+
+Supporting math for a caller-written noise evaluator. These names do not
+evaluate Perlin, Simplex, or Worley noise.
+
+`include/vecmat/hash.h`. Stateless splitmix64 of `(seed, cell)`. Fold
+coordinates in axis order. Each fold is one splitmix64 step of
+`state + (uint32_t)coord + 0x9E3779B97F4A7C15`. Negative cells use the
+`int` two's-complement bits. `vm_hash_unit` maps a hash to `[0, 1)`.
+`vm_hash_index` is `h % n` and is slightly biased when `n` does not divide
+`2^64`. `vm_hash_grad*` is a continuous unit direction. `vm_hash_point*`
+is a point in the unit cell. `vm_hash_next` draws another component from
+the same cell.
+
+`include/vecmat/lattice.h`. Neighbor offsets in `{-1, 0, 1}^n`, `x`
+fastest. Index 0 is `(-1, -1, ...)`. Count is `3^dim`.
+
+`include/vecmat/simplex.h`. A*_n skew and unskew, axis rank, and the
+`n+1` simplex vertices. Not a noise sample. A caller writes the radial
+kernel as `(max(0, r2 - d2))^4 * dot`.
+
+`vm_knn_reset` / `vm_knn_insert` keep the `k` smallest finite distances.
+
+`vm_lerp`, `vm_fade`, `vm_fade_deriv`, and `vm_smootherstep_deriv` live
+in `easing.h`. `vm_fade(t)` is `vm_smootherstep(0, 1, t)`.
+
 ## Uniform, normal, and Gaussian ensembles
 
 `include/vecmat/random.h`. CPU, f32 and f64. Scalar. No SIMD path and no

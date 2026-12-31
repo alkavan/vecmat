@@ -10,7 +10,7 @@ machine learning, physics, and science.
 * Dense algebra and GEMM
 * Softmax, SiLU, and RMSNorm
 * Sparse and dense solvers, including GMRES, AMG, CSC, and banded solves
-* Lanczos, spectral spacing, uniform and normal draws, GOE/GUE, and FFT
+* Lanczos, spectral spacing, uniform and normal draws, GOE/GUE, FFT, lattice hash, and simplex maps
 * Integrators
 
 ### Advanced Physics Features
