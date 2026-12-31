@@ -731,6 +731,10 @@
 #define vm_axpy_avx2 vm_axpy64_avx2
 #define vm_scal_avx2 vm_scal64_avx2
 #define vm_dot_avx2 vm_dot64_avx2
+#define vm_gemv_n_avx2 vm_gemv64_n_avx2
+#define vm_gemv_t_avx2 vm_gemv64_t_avx2
+#define vm_gemv_n_avx512 vm_gemv64_n_avx512
+#define vm_gemv_t_avx512 vm_gemv64_t_avx512
 #define vm_asum_avx2 vm_asum64_avx2
 #define vm_nrm2_try_avx2 vm_nrm264_try_avx2
 #define vm_array_add_neon vm_array_add64_neon
@@ -741,6 +745,8 @@
 #define vm_axpy_neon vm_axpy64_neon
 #define vm_scal_neon vm_scal64_neon
 #define vm_dot_neon vm_dot64_neon
+#define vm_gemv_n_neon vm_gemv64_n_neon
+#define vm_gemv_t_neon vm_gemv64_t_neon
 #define vm_asum_neon vm_asum64_neon
 #define vm_nrm2_try_neon vm_nrm264_try_neon
 #define vm_rsqrt_array vm_rsqrt_array64
@@ -1936,6 +1942,10 @@
 #define vm_axpy_avx2 vm_axpy32_avx2
 #define vm_scal_avx2 vm_scal32_avx2
 #define vm_dot_avx2 vm_dot32_avx2
+#define vm_gemv_n_avx2 vm_gemv32_n_avx2
+#define vm_gemv_t_avx2 vm_gemv32_t_avx2
+#define vm_gemv_n_avx512 vm_gemv32_n_avx512
+#define vm_gemv_t_avx512 vm_gemv32_t_avx512
 #define vm_asum_avx2 vm_asum32_avx2
 #define vm_nrm2_try_avx2 vm_nrm232_try_avx2
 #define vm_array_add_neon vm_array_add32_neon
@@ -1946,6 +1956,8 @@
 #define vm_axpy_neon vm_axpy32_neon
 #define vm_scal_neon vm_scal32_neon
 #define vm_dot_neon vm_dot32_neon
+#define vm_gemv_n_neon vm_gemv32_n_neon
+#define vm_gemv_t_neon vm_gemv32_t_neon
 #define vm_asum_neon vm_asum32_neon
 #define vm_nrm2_try_neon vm_nrm232_try_neon
 #define vm_rsqrt_array vm_rsqrt_array32

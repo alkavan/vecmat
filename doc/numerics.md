@@ -219,7 +219,7 @@ decomposition `F = R U` (Newton on `C = Fᵀ F`). A reflection is a failure.
 `include/vecmat/spectral.h`:
 
 - `vm_matvec`, `vm_symv` — dense matvec (symmetric reads the lower triangle). Column-major storage is indexed directly. No-transpose work reuses `vm_axpy`.
-- `vm_gemv` — `y = alpha * op(A) * x + beta * y`, with an optional transpose. `beta == 0` does not read `y`. No-transpose is one `vm_axpy` per column. Transpose is a contiguous column `vm_dot`.
+- `vm_gemv` — `y = alpha * op(A) * x + beta * y`, with an optional transpose. `beta == 0` does not read `y`. When the inner length is at least 16, no-transpose updates several columns at once and transpose forms several column dots at once, using AVX-512, AVX2, or NEON when available. Shorter work stays one `vm_axpy` per column, or one contiguous column `vm_dot`.
 - `vm_ger` — `A += alpha * x * yᵀ`. `alpha == 0` does not read or write. One `vm_axpy` per column.
 - `vm_syr` — `A += alpha * x * xᵀ`. Only the lower triangle is written. Each column tail is one `vm_axpy`.
 - `vm_trsv` — solve `op(A) x = b` for a triangular `A`. `x` holds `b` on entry. No-transpose updates use a contiguous column `vm_axpy`. Transpose updates use a left-looking contiguous column `vm_dot`. The singularity cutoff, unit-diagonal path, and failure contract stay. LU and Cholesky solves stay the factored dense solves.

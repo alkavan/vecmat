@@ -333,6 +333,42 @@ TEST_CASE(vm_gemv_ger_trsv_square, "[spectral]") {
     vm_mat_free(&L);
 }
 
+TEST_CASE(vm_gemv_register_blocked, "[spectral]") {
+    enum { m = 33, n = 17 };
+    vm_mat A = vm_mat_alloc(m, n);
+    vm_float_t x[n];
+    vm_float_t y[m];
+    vm_float_t xt[m];
+    vm_float_t yt[n];
+    for (int j = 0; j < n; ++j) {
+        x[j] = VM_F(0.25) * (vm_float_t)((j % 5) - 2);
+        for (int i = 0; i < m; ++i) {
+            vm_mat_set(&A, i, j, VM_F(0.1) * (vm_float_t)((i + 3 * j) % 11) - VM_F(0.4));
+        }
+    }
+    for (int i = 0; i < m; ++i) {
+        xt[i] = VM_F(0.2) * (vm_float_t)((i % 7) - 3);
+        y[i] = VM_F(0.0);
+    }
+    vm_gemv(y, VM_F(1.5), &A, x, VM_F(0.0), false);
+    for (int i = 0; i < m; ++i) {
+        vm_float_t s = VM_F(0.0);
+        for (int j = 0; j < n; ++j) {
+            s += vm_mat_get(&A, i, j) * x[j];
+        }
+        REQUIRE(VECMAT_EQ(y[i], VM_F(1.5) * s, EPSILON * VM_F(64.0)));
+    }
+    vm_gemv(yt, VM_F(1.0), &A, xt, VM_F(0.0), true);
+    for (int j = 0; j < n; ++j) {
+        vm_float_t s = VM_F(0.0);
+        for (int i = 0; i < m; ++i) {
+            s += vm_mat_get(&A, i, j) * xt[i];
+        }
+        REQUIRE(VECMAT_EQ(yt[j], s, EPSILON * VM_F(64.0)));
+    }
+    vm_mat_free(&A);
+}
+
 TEST_CASE(vm_lu_factor_solve_medium, "[dense]") {
     enum { n = 16 };
     vm_mat A = vm_mat_alloc(n, n);

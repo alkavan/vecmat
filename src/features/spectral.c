@@ -7,6 +7,25 @@
 #include <string.h>
 #include <vecmat.h>
 
+#if defined(VECMAT_ENABLE_AVX512F)
+void vm_gemv_n_avx512(vm_float_t *y, vm_float_t alpha, const vm_float_t *A,
+                      int m, int n, const vm_float_t *x);
+void vm_gemv_t_avx512(vm_float_t *y, vm_float_t alpha, const vm_float_t *A,
+                      int m, int n, const vm_float_t *x);
+#endif
+#if defined(VECMAT_ENABLE_AVX2)
+void vm_gemv_n_avx2(vm_float_t *y, vm_float_t alpha, const vm_float_t *A,
+                    int m, int n, const vm_float_t *x);
+void vm_gemv_t_avx2(vm_float_t *y, vm_float_t alpha, const vm_float_t *A,
+                    int m, int n, const vm_float_t *x);
+#endif
+#if defined(VECMAT_ENABLE_NEON)
+void vm_gemv_n_neon(vm_float_t *y, vm_float_t alpha, const vm_float_t *A,
+                    int m, int n, const vm_float_t *x);
+void vm_gemv_t_neon(vm_float_t *y, vm_float_t alpha, const vm_float_t *A,
+                    int m, int n, const vm_float_t *x);
+#endif
+
 /**
  * @brief Column-major element pointer `data[r + c * rows]`.
  *
@@ -77,8 +96,52 @@ void vm_gemv(vm_float_t *y, const vm_float_t alpha, const vm_mat *A, const vm_fl
 
     if (alpha != VM_F(0.0)) {
         if (!trans) {
-            for (int j = 0; j < n; ++j) {
-                vm_axpy(y, alpha * x_use[j], mat_at(A, 0, j), m);
+            if (m >= 16) {
+#if defined(VECMAT_ENABLE_AVX512F)
+                if (vm_cpu_has(VM_LEVEL_AVX512)) {
+                    vm_gemv_n_avx512(y, alpha, A->data, m, n, x_use);
+                } else
+#endif
+#if defined(VECMAT_ENABLE_AVX2)
+                if (vm_cpu_has(VM_LEVEL_AVX2)) {
+                    vm_gemv_n_avx2(y, alpha, A->data, m, n, x_use);
+                } else
+#endif
+#if defined(VECMAT_ENABLE_NEON)
+                if (vm_cpu_has(VM_LEVEL_NEON)) {
+                    vm_gemv_n_neon(y, alpha, A->data, m, n, x_use);
+                } else
+#endif
+                {
+                    for (int j = 0; j < n; ++j) {
+                        vm_axpy(y, alpha * x_use[j], mat_at(A, 0, j), m);
+                    }
+                }
+            } else {
+                for (int j = 0; j < n; ++j) {
+                    vm_axpy(y, alpha * x_use[j], mat_at(A, 0, j), m);
+                }
+            }
+        } else if (m >= 16) {
+#if defined(VECMAT_ENABLE_AVX512F)
+            if (vm_cpu_has(VM_LEVEL_AVX512)) {
+                vm_gemv_t_avx512(y, alpha, A->data, m, n, x_use);
+            } else
+#endif
+#if defined(VECMAT_ENABLE_AVX2)
+            if (vm_cpu_has(VM_LEVEL_AVX2)) {
+                vm_gemv_t_avx2(y, alpha, A->data, m, n, x_use);
+            } else
+#endif
+#if defined(VECMAT_ENABLE_NEON)
+            if (vm_cpu_has(VM_LEVEL_NEON)) {
+                vm_gemv_t_neon(y, alpha, A->data, m, n, x_use);
+            } else
+#endif
+            {
+                for (int j = 0; j < n; ++j) {
+                    y[j] += alpha * vm_dot(mat_at(A, 0, j), x_use, m);
+                }
             }
         } else {
             for (int j = 0; j < n; ++j) {

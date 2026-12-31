@@ -42,8 +42,9 @@ VEC_API void vm_matvec(vm_float_t *y, const vm_mat *A, const vm_float_t *x);
  * replaced. `alpha == 0` does not read `x`. `y` may exactly alias `x` when
  * the buffer is long enough for both lengths; a partial overlap is caller
  * error. The exact-alias case allocates one temporary and frees it.
- * Allocation failure leaves `y` unchanged. `vm_matvec` stays the
- * no-transpose, `alpha = 1`, `beta = 0` path.
+ * Allocation failure leaves `y` unchanged. When the inner length is at
+ * least 16, the product may use a register-blocked SIMD kernel.
+ * `vm_matvec` stays the no-transpose, `alpha = 1`, `beta = 0` path.
  *
  * @param y Output. Length is `rows`, or `cols` when `trans` is true.
  * @param alpha Scale on `op(A) x`.
