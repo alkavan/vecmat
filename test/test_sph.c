@@ -432,6 +432,47 @@ TEST_CASE(sph_bin_rejects_outside_and_nonfinite, "[sph]") {
     REQUIRE(cell_of[4] == -1);
 }
 
+TEST_CASE(sph_neighbor_totals_reject_overflow, "[sph]") {
+    /* Prefix overflow is the same int64 sum neighbor_count uses. A 65537-particle
+     * all-pairs search overflows that sum, but it is O(n^2) and does not belong
+     * in the default suite. */
+    int counts_ok[] = { VECMAT_INT_MAX };
+    int offsets_ok[2];
+    REQUIRE(vm_sph_prefix(offsets_ok, counts_ok, 1) == VECMAT_INT_MAX);
+    REQUIRE(offsets_ok[0] == 0);
+    REQUIRE(offsets_ok[1] == VECMAT_INT_MAX);
+
+    int counts_overflow[] = { VECMAT_INT_MAX, 1 };
+    int offsets_overflow[3];
+    REQUIRE(vm_sph_prefix(offsets_overflow, counts_overflow, 2) == -1);
+
+    const vm_float_t xs[] = { VM_F(0.0), VM_F(0.4), VM_F(0.9), VM_F(1.6) };
+    const int ns = 4;
+    vm_sph_grid gs;
+    REQUIRE(vm_sph_grid_fit(&gs, xs, NULL, NULL, ns, VM_F(2.0), 1));
+    int cell_of_s[4], cell_offsets_s[32], cell_particles_s[4], nn_s[4], offsets_s[5];
+    REQUIRE(vm_sph_bin(cell_of_s, cell_offsets_s, cell_particles_s, xs, NULL, NULL, ns, &gs, 1));
+    const int total = vm_sph_neighbor_count(nn_s, xs, NULL, NULL, ns, &gs,
+                                            cell_offsets_s, cell_particles_s, VM_F(2.0), 1);
+    REQUIRE(total >= 0);
+    REQUIRE(vm_sph_prefix(offsets_s, nn_s, ns) == total);
+    int neighbors_s[16];
+    REQUIRE(total <= 16);
+    REQUIRE(vm_sph_neighbor_fill(neighbors_s, offsets_s, xs, NULL, NULL, ns, &gs,
+                                 cell_offsets_s, cell_particles_s, VM_F(2.0), 1));
+
+    /* A wrapped exclusive prefix stores a negative begin or an end past offsets[n]. */
+    int wrapped[5] = { 0, 2, -1, 4, 6 };
+    REQUIRE(!vm_sph_neighbor_fill(neighbors_s, wrapped, xs, NULL, NULL, ns, &gs,
+                                  cell_offsets_s, cell_particles_s, VM_F(2.0), 1));
+    int past_end[5] = { 0, 2, 4, 6, 5 };
+    REQUIRE(!vm_sph_neighbor_fill(neighbors_s, past_end, xs, NULL, NULL, ns, &gs,
+                                  cell_offsets_s, cell_particles_s, VM_F(2.0), 1));
+    int negative_last[5] = { 0, 1, 2, 3, -1 };
+    REQUIRE(!vm_sph_neighbor_fill(neighbors_s, negative_last, xs, NULL, NULL, ns, &gs,
+                                  cell_offsets_s, cell_particles_s, VM_F(2.0), 1));
+}
+
 TEST_CASE(sph_continuity_approaching, "[sph]") {
     const vm_float_t x[] = { VM_F(0.0), VM_F(1.0) };
     const vm_float_t vx[] = { VM_F(1.0), VM_F(-1.0) };

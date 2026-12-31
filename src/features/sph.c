@@ -883,17 +883,20 @@ int vm_sph_prefix(int *offsets, const int *counts, const int n)
         return -1;
     }
 
-    int sum = 0;
+    int64_t sum = 0;
     offsets[0] = 0;
     for (int i = 0; i < n; ++i) {
         if (counts[i] < 0) {
             return -1;
         }
         sum += counts[i];
-        offsets[i + 1] = sum;
+        if (sum > (int64_t)VECMAT_INT_MAX) {
+            return -1;
+        }
+        offsets[i + 1] = (int)sum;
     }
 
-    return sum;
+    return (int)sum;
 }
 
 #if defined(__GNUC__) || defined(__clang__)
@@ -1106,7 +1109,7 @@ int vm_sph_neighbor_count(int *nn,
     }
 
     const vm_float_t support2 = support * support;
-    int total = 0;
+    int64_t total = 0;
     for (int i = 0; i < n; ++i) {
         const int c = sph_visit(x, y, z, n, g, cell_offsets, cell_particles,
                                 support2, dim, i, NULL, 0, NULL);
@@ -1114,7 +1117,11 @@ int vm_sph_neighbor_count(int *nn,
         total += c;
     }
 
-    return total;
+    if (total > (int64_t)VECMAT_INT_MAX) {
+        return -1;
+    }
+
+    return (int)total;
 }
 
 bool vm_sph_neighbor_fill(int *neighbors, const int *offsets,
@@ -1127,7 +1134,7 @@ bool vm_sph_neighbor_fill(int *neighbors, const int *offsets,
     if (!neighbors || !offsets || !x || !cell_offsets || !cell_particles || n <= 0
         || sph_ncells_raw(g) <= 0 || support <= VM_F(0.0)
         || dim < 1 || dim > 3 || (dim >= 2 && !y) || (dim >= 3 && !z)
-        || offsets[0] != 0) {
+        || offsets[0] != 0 || offsets[n] < 0) {
         return false;
     }
 
@@ -1135,7 +1142,8 @@ bool vm_sph_neighbor_fill(int *neighbors, const int *offsets,
     for (int i = 0; i < n; ++i) {
         const int begin = offsets[i];
         const int end = offsets[i + 1];
-        if (end < begin) {
+        /* A wrapped prefix can store a negative begin or an end past offsets[n]. */
+        if (begin < 0 || end < begin || end > offsets[n]) {
             return false;
         }
 

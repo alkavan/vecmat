@@ -335,7 +335,7 @@ VEC_API bool vm_sph_grid_fit(vm_sph_grid *g,
  * @param offsets Output; length `n + 1`.
  * @param counts Input counts; length `n`.
  * @param n Number of counts.
- * @return `offsets[n]`, or -1 on invalid input.
+ * @return `offsets[n]`, or -1 on invalid input or if the sum does not fit in `int`.
  */
 VEC_API int vm_sph_prefix(int *offsets, const int *counts, int n);
 
@@ -381,7 +381,8 @@ VEC_API bool vm_sph_bin(int *cell_of, int *cell_offsets, int *cell_particles,
  * @param cell_particles Particles per cell from `vm_sph_bin`.
  * @param support Kernel support, typically `2h`.
  * @param dim Dimension, 1, 2, or 3.
- * @return Total neighbor count, or -1 on invalid input.
+ * @return Total neighbor count, or -1 on invalid input or if the total does
+ *         not fit in `int`.
  */
 VEC_API int vm_sph_neighbor_count(int *nn,
                                   const vm_float_t *x, const vm_float_t *y,
@@ -410,7 +411,8 @@ VEC_API int vm_sph_neighbor_count(int *nn,
  * @param cell_particles Particles per cell from `vm_sph_bin`.
  * @param support Kernel support, typically `2h`.
  * @param dim Dimension, 1, 2, or 3.
- * @return false on invalid input.
+ * @return false on invalid input, or if `offsets` is not a non-negative
+ *         exclusive prefix whose last entry bounds every write.
  */
 VEC_API bool vm_sph_neighbor_fill(int *neighbors, const int *offsets,
                                   const vm_float_t *x, const vm_float_t *y,
