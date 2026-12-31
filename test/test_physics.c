@@ -773,6 +773,27 @@ TEST_CASE(lumped_accel_scales_force, "[physics]") {
     REQUIRE(!vm_lumped_accel(a, f, (vm_float_t[]){ VM_F(0.0), VM_F(1.0) }, 2, 2));
 }
 
+TEST_CASE(vm_grid_ncells_and_laplacian_reject_overflow, "[grid]") {
+    const vm_grid3 wide = vm_grid3_make(4, 1000000004, 1, VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    REQUIRE(vm_grid_ncells(wide) == 0);
+
+    vm_spmat A;
+    vm_spmat_init(&A);
+    const vm_grid3 cap_grid = vm_grid3_make(800000072, 1, 1, VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    REQUIRE(vm_grid_ncells(cap_grid) == 800000072);
+    REQUIRE(!vm_grid_laplacian(&A, cap_grid, VM_BC_DIRICHLET));
+
+    const vm_grid3 wrap_grid = vm_grid3_make(613566757, 1, 1, VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    REQUIRE(vm_grid_ncells(wrap_grid) == 613566757);
+    REQUIRE(!vm_grid_laplacian(&A, wrap_grid, VM_BC_DIRICHLET));
+    vm_spmat_free(&A);
+
+    const vm_grid3 ok = vm_grid3_make(8, 8, 1, VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    vm_spmat_init(&A);
+    REQUIRE(vm_grid_laplacian(&A, ok, VM_BC_DIRICHLET));
+    vm_spmat_free(&A);
+}
+
 TEST_CASE(rayleigh_damps_force, "[physics]") {
     vm_float_t f[] = { VM_F(10.0), VM_F(8.0) };
     const vm_float_t m[] = { VM_F(2.0) };

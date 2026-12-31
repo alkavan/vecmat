@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ALKONTEK <git@alkontek.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <limits.h>
 #include <math.h>
 #include <stdlib.h>
 #include <vecmat.h>
@@ -99,6 +100,9 @@ bool vm_raddiff_laplacian(vm_spmat *A, const vm_float_t *D,
         (nz > 1 && g.dz == VM_F(0.0))) {
         return false;
     }
+    if (n > INT_MAX / 7) {
+        return false;
+    }
 
     if (D) {
         for (int c = 0; c < n; ++c) {
@@ -108,10 +112,10 @@ bool vm_raddiff_laplacian(vm_spmat *A, const vm_float_t *D,
         }
     }
 
-    const int cap = n * 7;
-    int *row = malloc((size_t)cap * sizeof(int));
-    int *col = malloc((size_t)cap * sizeof(int));
-    vm_float_t *val = malloc((size_t)cap * sizeof(vm_float_t));
+    const size_t cap = (size_t)n * 7u;
+    int *row = malloc(cap * sizeof(int));
+    int *col = malloc(cap * sizeof(int));
+    vm_float_t *val = malloc(cap * sizeof(vm_float_t));
     if (!row || !col || !val) {
         free(row);
         free(col);

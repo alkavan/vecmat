@@ -258,7 +258,8 @@ VEC_API vm_grid3 vm_grid3_make(int nx, int ny, int nz, vm_float_t dx, vm_float_t
  * @brief Returns the total number of cells in the grid.
  *
  * @param g 3D grid descriptor.
- * @return Total cell count (`nx * ny * nz`), or `0` if `nx` or `ny` is non-positive.
+ * @return Total cell count (`nx * ny * nz`), or `0` if `nx` or `ny` is
+ *         non-positive or the product does not fit in `int`.
  */
 VEC_API int vm_grid_ncells(vm_grid3 g);
 
@@ -284,7 +285,8 @@ VEC_API int vm_grid_cell(vm_grid3 g, int i, int j, int k);
  * @param A  Output sparse matrix; size `vm_grid_ncells(g)`.
  * @param g  Grid dimensions and spacing.
  * @param bc Boundary condition (`VM_BC_DIRICHLET` or `VM_BC_NEUMANN`).
- * @return `true` on success, `false` on invalid input or allocation failure.
+ * @return `true` on success, `false` on invalid input, allocation failure, or
+ *         a triplet capacity that does not fit in `int`.
  */
 VEC_API bool vm_grid_laplacian(vm_spmat *A, vm_grid3 g, vm_bc_t bc);
 

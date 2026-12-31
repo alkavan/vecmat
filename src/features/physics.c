@@ -2,7 +2,9 @@
 // SPDX-FileCopyrightText: 2026 ALKONTEK <git@alkontek.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <limits.h>
 #include <math.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <vecmat.h>
@@ -555,7 +557,13 @@ int vm_grid_ncells(const vm_grid3 g)
     if (g.nx <= 0 || g.ny <= 0) {
         return 0;
     }
-    return g.nx * g.ny * nz;
+
+    const int64_t nxy = (int64_t)g.nx * (int64_t)g.ny;
+    if (nxy > (int64_t)INT_MAX / (int64_t)nz) {
+        return 0;
+    }
+
+    return (int)(nxy * (int64_t)nz);
 }
 
 int vm_grid_cell(const vm_grid3 g, const int i, const int j, const int k)
@@ -633,11 +641,14 @@ bool vm_grid_laplacian(vm_spmat *A, const vm_grid3 g, const vm_bc_t bc)
     if (!A || n <= 0 || g.dx == VM_F(0.0) || g.dy == VM_F(0.0) || (nz > 1 && g.dz == VM_F(0.0))) {
         return false;
     }
+    if (n > INT_MAX / 7) {
+        return false;
+    }
 
-    const int cap = n * 7;
-    int *row = malloc((size_t)cap * sizeof(int));
-    int *col = malloc((size_t)cap * sizeof(int));
-    vm_float_t *val = malloc((size_t)cap * sizeof(vm_float_t));
+    const size_t cap = (size_t)n * 7u;
+    int *row = malloc(cap * sizeof(int));
+    int *col = malloc(cap * sizeof(int));
+    vm_float_t *val = malloc(cap * sizeof(vm_float_t));
 
     if (!row || !col || !val) {
         free(row);

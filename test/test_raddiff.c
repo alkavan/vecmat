@@ -100,3 +100,13 @@ TEST_CASE(raddiff_cg_manufactured, "[raddiff]") {
     free(x);
     vm_spmat_free(&A);
 }
+
+TEST_CASE(raddiff_laplacian_rejects_overflow, "[raddiff]") {
+    vm_spmat A;
+    vm_spmat_init(&A);
+    const vm_grid3 cap_grid = vm_grid3_make(800000072, 1, 1, VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    REQUIRE(!vm_raddiff_laplacian(&A, NULL, cap_grid, VM_BC_DIRICHLET));
+    const vm_grid3 wrap_grid = vm_grid3_make(613566757, 1, 1, VM_F(1.0), VM_F(1.0), VM_F(1.0));
+    REQUIRE(!vm_raddiff_laplacian(&A, NULL, wrap_grid, VM_BC_DIRICHLET));
+    vm_spmat_free(&A);
+}
