@@ -115,6 +115,24 @@ if(NOT MSVC)
     target_link_libraries(vecmat_abi_mismatch PRIVATE m)
 endif()
 
+# Integration test: documented minimal includes compile and link without vecmat.h.
+add_executable(vecmat_minimal_includes
+        minimal_includes_main.c
+        minimal_includes_types.c
+        minimal_includes_vec.c
+        minimal_includes_cpu.c
+        minimal_includes_device.c
+        minimal_includes_backend.c)
+if(VECMAT_USE_F64)
+    target_compile_definitions(vecmat_minimal_includes PRIVATE VECMAT_USE_F64)
+endif()
+if(MSVC)
+    target_link_libraries(vecmat_minimal_includes PRIVATE vecmat_static)
+else()
+    target_link_libraries(vecmat_minimal_includes PRIVATE vecmat_static m)
+endif()
+add_dependencies(vecmat_tests vecmat_minimal_includes)
+
 # enable if you want to print out successful tests, only failed are printed by default
 #target_compile_definitions(vecmat_tests PRIVATE UNITEST_PRINT_SUCCESS)
 

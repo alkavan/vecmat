@@ -7,6 +7,38 @@ module (`vecmat/vec.h`, `vecmat/mat.h`, `vecmat/quat.h`).
 #include <vecmat.h>
 ```
 
+## Minimal includes
+
+`vecmat.h` is the umbrella: version macros, then every core, fast-path,
+device, and extras module. Individual `vecmat/` headers work on their own.
+
+| Need | Include |
+| --- | --- |
+| Value types and config macros | `<vecmat/types.h>` (`types.h` includes `config.h`) |
+| A module's functions | that module header, for example `<vecmat/vec.h>` |
+| Integer vector or matrix APIs | `<vecmat/vec.h>` or `<vecmat/mat.h>` |
+| CPU probes | `<vecmat/cpu.h>` |
+| Device discovery, buffers, queues | `<vecmat/device.h>` |
+| Backend registration | `<vecmat/backend.h>` |
+| IEEE binary16 / bfloat16 | `<vecmat/fp16.h>` / `<vecmat/bf16.h>` |
+| Version macros, or the whole library | `<vecmat.h>` |
+
+A math module header includes `types.h` and `abi.h`, so types, prototypes,
+and the `*32` / `*64` remap are present. `cpu.h` and `device.h` include
+`config.h`. Their symbols stay unsuffixed. `backend.h` includes `types.h`,
+`abi.h`, and `cpu.h`. `fp16.h` and `bf16.h` are opt-in and stay out of the
+umbrella.
+
+`<vecmat/types.h>` names types and config macros. Function declarations and
+the float-symbol remap come from the module header.
+
+```c
+#include <vecmat/types.h>   /* types only */
+#include <vecmat/vec.h>     /* float and integer vector APIs */
+#include <vecmat/cpu.h>     /* vm_cpu_* */
+#include <vecmat/device.h>  /* vm_device_* / vm_queue_* */
+```
+
 Values are plain C structs, passed and returned by copy. Components are named
 fields (`.x` / `.y` / `.z` / `.w`, or `m11`, `m21`, …) and a flat `.v[]`.
 Layout is column-major. Angles on unsuffixed APIs are radians; `VM_DEG(90)`

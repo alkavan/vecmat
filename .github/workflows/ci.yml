@@ -151,15 +151,15 @@ jobs:
 
       - name: Build tests and benchmarks
         if: matrix.run_tests && matrix.toolchain != 'msvc'
-        run: cmake --build build --parallel --target vecmat_tests vecmat_benchmarks vecmat_abi_both vecmat_abi_mismatch
+        run: cmake --build build --parallel --target vecmat_tests vecmat_benchmarks vecmat_abi_both vecmat_abi_mismatch vecmat_minimal_includes
 
       - name: Build tests and benchmarks (MSVC)
         if: matrix.run_tests && matrix.toolchain == 'msvc'
-        run: cmake --build build --config Release --parallel --target vecmat_tests vecmat_benchmarks vecmat_abi_both vecmat_abi_mismatch
+        run: cmake --build build --config Release --parallel --target vecmat_tests vecmat_benchmarks vecmat_abi_both vecmat_abi_mismatch vecmat_minimal_includes
 
       - name: Run tests
         if: matrix.run_tests && matrix.toolchain != 'msvc'
-        run: ./build/test/vecmat_tests && ./build/test/vecmat_abi_both && ./build/test/vecmat_abi_mismatch
+        run: ./build/test/vecmat_tests && ./build/test/vecmat_abi_both && ./build/test/vecmat_abi_mismatch && ./build/test/vecmat_minimal_includes
 
       - name: Module integration tests
         if: (matrix.os == 'linux' && matrix.arch == 'x86_64') || matrix.os == 'windows'
@@ -167,7 +167,7 @@ jobs:
 
       - name: Run tests (MSVC)
         if: matrix.run_tests && matrix.toolchain == 'msvc'
-        run: ./build/test/Release/vecmat_tests.exe; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; ./build/test/Release/vecmat_abi_both.exe; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; ./build/test/Release/vecmat_abi_mismatch.exe
+        run: ./build/test/Release/vecmat_tests.exe; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; ./build/test/Release/vecmat_abi_both.exe; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; ./build/test/Release/vecmat_abi_mismatch.exe; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; ./build/test/Release/vecmat_minimal_includes.exe
 
       - name: Run benchmarks
         if: matrix.run_benchmarks && matrix.toolchain != 'msvc'
@@ -198,8 +198,9 @@ jobs:
       - name: Build and run f64 tests
         if: matrix.run_tests && matrix.toolchain != 'msvc'
         run: |
-          cmake --build build-f64 --parallel --target vecmat_tests vecmat_benchmarks
+          cmake --build build-f64 --parallel --target vecmat_tests vecmat_benchmarks vecmat_minimal_includes
           ./build-f64/test/vecmat_tests
+          ./build-f64/test/vecmat_minimal_includes
           if [ "${{ matrix.run_benchmarks }}" = "true" ]; then
             ./build-f64/test/vecmat_benchmarks
           fi
@@ -207,8 +208,9 @@ jobs:
       - name: Build and run f64 tests (MSVC)
         if: matrix.run_tests && matrix.toolchain == 'msvc'
         run: |
-          cmake --build build-f64 --config Release --parallel --target vecmat_tests vecmat_benchmarks
+          cmake --build build-f64 --config Release --parallel --target vecmat_tests vecmat_benchmarks vecmat_minimal_includes
           ./build-f64/test/Release/vecmat_tests.exe
+          ./build-f64/test/Release/vecmat_minimal_includes.exe
           if ('${{ matrix.run_benchmarks }}' -eq 'true') {
             ./build-f64/test/Release/vecmat_benchmarks.exe
           }
@@ -218,11 +220,13 @@ jobs:
         if: matrix.run_slim
         run: |
           cmake -S . -B build-32 -G Ninja -DCMAKE_BUILD_TYPE=Release -DVECMAT_FLOAT_ABI=32 -DVECMAT_BUILD_TESTS=ON -DVECMAT_INSTALL=OFF -DVECMAT_RUNTIME_DISPATCH=ON
-          cmake --build build-32 --parallel --target vecmat_tests
+          cmake --build build-32 --parallel --target vecmat_tests vecmat_minimal_includes
           ./build-32/test/vecmat_tests
+          ./build-32/test/vecmat_minimal_includes
           cmake -S . -B build-64 -G Ninja -DCMAKE_BUILD_TYPE=Release -DVECMAT_FLOAT_ABI=64 -DVECMAT_USE_F64=ON -DVECMAT_BUILD_TESTS=ON -DVECMAT_INSTALL=OFF -DVECMAT_RUNTIME_DISPATCH=ON
-          cmake --build build-64 --parallel --target vecmat_tests
+          cmake --build build-64 --parallel --target vecmat_tests vecmat_minimal_includes
           ./build-64/test/vecmat_tests
+          ./build-64/test/vecmat_minimal_includes
 
       # Version-line branches (v0.2.x, v0.3.x, …) build and test only.
       # Install trees and GitHub Releases are produced from v* tags.

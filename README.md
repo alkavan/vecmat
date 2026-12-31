@@ -91,9 +91,12 @@ Include one header:
 #include <vecmat.h>
 ```
 
-Individual headers work on their own. `types.h` includes `config.h`. Most API
-headers include `types.h` and `abi.h`. `cpu.h` and `device.h` include
-`config.h`. `fp16.h` and `bf16.h` are optional headers included on their own.
+Individual headers work on their own. See [Basic usage](doc/basic-usage.md#minimal-includes)
+for the minimum include of each layer. `types.h` includes `config.h`. Math
+module headers include `types.h` and `abi.h`. `cpu.h` and `device.h` include
+`config.h`. `backend.h` includes `types.h`, `abi.h`, and `cpu.h`. `fp16.h`
+and `bf16.h` are optional headers included on their own. Version macros stay
+in `vecmat.h`.
 
 ```c
 #include <vecmat/vec.h>
@@ -393,7 +396,7 @@ Integer macros must match the linked library. `VECMAT_USE_F64` is per TU.
 | `VECMAT_ENABLE_FP16`                     | OFF                                     | IEEE binary16 and `vm_gemm_fp16f32`. See `doc/fp16.md`. Not a `vm_float_t` width. A named `.../fp16` module turns this on. |
 | `VECMAT_ENABLE_BF16`                     | OFF                                     | bfloat16 and `vm_gemm_bf16f32`. See `doc/bf16.md`. Not a `vm_float_t` width. A named `.../bf16` module turns this on.      |
 | `VECMAT_EXPERIMENTAL`                    | OFF                                     | Build `vm_x_*` sources and define `VECMAT_EXPERIMENTAL`.                          |
-| `VECMAT_BUILD_TESTS`                     | ON when Vecmat is the top-level project | Build `vecmat_tests` and `vecmat_benchmarks`.                                     |
+| `VECMAT_BUILD_TESTS`                     | ON when Vecmat is the top-level project | Build `vecmat_tests`, `vecmat_benchmarks`, and `vecmat_minimal_includes`.         |
 | `VECMAT_INSTALL`                         | ON when Vecmat is the top-level project | Generate the install rules.                                                       |
 
 `VECMAT_BUILD_ABI_32` and `VECMAT_BUILD_ABI_64` are derived from `VECMAT_FLOAT_ABI`. Do not set them. `VECMAT_FORCE_ISA`
