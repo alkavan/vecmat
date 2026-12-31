@@ -122,7 +122,6 @@ static void cpu_bind_backend(const vm_backend *backend)
 
 /**
  * @brief Binds dispatched function pointers for `features`.
- *
  * @param features Selected ISA mask.
  */
 static void cpu_bind(const vm_cpu_features_t features)

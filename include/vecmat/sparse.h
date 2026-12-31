@@ -19,16 +19,12 @@
 
 /**
  * @brief Initialize a sparse matrix to empty.
- *
- * Initialize a sparse matrix to empty.
- *
  * @param A Sparse matrix (can be NULL).
  */
 VEC_API void vm_spmat_init(vm_spmat *A);
 
 /**
  * @brief Free sparse matrix storage and reset it.
- *
  * @param A Sparse matrix (can be NULL).
  */
 VEC_API void vm_spmat_free(vm_spmat *A);
@@ -66,6 +62,7 @@ VEC_API void vm_spmv(vm_float_t *y, const vm_spmat *A, const vm_float_t *x);
  *
  * @param A CSR matrix.
  * @param d Output diagonal (length A->n).
+ *
  * @return true on success, false on error.
  */
 VEC_API bool vm_spmat_diag(const vm_spmat *A, vm_float_t *d);
@@ -83,9 +80,8 @@ VEC_API bool vm_spmat_diag(const vm_spmat *A, vm_float_t *d);
  * @param max_iter Max iterations (≤0 defaults to n).
  * @param pre_cond NONE, JACOBI, SSOR, IC0, ILU0, or AMG.
  * @param info Optional solver stats (can be NULL).
- * @return true if converged, false otherwise.
  *
- * Relative residual is `||r|| / max(||b||, ε)`.
+ * @return true if converged, false otherwise.
  */
 VEC_API bool vm_cg(const vm_spmat *A, const vm_float_t *b, vm_float_t *x,
     vm_float_t tol, int max_iter, vm_ksp_prec_t pre_cond, vm_ksp_info *info);
@@ -99,6 +95,8 @@ VEC_API bool vm_cg(const vm_spmat *A, const vm_float_t *b, vm_float_t *x,
  *
  * Relative residual is `||r|| / max(||b||, ε)`.
  *
+ * @see https://www.ctcms.nist.gov/~langer/oof2man/RegisteredClass-StabilizedBiConjugateGradient.html
+ *
  * @param A CSR matrix.
  * @param b Right-hand side (length A->n).
  * @param x Initial guess / solution (length A->n).
@@ -108,8 +106,6 @@ VEC_API bool vm_cg(const vm_spmat *A, const vm_float_t *b, vm_float_t *x,
  * @param info Optional solver stats (can be NULL).
  *
  * @return true if converged, false otherwise.
- *
- * @see https://www.ctcms.nist.gov/~langer/oof2man/RegisteredClass-StabilizedBiConjugateGradient.html
  */
 VEC_API bool vm_bicgstab(const vm_spmat *A, const vm_float_t *b, vm_float_t *x,
     vm_float_t tol, int max_iter, vm_ksp_prec_t pre_cond, vm_ksp_info *info);
@@ -127,8 +123,6 @@ VEC_API bool vm_bicgstab(const vm_spmat *A, const vm_float_t *b, vm_float_t *x,
  * matrix. On IC0, ILU0, or AMG breakdown the solver falls back to
  * Jacobi for that call.
  *
- * Relative residual is `||r|| / max(||b||, ε)`.
- *
  * @param A CSR matrix.
  * @param b Right-hand side (length A->n).
  * @param x Initial guess / solution (length A->n).
@@ -145,9 +139,6 @@ VEC_API bool vm_gmres(const vm_spmat *A, const vm_float_t *b, vm_float_t *x,
 
 /**
  * @brief Initialize a CSC matrix to empty.
- *
- * Initialize a CSC matrix to empty.
- *
  * @param A CSC matrix (can be NULL).
  */
 VEC_API void vm_cscmat_init(vm_cscmat *A);

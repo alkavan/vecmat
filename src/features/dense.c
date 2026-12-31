@@ -7,7 +7,7 @@
 #include <vecmat.h>
 
 /**
- * Returns a pointer to the element at the specified row and column
+ * @brief Returns a pointer to the element at the specified row and column
  * in the matrix.
  *
  * The matrix is stored in column-major order.
@@ -15,6 +15,7 @@
  * @param m pointer to the matrix
  * @param r row index
  * @param c column index
+ *
  * @return pointer to the matrix element at (r, c)
  */
 static vm_float_t *mat_at(const vm_mat *m, const int r, const int c)
@@ -161,6 +162,7 @@ bool vm_tridiag_solve(const int n, const vm_float_t *sub, const vm_float_t *diag
  * @param ku Superdiagonals.
  * @param i Row.
  * @param j Column.
+ *
  * @return Offset into the packed band.
  */
 static int band_at(const int ldab, const int ku, const int i, const int j)

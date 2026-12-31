@@ -51,6 +51,7 @@ VEC_API void vm_project_residual(vm_float_t *r,
  * @param rho Cell-centered density, length `vm_grid_ncells(g)`, or NULL.
  * @param g Grid dimensions and spacing.
  * @param bc Boundary condition (`VM_BC_DIRICHLET` or `VM_BC_NEUMANN`).
+ *
  * @return false if a pointer is NULL, the grid is invalid, or a density is
  *         non-positive.
  */

@@ -23,7 +23,6 @@
 
 /**
  * @brief Right Cauchy–Green tensor \f$C = F^T F\f$.
- *
  * @param F Deformation gradient.
  * @return \f$C\f$. Identity if `F` is NULL.
  */
@@ -44,6 +43,7 @@ VEC_API matrix3 vm_strain_green_lagrange(const matrix3 *F);
  *
  * @param e Output strain. Untouched on failure.
  * @param F Deformation gradient.
+ *
  * @return false if `F` is NULL or \f$b\f$ is singular.
  */
 VEC_API bool vm_strain_almansi(matrix3 *e, const matrix3 *F);
@@ -57,6 +57,7 @@ VEC_API bool vm_strain_almansi(matrix3 *e, const matrix3 *F);
  *
  * @param log_e Output logarithmic strain.
  * @param U Right stretch (symmetric positive definite).
+ *
  * @return false if `U` is NULL or any stretch is non-positive.
  */
 VEC_API bool vm_strain_logarithmic(matrix3 *log_e, const matrix3 *U);
@@ -68,6 +69,7 @@ VEC_API bool vm_strain_logarithmic(matrix3 *log_e, const matrix3 *U);
  *
  * @param log_e Output logarithmic strain.
  * @param F Deformation gradient.
+ *
  * @return false on polar failure or non-positive stretches.
  */
 VEC_API bool vm_strain_logarithmic_from_grad(matrix3 *log_e, const matrix3 *F);
@@ -79,6 +81,7 @@ VEC_API bool vm_strain_logarithmic_from_grad(matrix3 *log_e, const matrix3 *F);
  *
  * @param q Output quaternion.
  * @param R Rotation matrix.
+ *
  * @return false if `R` is NULL or improper.
  */
 VEC_API bool vm_strain_rotation_to_quat(quaternion *q, const matrix3 *R);

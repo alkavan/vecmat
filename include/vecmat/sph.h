@@ -34,6 +34,7 @@ typedef enum {
  * @param h Smoothing length.
  * @param dim Dimension, 1, 2, or 3.
  * @param kernel `VM_SPH_CUBIC` or `VM_SPH_WENDLAND`.
+ *
  * @return Kernel value. Zero outside the support or on invalid input.
  */
 VEC_API vm_float_t vm_sph_w(vm_float_t r, vm_float_t h, int dim, int kernel);
@@ -45,6 +46,7 @@ VEC_API vm_float_t vm_sph_w(vm_float_t r, vm_float_t h, int dim, int kernel);
  * @param h Smoothing length.
  * @param dim Dimension, 1, 2, or 3.
  * @param kernel `VM_SPH_CUBIC` or `VM_SPH_WENDLAND`.
+ *
  * @return Radial derivative. Zero at \f$r = 0\f$.
  */
 VEC_API vm_float_t vm_sph_dw(vm_float_t r, vm_float_t h, int dim, int kernel);
@@ -65,6 +67,7 @@ VEC_API vm_float_t vm_sph_dw(vm_float_t r, vm_float_t h, int dim, int kernel);
  * @param h Smoothing length.
  * @param dim Dimension, 1, 2, or 3.
  * @param kernel Kernel selector.
+ *
  * @return Density. Zero on invalid input.
  */
 VEC_API vm_float_t vm_sph_density(const vm_float_t *x, const vm_float_t *y,
@@ -92,6 +95,7 @@ VEC_API vm_float_t vm_sph_density(const vm_float_t *x, const vm_float_t *y,
  * @param h Smoothing length.
  * @param dim Dimension, 1, 2, or 3.
  * @param kernel Kernel selector.
+ *
  * @return false if a required pointer is NULL or a density is non-positive.
  */
 VEC_API bool vm_sph_pressure_grad(vm_float_t *gx, vm_float_t *gy, vm_float_t *gz,
@@ -154,6 +158,7 @@ VEC_API bool vm_sph_viscosity(vm_float_t *ax, vm_float_t *ay, vm_float_t *az,
  * @param alpha Linear viscosity coefficient.
  * @param beta Quadratic viscosity coefficient.
  * @param eta Dimensionless floor on the separation; 0 is allowed.
+ *
  * @return The pair term. Zero in expansion or on invalid input.
  */
 VEC_API vm_float_t vm_sph_pi(vm_float_t r, vm_float_t v_dot_r,
@@ -272,6 +277,7 @@ VEC_API bool vm_sph_wall(vm_float_t *ax, vm_float_t *ay, vm_float_t *az,
  * @param r0 Cutoff radius. Must be positive.
  * @param strength Repulsion scale.
  * @param dim Dimension, 1, 2, or 3.
+ *
  * @return false on invalid input.
  */
 VEC_API bool vm_sph_boundary(vm_float_t *ax, vm_float_t *ay, vm_float_t *az,
@@ -300,7 +306,6 @@ typedef struct {
 
 /**
  * @brief Number of cells, `nx * ny * nz`.
- *
  * @return 0 if the grid is NULL, a dimension is non-positive, or the product
  *         does not fit in `int` with room for `ncells + 1`.
  */
@@ -319,6 +324,7 @@ VEC_API int vm_sph_ncells(const vm_sph_grid *g);
  * @param n Number of particles.
  * @param cell Cell size. Must be positive and finite.
  * @param dim Dimension, 1, 2, or 3.
+ *
  * @return false on invalid input, a non-finite cell, or an axis count that
  *         does not fit in `int`.
  */
@@ -335,6 +341,7 @@ VEC_API bool vm_sph_grid_fit(vm_sph_grid *g,
  * @param offsets Output; length `n + 1`.
  * @param counts Input counts; length `n`.
  * @param n Number of counts.
+ *
  * @return `offsets[n]`, or -1 on invalid input or if the sum does not fit in `int`.
  */
 VEC_API int vm_sph_prefix(int *offsets, const int *counts, int n);
@@ -357,6 +364,7 @@ VEC_API int vm_sph_prefix(int *offsets, const int *counts, int n);
  * @param n Number of particles.
  * @param g Grid.
  * @param dim Dimension, 1, 2, or 3.
+ *
  * @return false on invalid input.
  */
 VEC_API bool vm_sph_bin(int *cell_of, int *cell_offsets, int *cell_particles,
@@ -381,6 +389,7 @@ VEC_API bool vm_sph_bin(int *cell_of, int *cell_offsets, int *cell_particles,
  * @param cell_particles Particles per cell from `vm_sph_bin`.
  * @param support Kernel support, typically `2h`.
  * @param dim Dimension, 1, 2, or 3.
+ *
  * @return Total neighbor count, or -1 on invalid input or if the total does
  *         not fit in `int`.
  */
@@ -411,6 +420,7 @@ VEC_API int vm_sph_neighbor_count(int *nn,
  * @param cell_particles Particles per cell from `vm_sph_bin`.
  * @param support Kernel support, typically `2h`.
  * @param dim Dimension, 1, 2, or 3.
+ *
  * @return false on invalid input, or if `offsets` is not a non-negative
  *         exclusive prefix whose last entry bounds every write.
  */

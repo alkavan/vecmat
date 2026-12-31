@@ -89,6 +89,7 @@ static volatile int runtime_cached;
  * @param ebx EBX result.
  * @param ecx ECX result.
  * @param edx EDX result.
+ *
  * @return 1 on success.
  */
 static int cpuid(unsigned leaf, unsigned sub,
@@ -105,7 +106,6 @@ static int cpuid(unsigned leaf, unsigned sub,
 
 /**
  * @brief Reads an XCR register (MSVC).
- *
  * @param idx XCR index (`0` for XCR0).
  * @return Low 32 bits of the XCR value.
  */
@@ -123,6 +123,7 @@ static unsigned xgetbv(unsigned idx)
  * @param ebx EBX result.
  * @param ecx ECX result.
  * @param edx EDX result.
+ *
  * @return Non-zero on success.
  */
 static int cpuid(const unsigned leaf, const unsigned sub,
@@ -136,7 +137,6 @@ static int cpuid(const unsigned leaf, const unsigned sub,
 
 /**
  * @brief Reads an XCR register (GCC/Clang).
- *
  * @param idx XCR index (`0` for XCR0).
  * @return Low 32 bits of the XCR value.
  */
@@ -150,7 +150,6 @@ static unsigned xgetbv(unsigned idx)
 
 /**
  * @brief Probes AVX plus OSXSAVE / YMM state.
- *
  * @return Non-zero if AVX is usable.
  */
 static int cpu_probe_avx(void)
@@ -166,7 +165,6 @@ static int cpu_probe_avx(void)
 
 /**
  * @brief Probes AVX2 (requires usable AVX).
- *
  * @return Non-zero if AVX2 is usable.
  */
 static int cpu_probe_avx2(void)
@@ -181,7 +179,6 @@ static int cpu_probe_avx2(void)
 
 /**
  * @brief Probes FMA3 (requires usable AVX / YMM state).
- *
  * @return Non-zero if FMA3 is usable.
  */
 static int cpu_probe_fma(void)
@@ -196,7 +193,6 @@ static int cpu_probe_fma(void)
 
 /**
  * @brief Probes AVX-512F plus required XCR0 state.
- *
  * @return Non-zero if AVX-512F is usable.
  */
 static int cpu_probe_avx512f(void)
@@ -216,7 +212,6 @@ static int cpu_probe_avx512f(void)
 
 /**
  * @brief Probes F16C (requires usable AVX / YMM state).
- *
  * @return Non-zero if F16C is usable.
  */
 static int cpu_probe_f16c(void)
@@ -231,7 +226,6 @@ static int cpu_probe_f16c(void)
 
 /**
  * @brief Probes AVX-512BW (requires usable AVX-512F state).
- *
  * @return Non-zero if AVX-512BW is usable.
  */
 static int cpu_probe_avx512bw(void)
@@ -246,7 +240,6 @@ static int cpu_probe_avx512bw(void)
 
 /**
  * @brief Probes AVX-512VL (requires usable AVX-512F state).
- *
  * @return Non-zero if AVX-512VL is usable.
  */
 static int cpu_probe_avx512vl(void)
@@ -261,7 +254,6 @@ static int cpu_probe_avx512vl(void)
 
 /**
  * @brief Probes AVX-512 BF16 (requires usable AVX-512F state).
- *
  * @return Non-zero if AVX-512 BF16 is usable.
  */
 static int cpu_probe_avx512bf16(void)
@@ -276,7 +268,6 @@ static int cpu_probe_avx512bf16(void)
 
 /**
  * @brief Probes AVX-512 FP16 (requires usable AVX-512F state).
- *
  * @return Non-zero if AVX-512 FP16 is usable.
  */
 static int cpu_probe_avx512fp16(void)
@@ -291,7 +282,6 @@ static int cpu_probe_avx512fp16(void)
 
 /**
  * @brief Probes AVX-512 VPOPCNTDQ (requires usable AVX-512F state).
- *
  * @return Non-zero if AVX-512 VPOPCNTDQ is usable.
  */
 static int cpu_probe_avx512vpopcntdq(void)
@@ -351,7 +341,6 @@ static int cpu_probe_neon(void)
 
 /**
  * @brief Probes SVE via Linux AT_HWCAP.
- *
  * @return Non-zero if SVE is usable.
  */
 static int cpu_probe_sve(void)
@@ -385,7 +374,6 @@ static int cpu_probe_sve(void)
 
 /**
  * @brief Probes SVE2 via Linux AT_HWCAP2.
- *
  * @return Non-zero if SVE2 is usable.
  */
 static int cpu_probe_sve2(void)
@@ -401,7 +389,6 @@ static int cpu_probe_sve2(void)
 
 /**
  * @brief Probes AArch64 vector FP16 (HWCAP_ASIMDHP).
- *
  * @return Non-zero if Advanced SIMD half-precision is usable.
  */
 static int cpu_probe_arm_fp16(void)
@@ -415,7 +402,6 @@ static int cpu_probe_arm_fp16(void)
 
 /**
  * @brief Probes AArch64 BF16 (HWCAP2_BF16).
- *
  * @return Non-zero if BF16 is usable.
  */
 static int cpu_probe_arm_bf16(void)
@@ -429,7 +415,6 @@ static int cpu_probe_arm_bf16(void)
 
 /**
  * @brief Probes AArch64 I8MM (HWCAP2_I8MM).
- *
  * @return Non-zero if integer 8-bit matrix multiply is usable.
  */
 static int cpu_probe_i8mm(void)
@@ -443,7 +428,6 @@ static int cpu_probe_i8mm(void)
 
 /**
  * @brief ISA bits compiled into this binary.
- *
  * @return Feature mask of enabled backends.
  */
 vm_cpu_features_t vm_cpu_compiled_features(void)
@@ -476,7 +460,6 @@ vm_cpu_features_t vm_cpu_compiled_features(void)
 
 /**
  * @brief ISA bits detected on this CPU (cached).
- *
  * @return Feature mask of usable backends.
  */
 vm_cpu_features_t vm_cpu_runtime_features(void)
@@ -551,7 +534,6 @@ vm_cpu_features_t vm_cpu_runtime_features(void)
 
 /**
  * @brief x86 extension bits detected on this CPU (cached).
- *
  * @return Extension mask of probed x86 extras.
  */
 vm_cpu_x86_ext_t vm_cpu_runtime_x86_ext(void)
@@ -580,7 +562,6 @@ static const struct {
 
 /**
  * @brief Highest-priority ISA that is both compiled and present.
- *
  * @return Single selected feature bit (or scalar).
  */
 vm_cpu_features_t vm_cpu_selected_features(void)
@@ -613,7 +594,6 @@ vm_cpu_features_t vm_cpu_selected_features(void)
 
 /**
  * @brief Short name of the highest bit set in `features`.
- *
  * @param features Feature mask.
  * @return Stable string such as `avx2` or `scalar`.
  */

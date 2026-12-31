@@ -30,6 +30,7 @@
  * @param D Output coefficient; length `n`.
  * @param kappa Rosseland opacity; length `n`.
  * @param n Number of cells.
+ *
  * @return false if a pointer is NULL or any opacity is non-positive.
  */
 VEC_API bool vm_raddiff_d(vm_float_t *D, const vm_float_t *kappa, int n);
@@ -51,6 +52,7 @@ VEC_API vm_float_t vm_raddiff_limiter(vm_float_t R);
  * @param grad_e Magnitude of the energy gradient.
  * @param kappa Rosseland opacity.
  * @param E Energy density.
+ *
  * @return R, or 0 if the denominator is non-positive.
  */
 VEC_API vm_float_t vm_raddiff_ratio(vm_float_t grad_e, vm_float_t kappa,
@@ -64,6 +66,7 @@ VEC_API vm_float_t vm_raddiff_ratio(vm_float_t grad_e, vm_float_t kappa,
  * @param E Energy density; length `n`.
  * @param aT4 Radiation constant times \f$T^4\f$; length `n`.
  * @param n Number of cells.
+ *
  * @return false if a pointer is NULL.
  */
 VEC_API bool vm_raddiff_residual(vm_float_t *r,
@@ -85,6 +88,7 @@ VEC_API bool vm_raddiff_residual(vm_float_t *r,
  *          or NULL.
  * @param g Grid dimensions and spacing.
  * @param bc Boundary condition (`VM_BC_DIRICHLET` or `VM_BC_NEUMANN`).
+ *
  * @return false if a pointer is NULL, the grid is invalid, or a coefficient
  *         is non-positive.
  */

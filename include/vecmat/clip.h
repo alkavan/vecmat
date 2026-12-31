@@ -26,6 +26,7 @@
  * @param top Top clipping plane.
  * @param near Near plane distance.
  * @param far Far plane distance.
+ *
  * @return The orthographic matrix4.
  */
 VEC_API matrix4 mat4_ortho(vm_float_t left, vm_float_t right, vm_float_t bottom, vm_float_t top, vm_float_t near, vm_float_t far);
@@ -38,6 +39,7 @@ VEC_API matrix4 mat4_ortho(vm_float_t left, vm_float_t right, vm_float_t bottom,
  * @param position Eye position.
  * @param target Target position.
  * @param up Up vector.
+ *
  * @return The view matrix4.
  */
 VEC_API matrix4 mat4_look_at(vector3 position, vector3 target, vector3 up);
@@ -51,6 +53,7 @@ VEC_API matrix4 mat4_look_at(vector3 position, vector3 target, vector3 up);
  * @param aspect Aspect ratio (width/height).
  * @param near Near plane distance.
  * @param far Far plane distance.
+ *
  * @return The perspective matrix4.
  */
 VEC_API matrix4 mat4_perspective(vm_float_t fov, vm_float_t aspect, vm_float_t near, vm_float_t far);
@@ -79,6 +82,7 @@ VEC_API matrix4 mat4_perspective_fov(vm_float_t fov, vm_float_t w, vm_float_t h,
  * @param fov_y Vertical field of view (radians).
  * @param aspect Aspect ratio.
  * @param n Near plane distance.
+ *
  * @return The perspective matrix4.
  */
 VEC_API matrix4 mat4_perspective_infinite(vm_float_t fov_y, vm_float_t aspect, vm_float_t n);
@@ -92,6 +96,7 @@ VEC_API matrix4 mat4_perspective_infinite(vm_float_t fov_y, vm_float_t aspect, v
  * @param aspect Aspect ratio (width / height).
  * @param n Near plane distance.
  * @param clip Clip-space convention.
+ *
  * @return Perspective matrix4.
  */
 VEC_API matrix4 mat4_perspective_infinite_clip(vm_float_t fov_y, vm_float_t aspect, vm_float_t n, vm_clip_t clip);
@@ -104,6 +109,7 @@ VEC_API matrix4 mat4_perspective_infinite_clip(vm_float_t fov_y, vm_float_t aspe
  * @param fov_y Vertical field of view in radians.
  * @param aspect Aspect ratio (width / height).
  * @param n Near plane distance.
+ *
  * @return Perspective matrix4.
  */
 VEC_API matrix4 mat4_infinite_reverse_z(vm_float_t fov_y, vm_float_t aspect, vm_float_t n);
@@ -117,6 +123,7 @@ VEC_API matrix4 mat4_infinite_reverse_z(vm_float_t fov_y, vm_float_t aspect, vm_
  * @param aspect Aspect ratio (width / height).
  * @param n Near plane distance.
  * @param clip Clip-space convention.
+ *
  * @return Perspective matrix4.
  */
 VEC_API matrix4 mat4_infinite_reverse_z_clip(vm_float_t fov_y, vm_float_t aspect, vm_float_t n, vm_clip_t clip);
@@ -128,6 +135,7 @@ VEC_API matrix4 mat4_infinite_reverse_z_clip(vm_float_t fov_y, vm_float_t aspect
  * @param aspect Aspect ratio (width / height).
  * @param near Distance to the near clipping plane.
  * @param far Distance to the far clipping plane.
+ *
  * @return The perspective projection matrix.
  */
 VEC_API matrix4 mat4_perspective_deg(vm_float_t fov_deg, vm_float_t aspect, vm_float_t near, vm_float_t far);
@@ -165,6 +173,7 @@ VEC_API matrix4 mat4_perspective_infinite_deg(vm_float_t fov_y_deg, vm_float_t a
  * @param aspect Aspect ratio (width / height).
  * @param n Near plane distance.
  * @param clip Clip-space convention.
+ *
  * @return Perspective matrix4.
  */
 VEC_API matrix4 mat4_perspective_infinite_clip_deg(vm_float_t fov_y_deg, vm_float_t aspect, vm_float_t n, vm_clip_t clip);
@@ -177,6 +186,7 @@ VEC_API matrix4 mat4_perspective_infinite_clip_deg(vm_float_t fov_y_deg, vm_floa
  * @param fov_y_deg Vertical field of view in degrees.
  * @param aspect Aspect ratio (width / height).
  * @param n Near plane distance.
+ *
  * @return Perspective matrix4.
  */
 VEC_API matrix4 mat4_infinite_reverse_z_deg(vm_float_t fov_y_deg, vm_float_t aspect, vm_float_t n);
@@ -190,6 +200,7 @@ VEC_API matrix4 mat4_infinite_reverse_z_deg(vm_float_t fov_y_deg, vm_float_t asp
  * @param aspect Aspect ratio (width / height).
  * @param n Near plane distance.
  * @param clip Clip-space convention.
+ *
  * @return Perspective matrix4.
  */
 VEC_API matrix4 mat4_infinite_reverse_z_clip_deg(vm_float_t fov_y_deg, vm_float_t aspect, vm_float_t n, vm_clip_t clip);
@@ -204,6 +215,7 @@ VEC_API matrix4 mat4_infinite_reverse_z_clip_deg(vm_float_t fov_y_deg, vm_float_
  * @param near Distance to the near clipping plane.
  * @param far Distance to the far clipping plane.
  * @param clip Clip space convention.
+ *
  * @return The perspective matrix4.
  */
 VEC_API matrix4 mat4_perspective_clip(vm_float_t fov_y, vm_float_t aspect, vm_float_t near, vm_float_t far, vm_clip_t clip);
@@ -218,6 +230,7 @@ VEC_API matrix4 mat4_perspective_clip(vm_float_t fov_y, vm_float_t aspect, vm_fl
  * @param near Near plane distance.
  * @param far Far plane distance.
  * @param clip Clip-space convention.
+ *
  * @return Perspective matrix4.
  */
 VEC_API matrix4 mat4_perspective_clip_deg(vm_float_t fov_y_deg, vm_float_t aspect, vm_float_t near, vm_float_t far, vm_clip_t clip);
@@ -231,6 +244,7 @@ VEC_API matrix4 mat4_perspective_clip_deg(vm_float_t fov_y_deg, vm_float_t aspec
  * @param aspect Aspect ratio (width / height).
  * @param near Near plane distance.
  * @param far Far plane distance.
+ *
  * @return Perspective matrix4.
  */
 VEC_API matrix4 mat4_perspective_rh_no(vm_float_t fov_y, vm_float_t aspect, vm_float_t near, vm_float_t far);
@@ -244,6 +258,7 @@ VEC_API matrix4 mat4_perspective_rh_no(vm_float_t fov_y, vm_float_t aspect, vm_f
  * @param aspect Aspect ratio (width / height).
  * @param near Near plane distance.
  * @param far Far plane distance.
+ *
  * @return Perspective matrix4.
  */
 VEC_API matrix4 mat4_perspective_rh_zo(vm_float_t fov_y, vm_float_t aspect, vm_float_t near, vm_float_t far);
@@ -257,6 +272,7 @@ VEC_API matrix4 mat4_perspective_rh_zo(vm_float_t fov_y, vm_float_t aspect, vm_f
  * @param aspect Aspect ratio (width / height).
  * @param near Near plane distance.
  * @param far Far plane distance.
+ *
  * @return Perspective matrix4.
  */
 VEC_API matrix4 mat4_perspective_lh_zo(vm_float_t fov_y, vm_float_t aspect, vm_float_t near, vm_float_t far);
@@ -270,6 +286,7 @@ VEC_API matrix4 mat4_perspective_lh_zo(vm_float_t fov_y, vm_float_t aspect, vm_f
  * @param aspect Aspect ratio (width / height).
  * @param near Near plane distance.
  * @param far Far plane distance.
+ *
  * @return Perspective matrix4.
  */
 VEC_API matrix4 mat4_perspective_lh_no(vm_float_t fov_y, vm_float_t aspect, vm_float_t near, vm_float_t far);
@@ -283,6 +300,7 @@ VEC_API matrix4 mat4_perspective_lh_no(vm_float_t fov_y, vm_float_t aspect, vm_f
  * @param aspect Aspect ratio (width / height).
  * @param near Near plane distance.
  * @param far Far plane distance.
+ *
  * @return Perspective matrix4.
  */
 VEC_API matrix4 mat4_perspective_rh_no_deg(vm_float_t fov_y_deg, vm_float_t aspect, vm_float_t near, vm_float_t far);
@@ -296,6 +314,7 @@ VEC_API matrix4 mat4_perspective_rh_no_deg(vm_float_t fov_y_deg, vm_float_t aspe
  * @param aspect Aspect ratio (width / height).
  * @param near Near plane distance.
  * @param far Far plane distance.
+ *
  * @return Perspective matrix4.
  */
 VEC_API matrix4 mat4_perspective_rh_zo_deg(vm_float_t fov_y_deg, vm_float_t aspect, vm_float_t near, vm_float_t far);
@@ -309,6 +328,7 @@ VEC_API matrix4 mat4_perspective_rh_zo_deg(vm_float_t fov_y_deg, vm_float_t aspe
  * @param aspect Aspect ratio (width / height).
  * @param near Near plane distance.
  * @param far Far plane distance.
+ *
  * @return Perspective matrix4.
  */
 VEC_API matrix4 mat4_perspective_lh_zo_deg(vm_float_t fov_y_deg, vm_float_t aspect, vm_float_t near, vm_float_t far);
@@ -322,6 +342,7 @@ VEC_API matrix4 mat4_perspective_lh_zo_deg(vm_float_t fov_y_deg, vm_float_t aspe
  * @param aspect Aspect ratio (width / height).
  * @param near Near plane distance.
  * @param far Far plane distance.
+ *
  * @return Perspective matrix4.
  */
 VEC_API matrix4 mat4_perspective_lh_no_deg(vm_float_t fov_y_deg, vm_float_t aspect, vm_float_t near, vm_float_t far);
@@ -338,6 +359,7 @@ VEC_API matrix4 mat4_perspective_lh_no_deg(vm_float_t fov_y_deg, vm_float_t aspe
  * @param near Near plane.
  * @param far Far plane.
  * @param clip Clip-space convention.
+ *
  * @return Orthographic matrix4.
  */
 VEC_API matrix4 mat4_ortho_clip(vm_float_t left, vm_float_t right, vm_float_t bottom, vm_float_t top, vm_float_t near, vm_float_t far, vm_clip_t clip);
@@ -353,6 +375,7 @@ VEC_API matrix4 mat4_ortho_clip(vm_float_t left, vm_float_t right, vm_float_t bo
  * @param top Top plane.
  * @param near Near plane.
  * @param far Far plane.
+ *
  * @return Orthographic matrix4.
  */
 VEC_API matrix4 mat4_ortho_rh_no(vm_float_t left, vm_float_t right, vm_float_t bottom, vm_float_t top, vm_float_t near, vm_float_t far);
@@ -368,6 +391,7 @@ VEC_API matrix4 mat4_ortho_rh_no(vm_float_t left, vm_float_t right, vm_float_t b
  * @param top Top plane.
  * @param near Near plane.
  * @param far Far plane.
+ *
  * @return Orthographic matrix4.
  */
 VEC_API matrix4 mat4_ortho_rh_zo(vm_float_t left, vm_float_t right, vm_float_t bottom, vm_float_t top, vm_float_t near, vm_float_t far);
@@ -383,6 +407,7 @@ VEC_API matrix4 mat4_ortho_rh_zo(vm_float_t left, vm_float_t right, vm_float_t b
  * @param top Top plane.
  * @param near Near plane.
  * @param far Far plane.
+ *
  * @return Orthographic matrix4.
  */
 VEC_API matrix4 mat4_ortho_lh_zo(vm_float_t left, vm_float_t right, vm_float_t bottom, vm_float_t top, vm_float_t near, vm_float_t far);
@@ -398,6 +423,7 @@ VEC_API matrix4 mat4_ortho_lh_zo(vm_float_t left, vm_float_t right, vm_float_t b
  * @param top Top plane.
  * @param near Near plane.
  * @param far Far plane.
+ *
  * @return Orthographic matrix4.
  */
 VEC_API matrix4 mat4_ortho_lh_no(vm_float_t left, vm_float_t right, vm_float_t bottom, vm_float_t top, vm_float_t near, vm_float_t far);
@@ -411,6 +437,7 @@ VEC_API matrix4 mat4_ortho_lh_no(vm_float_t left, vm_float_t right, vm_float_t b
  * @param target Point the camera looks at.
  * @param up World up direction.
  * @param clip Clip-space convention.
+ *
  * @return View matrix4.
  */
 VEC_API matrix4 mat4_look_at_clip(vector3 position, vector3 target, vector3 up, vm_clip_t clip);
@@ -423,6 +450,7 @@ VEC_API matrix4 mat4_look_at_clip(vector3 position, vector3 target, vector3 up, 
  * @param position Eye position.
  * @param target Point the camera looks at.
  * @param up World up direction.
+ *
  * @return View matrix4.
  */
 VEC_API matrix4 mat4_look_at_rh(vector3 position, vector3 target, vector3 up);
@@ -435,6 +463,7 @@ VEC_API matrix4 mat4_look_at_rh(vector3 position, vector3 target, vector3 up);
  * @param position Eye position.
  * @param target Point the camera looks at.
  * @param up World up direction.
+ *
  * @return View matrix4.
  */
 VEC_API matrix4 mat4_look_at_lh(vector3 position, vector3 target, vector3 up);
@@ -447,6 +476,7 @@ VEC_API matrix4 mat4_look_at_lh(vector3 position, vector3 target, vector3 up);
  * @param position Eye position.
  * @param direction Look direction.
  * @param up World up direction.
+ *
  * @return View matrix4.
  */
 VEC_API matrix4 mat4_look_from_dir(vector3 position, vector3 direction, vector3 up);
@@ -460,6 +490,7 @@ VEC_API matrix4 mat4_look_from_dir(vector3 position, vector3 direction, vector3 
  * @param direction Look direction.
  * @param up World up direction.
  * @param clip Clip-space convention.
+ *
  * @return View matrix4.
  */
 VEC_API matrix4 mat4_look_from_dir_clip(vector3 position, vector3 direction, vector3 up, vm_clip_t clip);
@@ -472,6 +503,7 @@ VEC_API matrix4 mat4_look_from_dir_clip(vector3 position, vector3 direction, vec
  * @param position Eye position.
  * @param direction Look direction.
  * @param up World up direction.
+ *
  * @return View matrix4.
  */
 VEC_API matrix4 mat4_look_from_dir_rh(vector3 position, vector3 direction, vector3 up);
@@ -484,6 +516,7 @@ VEC_API matrix4 mat4_look_from_dir_rh(vector3 position, vector3 direction, vecto
  * @param position Eye position.
  * @param direction Look direction.
  * @param up World up direction.
+ *
  * @return View matrix4.
  */
 VEC_API matrix4 mat4_look_from_dir_lh(vector3 position, vector3 direction, vector3 up);
@@ -497,6 +530,7 @@ VEC_API matrix4 mat4_look_from_dir_lh(vector3 position, vector3 direction, vecto
  * @param y Viewport origin Y.
  * @param width Viewport width.
  * @param height Viewport height.
+ *
  * @return Viewport matrix4.
  */
 VEC_API matrix4 mat4_viewport(vm_float_t x, vm_float_t y, vm_float_t width, vm_float_t height);
@@ -512,6 +546,7 @@ VEC_API matrix4 mat4_viewport(vm_float_t x, vm_float_t y, vm_float_t width, vm_f
  * @param height Viewport height.
  * @param n Near depth mapped from clip z.
  * @param f Far depth mapped from clip z.
+ *
  * @return Viewport matrix4.
  */
 VEC_API matrix4 mat4_viewport_depth(vm_float_t x, vm_float_t y, vm_float_t width, vm_float_t height, vm_float_t n, vm_float_t f);
@@ -539,6 +574,7 @@ VEC_API vector3 vec3_world_to_window(vector3 world, matrix4 model, matrix4 proje
  * @param model The model matrix.
  * @param projection The projection matrix.
  * @param viewport The viewport (x, y, width, height).
+ *
  * @return The unprojected world space vector3.
  */
 VEC_API vector3 vec3_window_to_world(vector3 window, matrix4 model, matrix4 projection, vector4 viewport);
@@ -554,6 +590,7 @@ VEC_API vector3 vec3_window_to_world(vector3 window, matrix4 model, matrix4 proj
  * @param projection Projection matrix.
  * @param viewport Viewport rectangle (x, y, width, height).
  * @param clip Clip-space convention to use.
+ *
  * @return The projected window-space coordinates.
  */
 VEC_API vector3 vec3_world_to_window_clip(vector3 world, matrix4 model, matrix4 projection, vector4 viewport, vm_clip_t clip);
@@ -569,6 +606,7 @@ VEC_API vector3 vec3_world_to_window_clip(vector3 world, matrix4 model, matrix4 
  * @param projection The projection matrix.
  * @param viewport The viewport (x, y, width, height).
  * @param clip The clip space convention.
+ *
  * @return The unprojected vector3.
  */
 VEC_API vector3 vec3_window_to_world_clip(vector3 window, matrix4 model, matrix4 projection, vector4 viewport, vm_clip_t clip);
@@ -632,6 +670,7 @@ VEC_API void mat4_look_from_dir_clip_ptr(matrix4 *res, const vector3 *position, 
  * @brief Viewport matrix from origin `(x, y)` and size `(width, height)`.
  *
  * Maps NDC to window coordinates with depth in `[0, 1]`.
+ *
  * @see mat4_viewport_depth_ptr
  *
  * @param res    Output 4×4 matrix.
@@ -989,6 +1028,7 @@ enum {
  * @param clip_from_world Clip-from-world matrix.
  * @param clip Clip convention the matrix was built with.
  * @param normalize Unit-length plane normals when the normal is nonzero.
+ *
  * @return The six planes.
  */
 VEC_API vm_frustum mat4_frustum_planes(matrix4 clip_from_world, vm_clip_t clip, bool normalize);

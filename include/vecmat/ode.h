@@ -144,6 +144,7 @@ VEC_API bool vm_ab2(vm_ode_fn f, vm_float_t *y, vm_float_t *fprev, vm_float_t *w
  * @param cfl   CFL number (typically in `(0, 1]`).
  * @param dx    Characteristic cell size.
  * @param speed Characteristic speed (e.g. `|u|`).
+ *
  * @return Stable timestep estimate.
  */
 VEC_API vm_float_t vm_cfl_dt(vm_float_t cfl, vm_float_t dx, vm_float_t speed);
@@ -153,6 +154,7 @@ VEC_API vm_float_t vm_cfl_dt(vm_float_t cfl, vm_float_t dx, vm_float_t speed);
  *
  * @param a SPD coefficient matrix.
  * @param L Lower-triangular Cholesky factor (out); upper triangle set to 0.
+ *
  * @return `true` on success, `false` if `L` is NULL or `a` is not SPD.
  */
 VEC_API bool mat3_chol(matrix3 a, matrix3 *L);
@@ -163,6 +165,7 @@ VEC_API bool mat3_chol(matrix3 a, matrix3 *L);
  * @param a SPD coefficient matrix.
  * @param b Right-hand side vector.
  * @param x Solution vector (out).
+ *
  * @return `true` on success, `false` if `x` is NULL or factorization fails.
  */
 VEC_API bool mat3_spd_solve(matrix3 a, vector3 b, vector3 *x);
@@ -172,6 +175,7 @@ VEC_API bool mat3_spd_solve(matrix3 a, vector3 b, vector3 *x);
  *
  * @param ib  Body-frame inertia tensor.
  * @param q   Orientation quaternion.
+ *
  * @return World-frame inertia tensor.
  */
 VEC_API matrix3 vm_inertia_world(matrix3 ib, quaternion q);
@@ -181,6 +185,7 @@ VEC_API matrix3 vm_inertia_world(matrix3 ib, quaternion q);
  *
  * @param I Inertia tensor (same frame as `L`).
  * @param L Angular momentum.
+ *
  * @return Angular velocity, or the zero vector if the solve fails.
  */
 VEC_API vector3 vm_omega_from_angmom(matrix3 I, vector3 L);
@@ -256,7 +261,6 @@ VEC_API vm_grid3 vm_grid3_make(int nx, int ny, int nz, vm_float_t dx, vm_float_t
 
 /**
  * @brief Returns the total number of cells in the grid.
- *
  * @param g 3D grid descriptor.
  * @return Total cell count (`nx * ny * nz`), or `0` if `nx` or `ny` is
  *         non-positive or the product does not fit in `int`.
@@ -285,6 +289,7 @@ VEC_API int vm_grid_cell(vm_grid3 g, int i, int j, int k);
  * @param A  Output sparse matrix; size `vm_grid_ncells(g)`.
  * @param g  Grid dimensions and spacing.
  * @param bc Boundary condition (`VM_BC_DIRICHLET` or `VM_BC_NEUMANN`).
+ *
  * @return `true` on success, `false` on invalid input, allocation failure, or
  *         a triplet capacity that does not fit in `int`.
  */
@@ -301,6 +306,7 @@ VEC_API bool vm_grid_laplacian(vm_spmat *A, vm_grid3 g, vm_bc_t bc);
  * @param m Mass; length `n`.
  * @param n Number of nodes.
  * @param dim Components per node, 1, 2, or 3.
+ *
  * @return false if a pointer is NULL or any mass is non-positive.
  */
 VEC_API bool vm_lumped_accel(vm_float_t *a, const vm_float_t *f,
@@ -319,6 +325,7 @@ VEC_API bool vm_lumped_accel(vm_float_t *a, const vm_float_t *f,
  * @param dim Components per node, 1, 2, or 3.
  * @param alpha Mass-proportional damping coefficient.
  * @param beta Stiffness-proportional damping coefficient.
+ *
  * @return false if a required pointer is NULL.
  */
 VEC_API bool vm_rayleigh(vm_float_t *f, const vm_float_t *m, const vm_float_t *v,

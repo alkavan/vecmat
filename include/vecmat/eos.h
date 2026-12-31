@@ -71,7 +71,6 @@ typedef struct {
 
 /**
  * @brief Ideal-gas pressure and sound speed.
- *
  * @return false if density is non-positive, gamma is not > 1, or \f$c^2 < 0\f$.
  */
 VEC_API bool vm_eos_ideal(vm_eos_state *out, const vm_ideal_gas *eos,
@@ -79,7 +78,6 @@ VEC_API bool vm_eos_ideal(vm_eos_state *out, const vm_ideal_gas *eos,
 
 /**
  * @brief Stiffened-gas pressure and sound speed.
- *
  * @return false if density is non-positive, gamma is not > 1, or \f$c^2 < 0\f$.
  */
 VEC_API bool vm_eos_stiffened(vm_eos_state *out, const vm_stiff_gas *eos,
@@ -87,7 +85,6 @@ VEC_API bool vm_eos_stiffened(vm_eos_state *out, const vm_stiff_gas *eos,
 
 /**
  * @brief Mie–Grüneisen pressure and sound speed on a linear Hugoniot.
- *
  * @return false if density or reference density is non-positive, or \f$c^2 < 0\f$.
  */
 VEC_API bool vm_eos_mie(vm_eos_state *out, const vm_mie *eos,
@@ -95,7 +92,6 @@ VEC_API bool vm_eos_mie(vm_eos_state *out, const vm_mie *eos,
 
 /**
  * @brief Jones–Wilkins–Lee pressure and sound speed.
- *
  * @return false if density or reference density is non-positive, or \f$c^2 < 0\f$.
  */
 VEC_API bool vm_eos_jwl(vm_eos_state *out, const vm_jwl *eos,
@@ -103,7 +99,6 @@ VEC_API bool vm_eos_jwl(vm_eos_state *out, const vm_jwl *eos,
 
 /**
  * @brief Batched ideal gas.
- *
  * @return false if `n` is non-positive, gamma is not > 1, or any item fails.
  */
 VEC_API bool vm_eos_ideal_n(vm_float_t *p, vm_float_t *c,
@@ -114,7 +109,6 @@ VEC_API bool vm_eos_ideal_n(vm_float_t *p, vm_float_t *c,
 
 /**
  * @brief Batched stiffened gas.
- *
  * @return false if `n` is non-positive, gamma is not > 1, or any item fails.
  */
 VEC_API bool vm_eos_stiffened_n(vm_float_t *p, vm_float_t *c,
@@ -125,7 +119,6 @@ VEC_API bool vm_eos_stiffened_n(vm_float_t *p, vm_float_t *c,
 
 /**
  * @brief Batched Mie–Grüneisen. Scalar; the per-item branch stays.
- *
  * @return false if `n` is non-positive or any item fails.
  */
 VEC_API bool vm_eos_mie_n(vm_float_t *p, vm_float_t *c,
@@ -136,7 +129,6 @@ VEC_API bool vm_eos_mie_n(vm_float_t *p, vm_float_t *c,
 
 /**
  * @brief Batched Jones–Wilkins–Lee. Scalar.
- *
  * @return false if `n` is non-positive or any item fails.
  */
 VEC_API bool vm_eos_jwl_n(vm_float_t *p, vm_float_t *c,

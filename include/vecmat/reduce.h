@@ -29,6 +29,7 @@
  *
  * @param x Input; length `n`. Ignored when `n <= 0`.
  * @param n Element count.
+ *
  * @return Compensated sum, or `+0` when `n <= 0`.
  */
 VEC_API vm_float_t vm_sum_compensated(const vm_float_t *x, int n);
@@ -61,6 +62,7 @@ VEC_API vm_float_t vm_dot(const vm_float_t *a, const vm_float_t *b, int n);
  * @param a Left input; length `n`. Ignored when `n <= 0`.
  * @param b Right input; length `n`. May exactly alias `a`.
  * @param n Element count.
+ *
  * @return Compensated dot, or `+0` when `n <= 0`.
  */
 VEC_API vm_float_t vm_dot_compensated(const vm_float_t *a, const vm_float_t *b, int n);
@@ -73,6 +75,7 @@ VEC_API vm_float_t vm_dot_compensated(const vm_float_t *a, const vm_float_t *b, 
  *
  * @param x Input; length `n`. Ignored when `n <= 0`.
  * @param n Element count.
+ *
  * @return Compensated f64 sum, or `+0` when `n <= 0`.
  */
 VEC_API vm_float64_t vm_sum_f32f64(const vm_float32_t *x, int n);
@@ -87,6 +90,7 @@ VEC_API vm_float64_t vm_sum_f32f64(const vm_float32_t *x, int n);
  * @param a Left input; length `n`. Ignored when `n <= 0`.
  * @param b Right input; length `n`. May exactly alias `a`.
  * @param n Element count.
+ *
  * @return Compensated f64 dot, or `+0` when `n <= 0`.
  */
 VEC_API vm_float64_t vm_dot_f32f64(const vm_float32_t *a, const vm_float32_t *b, int n);
@@ -103,6 +107,7 @@ VEC_API vm_float64_t vm_dot_f32f64(const vm_float32_t *a, const vm_float32_t *b,
  * @param max_value Output maximum. Unchanged on failure.
  * @param x         Input; length `n`.
  * @param n         Element count.
+ *
  * @return true when at least one non-NaN value was seen.
  */
 VEC_API bool vm_array_minmax(vm_float_t *min_value, vm_float_t *max_value,

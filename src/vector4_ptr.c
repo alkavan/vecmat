@@ -21,7 +21,7 @@ VECMAT_SCALAR_API void vec4_add_ptr_scalar(vector4 *res, const vector4 *a, const
 }
 
 /**
- * Performs component-wise subtraction of two `vector4`.
+ * @brief Performs component-wise subtraction of two `vector4`.
  *
  * @param res Pointer to result `vector4`.
  * @param a Pointer to first `vector4`.
@@ -71,7 +71,7 @@ VECMAT_SCALAR_API void vec4_div_scalar_ptr_scalar(vector4 *res, const vector4 *v
     res->w = v->w / s;
 }
 
-/**_avx2
+/**
  * @brief Performs component-wise multiplication of two `vector4`.
  *
  * @param res Pointer to result `vector4`.
@@ -101,7 +101,7 @@ VECMAT_SCALAR_API void vec4_neg_ptr_scalar(vector4 *res, const vector4 *v)
 }
 
 /**
- * Performs component-wise absolute value on a `vector4`.
+ * @brief Performs component-wise absolute value on a `vector4`.
  *
  * @param res Pointer to result `vector4`.
  * @param v Pointer to input `vector4`.

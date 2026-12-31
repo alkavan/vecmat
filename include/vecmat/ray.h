@@ -30,6 +30,7 @@
  *
  * @param kappa Opacity.
  * @param s Segment length.
+ *
  * @return Optical depth. Negative inputs return 0.
  */
 VEC_API vm_float_t vm_ray_tau(vm_float_t kappa, vm_float_t s);
@@ -40,6 +41,7 @@ VEC_API vm_float_t vm_ray_tau(vm_float_t kappa, vm_float_t s);
  * @param kappa Opacity of each piece; length `n`.
  * @param s Length of each piece; length `n`.
  * @param n Number of pieces.
+ *
  * @return Sum of the piece optical depths.
  */
 VEC_API vm_float_t vm_ray_tau_sum(const vm_float_t *kappa,
@@ -47,7 +49,6 @@ VEC_API vm_float_t vm_ray_tau_sum(const vm_float_t *kappa,
 
 /**
  * @brief Beer transmission \f$e^{-\tau}\f$.
- *
  * @param tau Optical depth.
  * @return Transmission. `tau <= 0` returns 1. `tau` above
  *         `VM_RAY_TAU_CUTOFF` returns 0.
@@ -59,6 +60,7 @@ VEC_API vm_float_t vm_ray_transmit(vm_float_t tau);
  *
  * @param tau Optical depth.
  * @param B Source radiance.
+ *
  * @return Emission. A long segment approaches `B`.
  */
 VEC_API vm_float_t vm_ray_emit(vm_float_t tau, vm_float_t B);

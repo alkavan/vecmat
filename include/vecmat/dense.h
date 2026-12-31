@@ -23,6 +23,7 @@
  *
  * @param rows number of rows in the matrix
  * @param cols number of columns in the matrix
+ *
  * @return allocated matrix or zero matrix on failure
  */
 VEC_API vm_mat vm_mat_alloc(int rows, int cols);
@@ -58,6 +59,7 @@ VEC_API void vm_mat_zero(vm_mat *m);
  * @param m pointer to the matrix
  * @param r zero-based row index
  * @param c zero-based column index
+ *
  * @return value at (r, c) or 0.0f on invalid input
  */
 VEC_API vm_float_t vm_mat_get(const vm_mat *m, int r, int c);
@@ -85,6 +87,7 @@ VEC_API void vm_mat_set(vm_mat *m, int r, int c, vm_float_t v);
  *
  * @param dst pointer to the destination matrix
  * @param src pointer to the source matrix
+ *
  * @return true on success, false if either pointer is NULL, source data
  *         is NULL or memory allocation fails
  */
@@ -92,7 +95,6 @@ VEC_API bool vm_mat_copy(vm_mat *dst, const vm_mat *src);
 
 /**
  * @brief Determinant of a square matrix via LU.
- *
  * @param A Square matrix (not modified).
  * @return det(A), or 0 on failure.
  */
@@ -106,6 +108,7 @@ VEC_API vm_float_t vm_mat_det(const vm_mat *A);
  *
  * @param out Inverse on success.
  * @param A Square matrix (not modified).
+ *
  * @return True on success.
  */
 VEC_API bool vm_mat_inverse(vm_mat *out, const vm_mat *A);
@@ -136,6 +139,7 @@ VEC_API bool vm_lu_factor(vm_mat *A, int *pivot, int *sign);
  * @param pivot Row permutation from `vm_lu_factor`.
  * @param b Right-hand side, length `n`.
  * @param x Solution, length `n`.
+ *
  * @return True on success.
  */
 VEC_API bool vm_lu_solve(const vm_mat *LU, const int *pivot, const vm_float_t *b, vm_float_t *x);
@@ -152,6 +156,7 @@ VEC_API bool vm_lu_solve(const vm_mat *LU, const int *pivot, const vm_float_t *b
  *
  * @param A Matrix overwritten with R and Householder vectors.
  * @param tau Householder scales, length `min(m, n)`.
+ *
  * @return True on success.
  */
 VEC_API bool vm_qr_factor(vm_mat *A, vm_float_t *tau);
@@ -167,6 +172,7 @@ VEC_API bool vm_qr_factor(vm_mat *A, vm_float_t *tau);
  * @param R Upper-triangular factor on success.
  * @param QR Factored matrix from `vm_qr_factor`.
  * @param tau Householder scales from `vm_qr_factor`.
+ *
  * @return True on success.
  */
 VEC_API bool vm_qr_unpack(vm_mat *Q, vm_mat *R, const vm_mat *QR, const vm_float_t *tau);
@@ -182,6 +188,7 @@ VEC_API bool vm_qr_unpack(vm_mat *Q, vm_mat *R, const vm_mat *QR, const vm_float
  * @param tau Householder scales from `vm_qr_factor`.
  * @param b Right-hand side, length `m`.
  * @param x Solution, length `n`.
+ *
  * @return True on success.
  */
 VEC_API bool vm_qr_solve(const vm_mat *QR, const vm_float_t *tau, const vm_float_t *b, vm_float_t *x);
@@ -196,6 +203,7 @@ VEC_API bool vm_qr_solve(const vm_mat *QR, const vm_float_t *tau, const vm_float
  * @param U Left singular vectors on success.
  * @param s Singular values, length `min(m, n)`.
  * @param V Right singular vectors on success.
+ *
  * @return True on success.
  */
 VEC_API bool vm_svd_factor(const vm_mat *A, vm_mat *U, vm_float_t *s, vm_mat *V);
@@ -225,6 +233,7 @@ VEC_API bool vm_chol_factor(vm_mat *A);
  * @param L Factored lower triangle from `vm_chol_factor`.
  * @param b Right-hand side (length n).
  * @param x Solution (length n).
+ *
  * @return true on success, false on error.
  */
 VEC_API bool vm_chol_solve(const vm_mat *L, const vm_float_t *b, vm_float_t *x);

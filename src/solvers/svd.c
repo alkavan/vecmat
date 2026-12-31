@@ -11,6 +11,7 @@
  * @param m Matrix.
  * @param r Row index.
  * @param c Column index.
+ *
  * @return Pointer to element (r, c).
  */
 static vm_float_t *mat_at(const vm_mat *m, const int r, const int c)
@@ -20,7 +21,6 @@ static vm_float_t *mat_at(const vm_mat *m, const int r, const int c)
 
 /**
  * @brief Largest absolute entry of `m`.
- *
  * @param m Matrix.
  * @return Max |m_ij|, or 0 if empty.
  */
@@ -42,6 +42,7 @@ static vm_float_t mat_max_abs(const vm_mat *m)
  *
  * @param scale Typical magnitude of the matrix.
  * @param n Matrix order (clamped to at least 1).
+ *
  * @return Factorization / rank tolerance.
  */
 static vm_float_t factor_tol(const vm_float_t scale, const int n)
@@ -58,6 +59,7 @@ static vm_float_t factor_tol(const vm_float_t scale, const int n)
  *
  * @param a First value.
  * @param b Second value.
+ *
  * @return The smaller of `a` and `b`.
  */
 static int min_int(const int a, const int b)
@@ -73,6 +75,7 @@ static int min_int(const int a, const int b)
  * @param m Matrix to resize.
  * @param rows Desired rows.
  * @param cols Desired columns.
+ *
  * @return True if `m->data` is valid.
  */
 static bool mat_resize(vm_mat *m, const int rows, const int cols)
@@ -91,6 +94,7 @@ static bool mat_resize(vm_mat *m, const int rows, const int cols)
  *
  * @param out Destination transpose.
  * @param in Source matrix.
+ *
  * @return True on success.
  */
 static bool mat_transpose_copy(vm_mat *out, const vm_mat *in)
@@ -112,6 +116,7 @@ static bool mat_transpose_copy(vm_mat *out, const vm_mat *in)
  * @param A Matrix.
  * @param p First column.
  * @param q Second column.
+ *
  * @return Column inner product.
  */
 static vm_float_t col_dot(const vm_mat *A, const int p, const int q)
@@ -177,6 +182,7 @@ static void sort_singular(const vm_mat *U, vm_float_t *s, const vm_mat *V, const
  *
  * @param B Tall working copy, overwritten.
  * @param V Right factor, resized to n x n.
+ *
  * @return True on success.
  */
 static bool svd_jacobi_tall(const vm_mat *B, vm_mat *V)

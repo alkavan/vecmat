@@ -52,7 +52,6 @@ VEC_API vm_sym3 vm_sym3_from_mat3(const matrix3 *m);
 
 /**
  * @brief Unpack Voigt-6 into a symmetric matrix3.
- *
  * @param s Input Voigt tensor.
  * @return Symmetric matrix3.
  */
@@ -104,6 +103,7 @@ VEC_API void vm_sym3_invariants(const vm_sym3 *a,
  *
  * @param F Deformation gradient (or any matrix3).
  * @param sigma Input Cauchy (or other) stress in Voigt.
+ *
  * @return Pushed-forward tensor in Voigt.
  */
 VEC_API vm_sym3 vm_sym3_push_forward(const matrix3 *F, const vm_sym3 *sigma);

@@ -453,6 +453,7 @@ bool mat3_chol(const matrix3 a, matrix3 *L)
  * @param L Lower-triangular Cholesky factor of an SPD 3×3 matrix.
  * @param b Right-hand side vector.
  * @param x Solution vector (out).
+ *
  * @return `true` on success.
  */
 static bool mat3_chol_solve(const matrix3 L, const vector3 b, vector3 *x)

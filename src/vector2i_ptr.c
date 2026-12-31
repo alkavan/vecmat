@@ -80,6 +80,7 @@ void vec2i_cross_ptr(vector2i *res, const vector2i *a, const vector2i *b)
  *
  * @param a Dividend.
  * @param b Divisor.
+ *
  * @return `floor(a / b)`, or 0 if `b` is 0.
  */
 
@@ -103,6 +104,7 @@ static vm_int_t div_floor(const vm_int_t a, const vm_int_t b)
  *
  * @param a Dividend.
  * @param b Divisor.
+ *
  * @return Floor modulus.
  */
 

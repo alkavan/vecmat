@@ -21,9 +21,7 @@
 
 /**
  * @brief Constructs the identity quaternion.
- *
  * @see quat_identity_ptr
- *
  * @return The identity quaternion.
  */
 VEC_API quaternion quat_identity(void);
@@ -35,15 +33,14 @@ VEC_API quaternion quat_identity(void);
  *
  * @param a The first quaternion.
  * @param b The second quaternion.
+ *
  * @return The resulting product quaternion.
  */
 VEC_API quaternion quat_mul(quaternion a, quaternion b);
 
 /**
  * @brief Normalizes a quaternion.
- *
  * @see quat_normalize_ptr
- *
  * @param q The input quaternion.
  * @return The normalized quaternion.
  */
@@ -51,9 +48,7 @@ VEC_API quaternion quat_normalize(quaternion q);
 
 /**
  * @brief Returns the conjugate of a quaternion.
- *
  * @see quat_conjugate_ptr
- *
  * @param q Input quaternion.
  * @return The resulting quaternion.
  */
@@ -61,9 +56,7 @@ VEC_API quaternion quat_conjugate(quaternion q);
 
 /**
  * @brief Returns the inverse of a quaternion.
- *
  * @see quat_inverse_ptr
- *
  * @param q Input quaternion.
  * @return The resulting quaternion.
  */
@@ -71,9 +64,7 @@ VEC_API quaternion quat_inverse(quaternion q);
 
 /**
  * @brief Constructs a quaternion from Euler angles.
- *
  * @see quat_from_euler_ptr
- *
  * @param euler Euler angles in radians.
  * @return The resulting quaternion.
  */
@@ -81,9 +72,7 @@ VEC_API quaternion quat_from_euler(vector3 euler);
 
 /**
  * @brief Constructs a quaternion from Euler angles in degrees.
- *
  * @see quat_from_euler_deg_ptr
- *
  * @param euler_deg Euler angles in degrees.
  * @return The resulting quaternion.
  */
@@ -96,6 +85,7 @@ VEC_API quaternion quat_from_euler_deg(vector3 euler_deg);
  *
  * @param axis The rotation axis. Must be normalized.
  * @param radians The rotation angle in radians.
+ *
  * @return The resulting rotation quaternion.
  */
 VEC_API quaternion quat_from_axis_angle(vector3 axis, vm_float_t radians);
@@ -107,15 +97,14 @@ VEC_API quaternion quat_from_axis_angle(vector3 axis, vm_float_t radians);
  *
  * @param axis The rotation axis.
  * @param degrees The rotation angle in degrees.
+ *
  * @return The resulting quaternion.
  */
 VEC_API quaternion quat_from_axis_angle_deg(vector3 axis, vm_float_t degrees);
 
 /**
  * @brief Builds a quaternion from a 3x3 rotation matrix.
- *
  * @see quat_from_mat3_ptr
- *
  * @param m Input matrix.
  * @return The resulting quaternion.
  */
@@ -123,9 +112,7 @@ VEC_API quaternion quat_from_mat3(matrix3 m);
 
 /**
  * @brief Builds a quaternion from the rotation of a 4x4 matrix.
- *
  * @see quat_from_mat4_ptr
- *
  * @param m Input matrix.
  * @return The resulting quaternion.
  */
@@ -177,6 +164,7 @@ VEC_API quaternion quat_from_to(vector3 from, vector3 to);
  * @param a First input quaternion.
  * @param b Second input quaternion.
  * @param t Interpolation factor.
+ *
  * @return The resulting quaternion.
  */
 VEC_API quaternion quat_slerp(quaternion a, quaternion b, vm_float_t t);
@@ -189,6 +177,7 @@ VEC_API quaternion quat_slerp(quaternion a, quaternion b, vm_float_t t);
  * @param a First input quaternion.
  * @param b Second input quaternion.
  * @param t Interpolation factor.
+ *
  * @return The resulting quaternion.
  */
 VEC_API quaternion quat_nlerp(quaternion a, quaternion b, vm_float_t t);
@@ -212,15 +201,14 @@ VEC_API quaternion quat_integrate(quaternion q, vector3 omega, vm_float_t dt);
  *
  * @param q Input quaternion.
  * @param v Input vector.
+ *
  * @return The resulting vector3.
  */
 VEC_API vector3 quat_rotate_vec3(quaternion q, vector3 v);
 
 /**
  * @brief Converts a quaternion to Euler angles in degrees (XYZ).
- *
  * @see quat_to_euler_ptr
- *
  * @param q Input quaternion.
  * @return The resulting vector3.
  */
@@ -228,9 +216,7 @@ VEC_API vector3 quat_to_euler(quaternion q);
 
 /**
  * @brief Converts a quaternion to Euler angles in degrees.
- *
  * @see quat_to_euler_deg_ptr
- *
  * @param q The quaternion to convert.
  * @return The Euler angles in degrees as a vector3.
  */
@@ -243,6 +229,7 @@ VEC_API vector3 quat_to_euler_deg(quaternion q);
  *
  * @param q The input quaternion.
  * @param radians Pointer to a float that receives the rotation angle in radians.
+ *
  * @return The rotation axis vector.
  */
 VEC_API vector3 quat_to_axis_angle(quaternion q, vm_float_t *radians);
@@ -254,15 +241,14 @@ VEC_API vector3 quat_to_axis_angle(quaternion q, vm_float_t *radians);
  *
  * @param q Input quaternion.
  * @param degrees Pointer to a float that receives the rotation angle in degrees.
+ *
  * @return The rotation axis vector.
  */
 VEC_API vector3 quat_to_axis_angle_deg(quaternion q, vm_float_t *degrees);
 
 /**
  * @brief Converts a quaternion to a 4x4 rotation matrix.
- *
  * @see quat_to_mat4_ptr
- *
  * @param q The input quaternion.
  * @return The equivalent matrix4.
  */
@@ -270,9 +256,7 @@ VEC_API matrix4 quat_to_mat4(quaternion q);
 
 /**
  * @brief Converts a quaternion to a 3x3 rotation matrix.
- *
  * @see quat_to_mat3_ptr
- *
  * @param q Input quaternion.
  * @return The resulting matrix3.
  */
@@ -283,6 +267,7 @@ VEC_API matrix3 quat_to_mat3(quaternion q);
  *
  * @param a First input quaternion.
  * @param b Second input quaternion.
+ *
  * @return The resulting vm_float_t.
  */
 VEC_API vm_float_t quat_dot(quaternion a, quaternion b);
@@ -293,6 +278,7 @@ VEC_API vm_float_t quat_dot(quaternion a, quaternion b);
  * @param a First input quaternion.
  * @param b Second input quaternion.
  * @param eps Distance tolerance.
+ *
  * @return True if a and b are within eps.
  */
 VEC_API bool quat_near(quaternion a, quaternion b, vm_float_t eps);
@@ -543,6 +529,7 @@ VEC_API void quat_integrate_ptr(quaternion *res, const quaternion *q, const vect
  *
  * @param a First quaternion.
  * @param b Second quaternion.
+ *
  * @return True if a and b are approximately equal.
  */
 VEC_API bool quat_eq(quaternion a, quaternion b);
@@ -561,10 +548,12 @@ VEC_API bool quat_eq(quaternion a, quaternion b);
 /**
  * @brief Pointer adapter for quat_dot(). Same result as the by-value function.
  *
+ * @see quat_dot
+ *
  * @param a Must not be NULL.
  * @param b Must not be NULL.
+ *
  * @return Same value as the by-value function.
- * @see quat_dot
  */
 static inline vm_float_t quat_dot_ptr(const quaternion *a, const quaternion *b)
 {
@@ -574,11 +563,13 @@ static inline vm_float_t quat_dot_ptr(const quaternion *a, const quaternion *b)
 /**
  * @brief Pointer adapter for quat_near(). Same result as the by-value function.
  *
+ * @see quat_near
+ *
  * @param a Must not be NULL.
  * @param b Must not be NULL.
  * @param eps Passed through to quat_near().
+ *
  * @return Same value as the by-value function.
- * @see quat_near
  */
 static inline bool quat_near_ptr(const quaternion *a, const quaternion *b, const vm_float_t eps)
 {
@@ -588,10 +579,12 @@ static inline bool quat_near_ptr(const quaternion *a, const quaternion *b, const
 /**
  * @brief Pointer adapter for quat_eq(). Same result as the by-value function.
  *
+ * @see quat_eq
+ *
  * @param a Must not be NULL.
  * @param b Must not be NULL.
+ *
  * @return Same value as the by-value function.
- * @see quat_eq
  */
 static inline bool quat_eq_ptr(const quaternion *a, const quaternion *b)
 {
@@ -639,7 +632,6 @@ VEC_API dual_quaternion dquat_mul(dual_quaternion a, dual_quaternion b);
  * A zero real part is copied unchanged.
  *
  * @param q Input dual quaternion.
- *
  * @return Normalized dual quaternion.
  */
 VEC_API dual_quaternion dquat_normalize(dual_quaternion q);

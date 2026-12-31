@@ -8,12 +8,11 @@
 /**
  * @file
  * @brief Fixed-size matrices.
+ * @ingroup vecmat_core
  *
  * Products are column-major `AB` with the column vector on the right. A
  * by-value `matrix4` copies 64 bytes (f32) or 128 bytes (f64); hot loops
  * should use `_ptr`.
- *
- * @ingroup vecmat_core
  */
 
 #include "vecmat/types.h"
@@ -23,9 +22,7 @@
 
 /**
  * @brief Constructs the 2x2 identity matrix.
- *
  * @see mat2_identity_ptr
- *
  * @return The identity matrix2.
  */
 VEC_API matrix2 mat2_identity(void);
@@ -37,37 +34,30 @@ VEC_API matrix2 mat2_identity(void);
  *
  * @param a The first matrix.
  * @param b The second matrix.
- * @return The resulting product matrix2.
  *
- * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
+ * @return The resulting product matrix2.
  */
 VEC_API matrix2 mat2_mul(matrix2 a, matrix2 b);
 
 /**
  * @brief Computes the transpose of a 2x2 matrix.
- *
  * @see mat2_transpose_ptr
- *
  * @param m The input matrix.
  * @return The transposed matrix2.
  */
 VEC_API matrix2 mat2_transpose(matrix2 m);
 
 /**
-  * @brief Computes the inverse of a 2x2 matrix.
-  *
-  * @see mat2_inverse_ptr
-  *
-  * @param m The input matrix.
-  * @return The inverse matrix2.
-  */
+ * @brief Computes the inverse of a 2x2 matrix.
+ * @see mat2_inverse_ptr
+ * @param m The input matrix.
+ * @return The inverse matrix2.
+ */
 VEC_API matrix2 mat2_inverse(matrix2 m);
 
 /**
  * @brief Constructs a 2x2 rotation matrix around the Z axis.
- *
  * @see mat2_rotation_z_ptr
- *
  * @param radians Rotation angle in radians.
  * @return The rotation matrix2.
  */
@@ -75,7 +65,6 @@ VEC_API matrix2 mat2_rotation_z(vm_float_t radians);
 
 /**
  * @brief Constructs a 2x2 rotation matrix from an angle in degrees around the Z axis.
- *
  * @param degrees The rotation angle in degrees.
  * @return The rotation matrix2.
  */
@@ -83,9 +72,7 @@ VEC_API matrix2 mat2_rotation_z_deg(vm_float_t degrees);
 
 /**
  * @brief Builds a 2x2 scaling matrix from a vector2.
- *
  * @see mat2_scale_ptr
- *
  * @param s Scale vector.
  * @return The resulting matrix2.
  */
@@ -93,9 +80,7 @@ VEC_API matrix2 mat2_scale(vector2 s);
 
 /**
  * @brief Copies the upper-left 2x2 of a matrix3.
- *
  * @see mat2_from_mat3_ptr
- *
  * @param m Input matrix.
  * @return The resulting matrix2.
  */
@@ -108,13 +93,13 @@ VEC_API matrix2 mat2_from_mat3(matrix3 m);
  *
  * @param m Input matrix.
  * @param v Input vector.
+ *
  * @return The resulting vector2.
  */
 VEC_API vector2 mat2_mul_vec2(matrix2 m, vector2 v);
 
 /**
  * @brief Calculates the determinant of the given 2x2 matrix.
- *
  * @param m The matrix.
  * @return The determinant value (m.v[0]*m.v[3] - m.v[1]*m.v[2]).
  */
@@ -124,9 +109,7 @@ VEC_API vm_float_t mat2_determinant(matrix2 m);
 
 /**
  * @brief Constructs the 3x3 identity matrix.
- *
  * @see mat3_identity_ptr
- *
  * @return The identity matrix3.
  */
 VEC_API matrix3 mat3_identity(void);
@@ -138,17 +121,14 @@ VEC_API matrix3 mat3_identity(void);
  *
  * @param a The first matrix.
  * @param b The second matrix.
- * @return The product matrix.
  *
- * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
+ * @return The product matrix.
  */
 VEC_API matrix3 mat3_mul(matrix3 a, matrix3 b);
 
 /**
  * @brief Computes the transpose of a 3x3 matrix.
- *
  * @see mat3_transpose_ptr
- *
  * @param m The input matrix.
  * @return The transposed matrix.
  */
@@ -156,11 +136,7 @@ VEC_API matrix3 mat3_transpose(matrix3 m);
 
 /**
  * @brief Computes the inverse of a 3x3 matrix.
- *
- * On a singular matrix the result is identity.
- *
  * @see mat3_inverse_ptr
- *
  * @param m The input matrix.
  * @return The inverse matrix.
  */
@@ -174,6 +150,7 @@ VEC_API matrix3 mat3_inverse(matrix3 m);
  *
  * @param res Output inverse.
  * @param m Input matrix.
+ *
  * @return true if invertible.
  */
 VEC_API bool mat3_inverse_ok(matrix3 *res, const matrix3 *m);
@@ -188,15 +165,14 @@ VEC_API bool mat3_inverse_ok(matrix3 *res, const matrix3 *m);
  * @param R Output rotation (proper).
  * @param U Output stretch (symmetric positive definite).
  * @param F Input deformation gradient.
+ *
  * @return true on success.
  */
 VEC_API bool mat3_polar(matrix3 *R, matrix3 *U, const matrix3 *F);
 
 /**
  * @brief Constructs a 3x3 rotation matrix around the X axis.
- *
  * @see mat3_rotation_x_ptr
- *
  * @param radians Rotation angle in radians.
  * @return The rotation matrix3.
  */
@@ -204,9 +180,7 @@ VEC_API matrix3 mat3_rotation_x(vm_float_t radians);
 
 /**
  * @brief Constructs a 3x3 rotation matrix around the Y axis.
- *
  * @see `mat3_rotation_y_ptr`
- *
  * @param radians The rotation angle in radians.
  * @return The rotation matrix3.
  */
@@ -214,9 +188,7 @@ VEC_API matrix3 mat3_rotation_y(vm_float_t radians);
 
 /**
  * @brief Constructs a 3x3 rotation matrix around the Z axis.
- *
  * @see mat3_rotation_z_ptr
- *
  * @param radians Rotation angle in radians.
  * @return The rotation matrix3.
  */
@@ -234,9 +206,7 @@ VEC_API matrix3 mat3_rotation_x_deg(vm_float_t degrees);
 
 /**
  * @brief 3x3 rotation about Y from an angle in degrees.
- *
  * @see mat3_rotation_y_ptr
- *
  * @param degrees Rotation angle in degrees.
  * @return Rotation matrix3.
  */
@@ -254,9 +224,7 @@ VEC_API matrix3 mat3_rotation_z_deg(vm_float_t degrees);
 
 /**
  * @brief Builds a 3x3 2D translation matrix.
- *
  * @see mat3_translate_ptr
- *
  * @param t Translation vector.
  * @return The resulting matrix3.
  */
@@ -264,9 +232,7 @@ VEC_API matrix3 mat3_translate(vector2 t);
 
 /**
  * @brief Builds a 3x3 2D scaling matrix.
- *
  * @see mat3_scale_ptr
- *
  * @param s Scale vector.
  * @return The resulting matrix3.
  */
@@ -274,9 +240,7 @@ VEC_API matrix3 mat3_scale(vector2 s);
 
 /**
  * @brief Inverse-transpose of a 3x3 (normal matrix).
- *
  * @see mat3_normal_ptr
- *
  * @param m Linear part of a model transform.
  * @return The normal matrix3.
  */
@@ -284,9 +248,7 @@ VEC_API matrix3 mat3_normal(matrix3 m);
 
 /**
  * @brief Copies the upper-left 3x3 of a matrix4.
- *
  * @see mat3_from_mat4_ptr
- *
  * @param m Input matrix.
  * @return The resulting matrix3.
  */
@@ -299,6 +261,7 @@ VEC_API matrix3 mat3_from_mat4(matrix4 m);
  *
  * @param m Input matrix.
  * @param v Input vector.
+ *
  * @return The resulting vector3.
  */
 VEC_API vector3 mat3_mul_vec3(matrix3 m, vector3 v);
@@ -306,15 +269,11 @@ VEC_API vector3 mat3_mul_vec3(matrix3 m, vector3 v);
 /**
  * @brief Analytical eigenvalues of a symmetric 3×3, sorted ascending.
  *
- * `m` is symmetrized as `(A+Aᵀ)/2`. Eigenvalues are sorted ascending.
- * Eigenvectors are the columns of `axes` when non-NULL
- * (`axes * diag(moments) * axesᵀ ~= m`). Analytical closed form; not
- * routed through heap SVD or Jacobi.
- *
  * @see mat3_sym_eigen_ptr
  *
  * @param m Input matrix (symmetrized internally).
  * @param axes Optional; receives eigenvector columns. May be NULL.
+ *
  * @return Eigenvalues as a vector3, sorted ascending.
  */
 VEC_API vector3 mat3_sym_eigen(matrix3 m, matrix3 *axes);
@@ -326,13 +285,13 @@ VEC_API vector3 mat3_sym_eigen(matrix3 m, matrix3 *axes);
  *
  * @param m Input matrix.
  * @param v Input vector.
+ *
  * @return The resulting vector2.
  */
 VEC_API vector2 mat3_mul_vec2(matrix3 m, vector2 v);
 
 /**
  * @brief Computes the determinant of a 3x3 matrix.
- *
  * @param m The input matrix.
  * @return The determinant value.
  */
@@ -342,9 +301,7 @@ VEC_API vm_float_t mat3_determinant(matrix3 m);
 
 /**
  * @brief Constructs the 4x4 identity matrix.
- *
  * @see mat4_identity_ptr
- *
  * @return The identity matrix4.
  */
 VEC_API matrix4 mat4_identity(void);
@@ -356,17 +313,14 @@ VEC_API matrix4 mat4_identity(void);
  *
  * @param a The first matrix.
  * @param b The second matrix.
- * @return The resulting product matrix4.
  *
- * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
+ * @return The resulting product matrix4.
  */
 VEC_API matrix4 mat4_mul(matrix4 a, matrix4 b);
 
 /**
  * @brief Computes the transpose of a 4x4 matrix.
- *
  * @see mat4_transpose_ptr
- *
  * @param m The input matrix.
  * @return The transposed matrix4.
  */
@@ -374,9 +328,7 @@ VEC_API matrix4 mat4_transpose(matrix4 m);
 
 /**
  * @brief Computes the inverse of a 4x4 matrix.
- *
  * @see mat4_inverse_ptr
- *
  * @param m The input matrix.
  * @return The inverse matrix4.
  */
@@ -384,21 +336,15 @@ VEC_API matrix4 mat4_inverse(matrix4 m);
 
 /**
  * @brief Inverse of an affine matrix `[R t; 0 1]`.
- *
  * @see mat4_inverse_affine_ptr
- *
  * @param m Affine 4×4 matrix.
  * @return Inverse matrix.
- *
- * Inverts an `[A t; 0 1]` affine transform without the full 4x4 adjugate.
  */
 VEC_API matrix4 mat4_inverse_affine(matrix4 m);
 
 /**
  * @brief Constructs a translation matrix from the given vector.
- *
  * @see mat4_translate_ptr
- *
  * @param v The translation vector (x, y, z).
  * @return The translation matrix4.
  */
@@ -406,9 +352,7 @@ VEC_API matrix4 mat4_translate(vector3 v);
 
 /**
  * @brief Constructs a scaling matrix from the given scale vector.
- *
  * @see mat4_scale_ptr
- *
  * @param v The scale vector (x, y, z factors).
  * @return The resulting scaling matrix4.
  */
@@ -416,9 +360,7 @@ VEC_API matrix4 mat4_scale(vector3 v);
 
 /**
  * @brief Inverse-transpose of the upper 3x3, embedded in a matrix4.
- *
  * @see mat4_normal_ptr
- *
  * @param m Model matrix.
  * @return Normal matrix as a matrix4.
  */
@@ -431,15 +373,14 @@ VEC_API matrix4 mat4_normal(matrix4 m);
  *
  * @param axis The rotation axis.
  * @param radians The rotation angle in radians.
+ *
  * @return The rotation matrix4.
  */
 VEC_API matrix4 mat4_rotation(vector3 axis, vm_float_t radians);
 
 /**
  * @brief Constructs a 4x4 rotation matrix around the X axis.
- *
  * @see mat4_rotation_x_ptr
- *
  * @param radians Rotation angle in radians.
  * @return The rotation matrix4.
  */
@@ -447,9 +388,7 @@ VEC_API matrix4 mat4_rotation_x(vm_float_t radians);
 
 /**
  * @brief Constructs a 4x4 rotation matrix around the Y axis.
- *
  * @see mat4_rotation_y_ptr
- *
  * @param radians The rotation angle in radians.
  * @return The rotation matrix4.
  */
@@ -457,9 +396,7 @@ VEC_API matrix4 mat4_rotation_y(vm_float_t radians);
 
 /**
  * @brief Constructs a 4x4 rotation matrix around the Z axis.
- *
  * @see mat4_rotation_z_ptr
- *
  * @param radians Rotation angle in radians.
  * @return The rotation matrix4.
  */
@@ -487,7 +424,6 @@ VEC_API matrix4 mat4_rotation_x_deg(vm_float_t degrees);
 
 /**
  * @brief Constructs a 4x4 rotation matrix around the Y axis.
- *
  * @param degrees Rotation angle in degrees.
  * @return The rotation matrix4.
  */
@@ -495,9 +431,7 @@ VEC_API matrix4 mat4_rotation_y_deg(vm_float_t degrees);
 
 /**
  * @brief Constructs a 4x4 rotation matrix around the Z axis from an angle in degrees.
- *
  * @param degrees The rotation angle in degrees.
- *
  * @return The rotation matrix4.
  */
 VEC_API matrix4 mat4_rotation_z_deg(vm_float_t degrees);
@@ -517,9 +451,7 @@ VEC_API matrix4 mat4_trs(vector3 translation, quaternion rotation, vector3 scale
 
 /**
  * @brief Embeds a matrix3 into the upper-left of a matrix4.
- *
  * @see mat4_from_mat3_ptr
- *
  * @param m Input matrix.
  * @return The resulting matrix4.
  */
@@ -531,7 +463,6 @@ VEC_API matrix4 mat4_from_mat3(matrix3 m);
  * Uses cofactor expansion for computation.
  *
  * @param m The matrix.
- *
  * @return The determinant value as a vm_float_t.
  */
 VEC_API vm_float_t mat4_determinant(matrix4 m);
@@ -542,9 +473,7 @@ VEC_API vm_float_t mat4_determinant(matrix4 m);
 
 /**
  * @brief Extracts the translation vector from a matrix4.
- *
  * @see mat4_extract_translation_ptr
- *
  * @param m Input matrix.
  * @return The resulting vector3.
  */
@@ -552,9 +481,7 @@ VEC_API vector3 mat4_extract_translation(matrix4 m);
 
 /**
  * @brief Extracts the scale vector from a matrix4.
- *
  * @see mat4_extract_scale_ptr
- *
  * @param m Input matrix.
  * @return The resulting vector3.
  */
@@ -587,9 +514,7 @@ VEC_API vector4 mat4_mul_vec4(matrix4 m, vector4 v);
 
 /**
  * @brief Extracts the rotation quaternion from a matrix4.
- *
  * @see mat4_extract_rotation_ptr
- *
  * @param m Input matrix.
  * @return The resulting quaternion.
  */
@@ -603,7 +528,6 @@ VEC_API quaternion mat4_extract_rotation(matrix4 m);
 
 /**
  * @brief Initializes the 2x2 matrix to identity (diagonal 1.0, others 0.0).
- *
  * @param res Pointer to the output matrix2.
  */
 VEC_API void mat2_identity_ptr(matrix2 *res);
@@ -611,11 +535,11 @@ VEC_API void mat2_identity_ptr(matrix2 *res);
 /**
  * @brief Multiplies two 2x2 matrices (a * b) in column-major / column-vector convention.
  *
+ * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
+ *
  * @param res Pointer to the output matrix2.
  * @param a Pointer to the first matrix.
  * @param b Pointer to the second matrix.
- *
- * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
  */
 VEC_API void mat2_mul_ptr(matrix2 *res, const matrix2 *a, const matrix2 *b);
 
@@ -682,7 +606,6 @@ VEC_API void mat2_mul_vec2_ptr(vector2 *res, const matrix2 *m, const vector2 *v)
 
 /**
  * @brief Initializes the 3x3 matrix to identity (diagonal 1.0, others 0.0).
- *
  * @param res Pointer to the output matrix3.
  */
 VEC_API void mat3_identity_ptr(matrix3 *res);
@@ -692,11 +615,11 @@ VEC_API void mat3_identity_ptr(matrix3 *res);
  *
  * Accumulates into a temporary matrix.
  *
+ * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
+ *
  * @param res Pointer to the output matrix3.
  * @param a Pointer to the first matrix.
  * @param b Pointer to the second matrix.
- *
- * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
  */
 VEC_API void mat3_mul_ptr(matrix3 *res, const matrix3 *a, const matrix3 *b);
 
@@ -852,13 +775,13 @@ VEC_API void mat4_identity_ptr(matrix4 *res);
 /**
  * @brief Multiplies two 4x4 matrices (dispatched).
  *
+ * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
+ *
  * @see mat4_mul_ptr_scalar
  *
  * @param res Result matrix.
  * @param a Left matrix.
  * @param b Right matrix.
- *
- * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
  */
 VEC_API void mat4_mul_ptr(matrix4 *res, const matrix4 *a, const matrix4 *b);
 
@@ -1073,9 +996,7 @@ VEC_API void mat4_mul_vec3_ptr(vector3 *res, const matrix4 *m, const vector3 *v,
 
 /**
  * @brief Constructs the 2x2 integer identity matrix.
- *
  * @see mat2i_identity_ptr
- *
  * @return The identity matrix2i.
  */
 VEC_API matrix2i mat2i_identity(void);
@@ -1087,17 +1008,14 @@ VEC_API matrix2i mat2i_identity(void);
  *
  * @param a The first matrix.
  * @param b The second matrix.
- * @return The resulting product matrix2i.
  *
- * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
+ * @return The resulting product matrix2i.
  */
 VEC_API matrix2i mat2i_mul(matrix2i a, matrix2i b);
 
 /**
  * @brief Computes the transpose of a 2x2 integer matrix.
- *
  * @see mat2i_transpose_ptr
- *
  * @param m The input matrix.
  * @return The transposed matrix2i.
  */
@@ -1105,13 +1023,9 @@ VEC_API matrix2i mat2i_transpose(matrix2i m);
 
 /**
  * @brief Computes the inverse of a 2x2 integer matrix.
- *
  * @see mat2i_inverse_ptr
- *
  * @param m The input matrix.
  * @return The inverse matrix2i.
- *
- * Truncated integer inverse (not a modular inverse).
  */
 VEC_API matrix2i mat2i_inverse(matrix2i m);
 
@@ -1122,13 +1036,13 @@ VEC_API matrix2i mat2i_inverse(matrix2i m);
  *
  * @param m Input matrix.
  * @param v Input vector.
+ *
  * @return The resulting vector2i.
  */
 VEC_API vector2i mat2i_mul_vec2i(matrix2i m, vector2i v);
 
 /**
  * @brief Calculates the determinant of the given 2x2 integer matrix.
- *
  * @param m The matrix.
  * @return The determinant value (m.v[0]*m.v[3] - m.v[1]*m.v[2]).
  */
@@ -1138,9 +1052,7 @@ VEC_API vm_int_t mat2i_determinant(matrix2i m);
 
 /**
  * @brief Constructs the 3x3 identity matrix.
- *
  * @see mat3i_identity_ptr
- *
  * @return The identity matrix3i.
  */
 VEC_API matrix3i mat3i_identity(void);
@@ -1152,17 +1064,14 @@ VEC_API matrix3i mat3i_identity(void);
  *
  * @param a The first matrix.
  * @param b The second matrix.
- * @return The product matrix.
  *
- * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
+ * @return The product matrix.
  */
 VEC_API matrix3i mat3i_mul(matrix3i a, matrix3i b);
 
 /**
  * @brief Computes the transpose of a 3x3 integer matrix.
- *
  * @see mat3i_transpose_ptr
- *
  * @param m The input matrix.
  * @return The transposed matrix.
  */
@@ -1170,13 +1079,9 @@ VEC_API matrix3i mat3i_transpose(matrix3i m);
 
 /**
  * @brief Computes the inverse of a 3x3 integer matrix.
- *
  * @see mat3i_inverse_ptr
- *
  * @param m The input matrix.
  * @return The inverse matrix.
- *
- * Truncated integer inverse (not a modular inverse).
  */
 VEC_API matrix3i mat3i_inverse(matrix3i m);
 
@@ -1187,6 +1092,7 @@ VEC_API matrix3i mat3i_inverse(matrix3i m);
  *
  * @param m Input matrix.
  * @param v Input vector.
+ *
  * @return The resulting vector3i.
  */
 VEC_API vector3i mat3i_mul_vec3i(matrix3i m, vector3i v);
@@ -1198,13 +1104,13 @@ VEC_API vector3i mat3i_mul_vec3i(matrix3i m, vector3i v);
  *
  * @param m Input matrix.
  * @param v Input vector.
+ *
  * @return The resulting vector2i.
  */
 VEC_API vector2i mat3i_mul_vec2i(matrix3i m, vector2i v);
 
 /**
  * @brief Computes the determinant of a 3x3 integer matrix.
- *
  * @param m The input matrix.
  * @return The determinant value.
  */
@@ -1214,9 +1120,7 @@ VEC_API vm_int_t mat3i_determinant(matrix3i m);
 
 /**
  * @brief Constructs the 4x4 identity matrix.
- *
  * @see mat4i_identity_ptr
- *
  * @return The identity matrix4i.
  */
 VEC_API matrix4i mat4i_identity(void);
@@ -1228,17 +1132,14 @@ VEC_API matrix4i mat4i_identity(void);
  *
  * @param a The first matrix.
  * @param b The second matrix.
- * @return The product matrix.
  *
- * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
+ * @return The product matrix.
  */
 VEC_API matrix4i mat4i_mul(matrix4i a, matrix4i b);
 
 /**
  * @brief Computes the transpose of a 4x4 integer matrix.
- *
  * @see mat4i_transpose_ptr
- *
  * @param m The input matrix.
  * @return The transposed matrix.
  */
@@ -1246,13 +1147,9 @@ VEC_API matrix4i mat4i_transpose(matrix4i m);
 
 /**
  * @brief Computes the inverse of a 4x4 integer matrix.
- *
  * @see mat4i_inverse_ptr
- *
  * @param m The input matrix.
  * @return The inverse matrix.
- *
- * Truncated integer inverse (not a modular inverse).
  */
 VEC_API matrix4i mat4i_inverse(matrix4i m);
 
@@ -1263,6 +1160,7 @@ VEC_API matrix4i mat4i_inverse(matrix4i m);
  *
  * @param m Input matrix.
  * @param v Input vector.
+ *
  * @return The resulting vector4i.
  */
 VEC_API vector4i mat4i_mul_vec4i(matrix4i m, vector4i v);
@@ -1275,13 +1173,13 @@ VEC_API vector4i mat4i_mul_vec4i(matrix4i m, vector4i v);
  * @param m Input matrix.
  * @param v Input vector.
  * @param w Homogeneous w component.
+ *
  * @return The resulting vector3i.
  */
 VEC_API vector3i mat4i_mul_vec3i(matrix4i m, vector3i v, vm_int_t w);
 
 /**
  * @brief  Computes the determinant of a 4x4 integer matrix (Laplace expansion along first row).
- *
  * @param m The input matrix.
  * @return The determinant value.
  */
@@ -1295,7 +1193,6 @@ VEC_API vm_int_t mat4i_determinant(matrix4i m);
 
 /**
  * @brief Initializes the integer 2x2 matrix to identity (diagonal 1, others 0).
- *
  * @param res Pointer to the output matrix2i.
  */
 VEC_API void mat2i_identity_ptr(matrix2i *res);
@@ -1304,11 +1201,11 @@ VEC_API void mat2i_identity_ptr(matrix2i *res);
  * @brief Multiplies two integer 2x2 matrices (a * b) using explicit loops and
  * stores the result in res.
  *
+ * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
+ *
  * @param res Pointer to the output matrix2i.
  * @param a Pointer to the first matrix.
  * @param b Pointer to the second matrix.
- *
- * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
  */
 VEC_API void mat2i_mul_ptr(matrix2i *res, const matrix2i *a, const matrix2i *b);
 
@@ -1325,10 +1222,10 @@ VEC_API void mat2i_transpose_ptr(matrix2i *res, const matrix2i *m);
  *
  * Uses double precision for inversion, truncates to int; sets to identity if det=0.
  *
+ * Truncated integer inverse (not a modular inverse).
+ *
  * @param res Pointer to the output matrix2i.
  * @param m Pointer to the input matrix.
- *
- * Truncated integer inverse (not a modular inverse).
  */
 VEC_API void mat2i_inverse_ptr(matrix2i *res, const matrix2i *m);
 
@@ -1345,7 +1242,6 @@ VEC_API void mat2i_mul_vec2i_ptr(vector2i *res, const matrix2i *m, const vector2
 
 /**
  * @brief Fills the given 3x3 integer matrix with the identity matrix.
- *
  * @param res Pointer to the result matrix.
  */
 VEC_API void mat3i_identity_ptr(matrix3i *res);
@@ -1353,11 +1249,11 @@ VEC_API void mat3i_identity_ptr(matrix3i *res);
 /**
  * @brief Multiplies two 3x3 integer matrices (standard matrix multiplication).
  *
+ * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
+ *
  * @param res Pointer to the result matrix.
  * @param a   Pointer to the first input matrix.
  * @param b   Pointer to the second input matrix.
- *
- * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
  */
 VEC_API void mat3i_mul_ptr(matrix3i *res, const matrix3i *a, const matrix3i *b);
 
@@ -1374,10 +1270,10 @@ VEC_API void mat3i_transpose_ptr(matrix3i *res, const matrix3i *m);
  *
  * If the determinant is zero (singular), sets the result to the identity matrix.
  *
+ * Truncated integer inverse (not a modular inverse).
+ *
  * @param res Pointer to the result matrix.
  * @param m   Pointer to the input matrix.
- *
- * Truncated integer inverse (not a modular inverse).
  */
 VEC_API void mat3i_inverse_ptr(matrix3i *res, const matrix3i *m);
 
@@ -1403,7 +1299,6 @@ VEC_API void mat3i_mul_vec2i_ptr(vector2i *res, const matrix3i *m, const vector2
 
 /**
  * @brief Sets the given 4x4 integer matrix to the identity matrix.
- *
  * @param res Pointer to the matrix structure to set to identity.
  */
 VEC_API void mat4i_identity_ptr(matrix4i *res);
@@ -1411,11 +1306,11 @@ VEC_API void mat4i_identity_ptr(matrix4i *res);
 /**
  * @brief Performs matrix multiplication of two 4x4 matrices and stores the result.
  *
+ * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
+ *
  * @param res Pointer to the matrix structure to store the result of the multiplication.
  * @param a Pointer to the first matrix operand.
  * @param b Pointer to the second matrix operand.
- *
- * Column-major product `AB` so `(AB)v == A(Bv)` (column vector on the right).
  */
 VEC_API void mat4i_mul_ptr(matrix4i *res, const matrix4i *a, const matrix4i *b);
 
@@ -1434,10 +1329,10 @@ VEC_API void mat4i_transpose_ptr(matrix4i *res, const matrix4i *m);
  *
  * If the matrix is singular (determinant is zero), the result is set to the identity matrix.
  *
+ * Truncated integer inverse (not a modular inverse).
+ *
  * @param res Pointer to the matrix structure to store the inverse matrix.
  * @param m Pointer to the constant matrix to be inverted.
- *
- * Truncated integer inverse (not a modular inverse).
  */
 VEC_API void mat4i_inverse_ptr(matrix4i *res, const matrix4i *m);
 
@@ -1469,6 +1364,7 @@ VEC_API void mat4i_mul_vec3i_ptr(vector3i *res, const matrix4i *m, const vector3
  *
  * @param a First matrix.
  * @param b Second matrix.
+ *
  * @return True if a and b are approximately equal.
  */
 VEC_API bool mat2_eq(matrix2 a, matrix2 b);
@@ -1478,6 +1374,7 @@ VEC_API bool mat2_eq(matrix2 a, matrix2 b);
  *
  * @param a First matrix.
  * @param b Second matrix.
+ *
  * @return True if a and b are approximately equal.
  */
 VEC_API bool mat3_eq(matrix3 a, matrix3 b);
@@ -1487,6 +1384,7 @@ VEC_API bool mat3_eq(matrix3 a, matrix3 b);
  *
  * @param a First matrix.
  * @param b Second matrix.
+ *
  * @return True if a and b are approximately equal.
  */
 VEC_API bool mat4_eq(matrix4 a, matrix4 b);
@@ -1496,6 +1394,7 @@ VEC_API bool mat4_eq(matrix4 a, matrix4 b);
  *
  * @param a First matrix.
  * @param b Second matrix.
+ *
  * @return True if a and b are equal.
  */
 VEC_API bool mat2i_eq(matrix2i a, matrix2i b);
@@ -1505,6 +1404,7 @@ VEC_API bool mat2i_eq(matrix2i a, matrix2i b);
  *
  * @param a First matrix.
  * @param b Second matrix.
+ *
  * @return True if a and b are equal.
  */
 VEC_API bool mat3i_eq(matrix3i a, matrix3i b);
@@ -1514,6 +1414,7 @@ VEC_API bool mat3i_eq(matrix3i a, matrix3i b);
  *
  * @param a First matrix.
  * @param b Second matrix.
+ *
  * @return True if a and b are equal.
  */
 VEC_API bool mat4i_eq(matrix4i a, matrix4i b);
@@ -1531,10 +1432,9 @@ VEC_API bool mat4i_eq(matrix4i a, matrix4i b);
 
 /**
  * @brief Pointer adapter for mat2_determinant(). Same result as the by-value function.
- *
+ * @see mat2_determinant
  * @param m Must not be NULL.
  * @return Same value as the by-value function.
- * @see mat2_determinant
  */
 static inline vm_float_t mat2_determinant_ptr(const matrix2 *m)
 {
@@ -1543,10 +1443,9 @@ static inline vm_float_t mat2_determinant_ptr(const matrix2 *m)
 
 /**
  * @brief Pointer adapter for mat3_determinant(). Same result as the by-value function.
- *
+ * @see mat3_determinant
  * @param m Must not be NULL.
  * @return Same value as the by-value function.
- * @see mat3_determinant
  */
 static inline vm_float_t mat3_determinant_ptr(const matrix3 *m)
 {
@@ -1555,10 +1454,9 @@ static inline vm_float_t mat3_determinant_ptr(const matrix3 *m)
 
 /**
  * @brief Pointer adapter for mat4_determinant(). Same result as the by-value function.
- *
+ * @see mat4_determinant
  * @param m Must not be NULL.
  * @return Same value as the by-value function.
- * @see mat4_determinant
  */
 static inline vm_float_t mat4_determinant_ptr(const matrix4 *m)
 {
@@ -1567,10 +1465,9 @@ static inline vm_float_t mat4_determinant_ptr(const matrix4 *m)
 
 /**
  * @brief Pointer adapter for mat2i_determinant(). Same result as the by-value function.
- *
+ * @see mat2i_determinant
  * @param m Must not be NULL.
  * @return Same value as the by-value function.
- * @see mat2i_determinant
  */
 static inline vm_int_t mat2i_determinant_ptr(const matrix2i *m)
 {
@@ -1579,10 +1476,9 @@ static inline vm_int_t mat2i_determinant_ptr(const matrix2i *m)
 
 /**
  * @brief Pointer adapter for mat3i_determinant(). Same result as the by-value function.
- *
+ * @see mat3i_determinant
  * @param m Must not be NULL.
  * @return Same value as the by-value function.
- * @see mat3i_determinant
  */
 static inline vm_int_t mat3i_determinant_ptr(const matrix3i *m)
 {
@@ -1591,10 +1487,9 @@ static inline vm_int_t mat3i_determinant_ptr(const matrix3i *m)
 
 /**
  * @brief Pointer adapter for mat4i_determinant(). Same result as the by-value function.
- *
+ * @see mat4i_determinant
  * @param m Must not be NULL.
  * @return Same value as the by-value function.
- * @see mat4i_determinant
  */
 static inline vm_int_t mat4i_determinant_ptr(const matrix4i *m)
 {
@@ -1604,10 +1499,12 @@ static inline vm_int_t mat4i_determinant_ptr(const matrix4i *m)
 /**
  * @brief Pointer adapter for mat2_eq(). Same result as the by-value function.
  *
+ * @see mat2_eq
+ *
  * @param a Must not be NULL.
  * @param b Must not be NULL.
+ *
  * @return Same value as the by-value function.
- * @see mat2_eq
  */
 static inline bool mat2_eq_ptr(const matrix2 *a, const matrix2 *b)
 {
@@ -1617,10 +1514,12 @@ static inline bool mat2_eq_ptr(const matrix2 *a, const matrix2 *b)
 /**
  * @brief Pointer adapter for mat3_eq(). Same result as the by-value function.
  *
+ * @see mat3_eq
+ *
  * @param a Must not be NULL.
  * @param b Must not be NULL.
+ *
  * @return Same value as the by-value function.
- * @see mat3_eq
  */
 static inline bool mat3_eq_ptr(const matrix3 *a, const matrix3 *b)
 {
@@ -1630,10 +1529,12 @@ static inline bool mat3_eq_ptr(const matrix3 *a, const matrix3 *b)
 /**
  * @brief Pointer adapter for mat4_eq(). Same result as the by-value function.
  *
+ * @see mat4_eq
+ *
  * @param a Must not be NULL.
  * @param b Must not be NULL.
+ *
  * @return Same value as the by-value function.
- * @see mat4_eq
  */
 static inline bool mat4_eq_ptr(const matrix4 *a, const matrix4 *b)
 {
@@ -1643,10 +1544,12 @@ static inline bool mat4_eq_ptr(const matrix4 *a, const matrix4 *b)
 /**
  * @brief Pointer adapter for mat2i_eq(). Same result as the by-value function.
  *
+ * @see mat2i_eq
+ *
  * @param a Must not be NULL.
  * @param b Must not be NULL.
+ *
  * @return Same value as the by-value function.
- * @see mat2i_eq
  */
 static inline bool mat2i_eq_ptr(const matrix2i *a, const matrix2i *b)
 {
@@ -1656,10 +1559,12 @@ static inline bool mat2i_eq_ptr(const matrix2i *a, const matrix2i *b)
 /**
  * @brief Pointer adapter for mat3i_eq(). Same result as the by-value function.
  *
+ * @see mat3i_eq
+ *
  * @param a Must not be NULL.
  * @param b Must not be NULL.
+ *
  * @return Same value as the by-value function.
- * @see mat3i_eq
  */
 static inline bool mat3i_eq_ptr(const matrix3i *a, const matrix3i *b)
 {
@@ -1669,10 +1574,12 @@ static inline bool mat3i_eq_ptr(const matrix3i *a, const matrix3i *b)
 /**
  * @brief Pointer adapter for mat4i_eq(). Same result as the by-value function.
  *
+ * @see mat4i_eq
+ *
  * @param a Must not be NULL.
  * @param b Must not be NULL.
+ *
  * @return Same value as the by-value function.
- * @see mat4i_eq
  */
 static inline bool mat4i_eq_ptr(const matrix4i *a, const matrix4i *b)
 {

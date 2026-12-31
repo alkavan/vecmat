@@ -8,14 +8,13 @@
 /**
  * @file
  * @brief Dense spectral primitives.
+ * @ingroup vecmat_extras
  *
  * Matrix-vector products (`vm_matvec`, `vm_gemv`, `vm_symv`), rank-1 updates
  * (`vm_ger`, `vm_syr`), triangular solve (`vm_trsv`), Jacobi eigensolve
  * (`vm_syev`, `vm_syev_topk`), unnormalized graph Laplacian, and
  * nearest-neighbor spacing (`vm_nn_spacing_mean`, `vm_nn_spacing_hist`,
  * `vm_pair_correlation`).
- *
- * @ingroup vecmat_extras
  */
 
 #include "vecmat/types.h"

@@ -48,6 +48,7 @@ typedef struct {
  * @param D Rate-of-deformation, Voigt-6.
  * @param mu Dynamic viscosity.
  * @param lambda Second viscosity.
+ *
  * @return Viscous stress as Voigt-6.
  */
 VEC_API vm_sym3 vm_hydro_viscous(const vm_sym3 *D, vm_float_t mu, vm_float_t lambda);
@@ -61,6 +62,7 @@ VEC_API vm_sym3 vm_hydro_viscous(const vm_sym3 *D, vm_float_t mu, vm_float_t lam
  * @param rho Density.
  * @param delta_v Velocity jump. Negative is compression.
  * @param c0 Coefficient.
+ *
  * @return Artificial viscosity. Zero if expanding or density is non-positive.
  */
 VEC_API vm_float_t vm_hydro_q(vm_float_t rho, vm_float_t delta_v, vm_float_t c0);
@@ -75,6 +77,7 @@ VEC_API vm_float_t vm_hydro_q(vm_float_t rho, vm_float_t delta_v, vm_float_t c0)
  * @param flux Output flux.
  * @param left Left state.
  * @param right Right state.
+ *
  * @return false if any pointer is NULL.
  */
 VEC_API bool vm_hydro_rusanov(vm_hydro_flux *flux,
@@ -92,6 +95,7 @@ VEC_API bool vm_hydro_rusanov(vm_hydro_flux *flux,
  * @param c Sound speed.
  * @param kappa CFL number.
  * @param nu Kinematic viscosity. Non-positive skips the viscous clamp.
+ *
  * @return Time step, or 0 if the inputs cannot produce one.
  */
 VEC_API vm_float_t vm_hydro_cfl(vm_float_t h, vm_float_t v, vm_float_t c,

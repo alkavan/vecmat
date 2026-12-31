@@ -182,7 +182,6 @@ VEC_API bool vm_path_eval(vector3 *out, const vm_path *path, vm_float_t t);
  * path returns `0`.
  *
  * @param path Caller-owned path view.
- *
  * @return Approximate arc length.
  */
 VEC_API vm_float_t vm_path_length(const vm_path *path);

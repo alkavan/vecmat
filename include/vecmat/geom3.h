@@ -149,7 +149,6 @@ VEC_API bool vm_geom3_barycentric(vector3 *bary, const vector3 *p,
 
 /**
  * @brief Closest point on a triangle, with clamped barycentric coordinates.
- *
  * @return false if the triangle is degenerate (`hit->ok` is also false).
  */
 VEC_API bool vm_geom3_closest_triangle(vm_geom3_hit *hit, const vector3 *p,
@@ -157,7 +156,6 @@ VEC_API bool vm_geom3_closest_triangle(vm_geom3_hit *hit, const vector3 *p,
 
 /**
  * @brief Signed gap from a point to a triangle, and the closest points.
- *
  * @return false if the triangle is degenerate.
  */
 VEC_API bool vm_geom3_point_triangle_gap(vm_geom3_gap *out, const vector3 *p,
@@ -199,7 +197,6 @@ VEC_API bool vm_geom3_cell_index(int *i, int *j, int *k,
 
 /**
  * @brief Signed distance from a point to the plane `dot(normal, x) = offset`.
- *
  * @return false if `normal` is zero (`out->ok` is also false).
  */
 VEC_API bool vm_geom3_point_plane(vm_geom3_plane *out, const vector3 *p,
@@ -207,7 +204,6 @@ VEC_API bool vm_geom3_point_plane(vm_geom3_plane *out, const vector3 *p,
 
 /**
  * @brief Closest point on the segment from `a` to `b`.
- *
  * @return false if the segment has zero length.
  */
 VEC_API bool vm_geom3_closest_segment(vm_geom3_segment *out, const vector3 *p,
@@ -263,7 +259,6 @@ VEC_API bool vm_geom3_ray_plane(vm_geom3_ray *out,
 
 /**
  * @brief Solid overlap of two spheres.
- *
  * @return false if either radius is negative.
  */
 VEC_API bool vm_geom3_sphere_sphere(vm_geom3_spheres *out,
@@ -272,7 +267,6 @@ VEC_API bool vm_geom3_sphere_sphere(vm_geom3_spheres *out,
 
 /**
  * @brief Intersection line of two planes `dot(n, x) = offset`.
- *
  * @return false if either normal is zero.
  */
 VEC_API bool vm_geom3_plane_plane(vm_geom3_planes *out,

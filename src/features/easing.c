@@ -12,6 +12,7 @@
  * @param sin_mult Frequency scale of the sine wave.
  * @param sin_offset Phase offset of the sine wave.
  * @param period Oscillation period.
+ *
  * @return Combined exponential-sine value.
  */
 vm_float_t vm_elastic_oscillation(
@@ -29,6 +30,7 @@ vm_float_t vm_elastic_oscillation(
  *
  * @param f Normalized time in [0, 1].
  * @param n Polynomial degree.
+ *
  * @return Eased value.
  */
 vm_float_t vm_poly_ease_in(const vm_float_t f, const vm_float_t n)
@@ -41,6 +43,7 @@ vm_float_t vm_poly_ease_in(const vm_float_t f, const vm_float_t n)
  *
  * @param f Normalized time in [0, 1].
  * @param n Polynomial degree.
+ *
  * @return Eased value.
  */
 vm_float_t vm_poly_ease_out(const vm_float_t f, const vm_float_t n)
@@ -53,6 +56,7 @@ vm_float_t vm_poly_ease_out(const vm_float_t f, const vm_float_t n)
  *
  * @param f Normalized time in [0, 1].
  * @param n Polynomial degree.
+ *
  * @return Eased value.
  */
 vm_float_t vm_poly_ease_in_out(const vm_float_t f, const vm_float_t n)
@@ -62,7 +66,6 @@ vm_float_t vm_poly_ease_in_out(const vm_float_t f, const vm_float_t n)
 
 /**
  * @brief Quadratic ease-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -73,7 +76,6 @@ vm_float_t vm_quadratic_ease_out(const vm_float_t f)
 
 /**
  * @brief Quadratic ease-in.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -84,7 +86,6 @@ vm_float_t vm_quadratic_ease_in(const vm_float_t f)
 
 /**
  * @brief Quadratic ease-in-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -95,7 +96,6 @@ vm_float_t vm_quadratic_ease_in_out(const vm_float_t f)
 
 /**
  * @brief Cubic ease-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -106,7 +106,6 @@ vm_float_t vm_cubic_ease_out(const vm_float_t f)
 
 /**
  * @brief Cubic ease-in.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -117,7 +116,6 @@ vm_float_t vm_cubic_ease_in(const vm_float_t f)
 
 /**
  * @brief Cubic ease-in-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -128,7 +126,6 @@ vm_float_t vm_cubic_ease_in_out(const vm_float_t f)
 
 /**
  * @brief Quartic ease-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -139,7 +136,6 @@ vm_float_t vm_quartic_ease_out(const vm_float_t f)
 
 /**
  * @brief Quartic ease-in.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -150,7 +146,6 @@ vm_float_t vm_quartic_ease_in(const vm_float_t f)
 
 /**
  * @brief Quartic ease-in-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -161,7 +156,6 @@ vm_float_t vm_quartic_ease_in_out(const vm_float_t f)
 
 /**
  * @brief Quintic ease-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -172,7 +166,6 @@ vm_float_t vm_quintic_ease_out(const vm_float_t f)
 
 /**
  * @brief Quintic ease-in.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -183,7 +176,6 @@ vm_float_t vm_quintic_ease_in(const vm_float_t f)
 
 /**
  * @brief Quintic ease-in-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -194,7 +186,6 @@ vm_float_t vm_quintic_ease_in_out(const vm_float_t f)
 
 /**
  * @brief Sinusoidal ease-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -205,7 +196,6 @@ vm_float_t vm_sine_ease_out(const vm_float_t f)
 
 /**
  * @brief Sinusoidal ease-in.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -216,7 +206,6 @@ vm_float_t vm_sine_ease_in(const vm_float_t f)
 
 /**
  * @brief Sinusoidal ease-in-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -227,7 +216,6 @@ vm_float_t vm_sine_ease_in_out(const vm_float_t f)
 
 /**
  * @brief Circular ease-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -238,7 +226,6 @@ vm_float_t vm_circular_ease_out(const vm_float_t f)
 
 /**
  * @brief Circular ease-in.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -249,7 +236,6 @@ vm_float_t vm_circular_ease_in(const vm_float_t f)
 
 /**
  * @brief Circular ease-in-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -261,7 +247,6 @@ vm_float_t vm_circular_ease_in_out(const vm_float_t f)
 
 /**
  * @brief Exponential ease-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -272,7 +257,6 @@ vm_float_t vm_exponential_ease_out(const vm_float_t f)
 
 /**
  * @brief Exponential ease-in.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -283,7 +267,6 @@ vm_float_t vm_exponential_ease_in(const vm_float_t f)
 
 /**
  * @brief Exponential ease-in-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -295,7 +278,6 @@ vm_float_t vm_exponential_ease_in_out(const vm_float_t f)
 
 /**
  * @brief Elastic ease-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -307,7 +289,6 @@ vm_float_t vm_elastic_ease_out(const vm_float_t f)
 
 /**
  * @brief Elastic ease-in.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -319,7 +300,6 @@ vm_float_t vm_elastic_ease_in(const vm_float_t f)
 
 /**
  * @brief Elastic ease-in-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -333,7 +313,6 @@ vm_float_t vm_elastic_ease_in_out(const vm_float_t f)
 
 /**
  * @brief Overshooting "back" ease-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -344,7 +323,6 @@ vm_float_t vm_back_ease_out(const vm_float_t f)
 
 /**
  * @brief Overshooting "back" ease-in.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -355,7 +333,6 @@ vm_float_t vm_back_ease_in(const vm_float_t f)
 
 /**
  * @brief Overshooting "back" ease-in-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -369,7 +346,6 @@ vm_float_t vm_back_ease_in_out(const vm_float_t f)
 
 /**
  * @brief Bounce ease-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -393,7 +369,6 @@ vm_float_t vm_bounce_ease_out(const vm_float_t f)
 
 /**
  * @brief Bounce ease-in.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */
@@ -404,7 +379,6 @@ vm_float_t vm_bounce_ease_in(const vm_float_t f)
 
 /**
  * @brief Bounce ease-in-out.
- *
  * @param f Normalized time in [0, 1].
  * @return Eased value.
  */

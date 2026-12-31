@@ -154,6 +154,7 @@ VEC_API int vm_iamax(const vm_float_t *x, int n);
  *
  * @param x Input; length `n`.
  * @param n Element count.
+ *
  * @return `sqrt(sum x[i]^2)`, or `+0` when `n <= 0`.
  */
 VEC_API vm_float_t vm_nrm2(const vm_float_t *x, int n);
@@ -167,6 +168,7 @@ VEC_API vm_float_t vm_nrm2(const vm_float_t *x, int n);
  *
  * @param x Input; length `n`.
  * @param n Element count.
+ *
  * @return Compensated `sum |x[i]|`, or `+0` when `n <= 0`.
  */
 VEC_API vm_float_t vm_asum(const vm_float_t *x, int n);

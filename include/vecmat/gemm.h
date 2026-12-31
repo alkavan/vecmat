@@ -193,6 +193,7 @@ typedef void (*vm_gemm_ukernel_fn)(vm_float_t *acc, const vm_float_t *Ap,
  * @param mr      Tile rows, in `[1, 16]`.
  * @param nr      Tile columns, in `[1, 16]`.
  * @param ukernel Micro-kernel for this `mr`×`nr` packing.
+ *
  * @return 0, or -1 when the arguments are unusable or the table is full.
  */
 VEC_API int vm_gemm_tile_register(int mr, int nr, vm_gemm_ukernel_fn ukernel);
@@ -207,6 +208,7 @@ VEC_API int vm_gemm_tile_register(int mr, int nr, vm_gemm_ukernel_fn ukernel);
  *
  * @param mr Tile rows. `0` together with `nr == 0` restores the automatic choice.
  * @param nr Tile columns.
+ *
  * @return 0, or -1 when that shape is not available. A failed call leaves the
  *         previous choice in place.
  */

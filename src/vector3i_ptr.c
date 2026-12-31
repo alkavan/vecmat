@@ -104,6 +104,7 @@ void vec3i_clamp_ptr(vector3i *res, const vector3i *v, const vector3i *min, cons
  *
  * @param a Dividend.
  * @param b Divisor.
+ *
  * @return `floor(a / b)`, or 0 if `b` is 0.
  */
 
@@ -125,6 +126,7 @@ static vm_int_t div_floor3(const vm_int_t a, const vm_int_t b)
  *
  * @param a Dividend.
  * @param b Divisor.
+ *
  * @return Floor modulus.
  */
 

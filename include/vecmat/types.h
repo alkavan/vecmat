@@ -455,6 +455,7 @@ typedef void (*vm_acc_fn)(const vm_float_t *x, vm_float_t *a, void *ctx);
  * @param a First value
  * @param b Second value
  * @param eps Tolerance threshold
+ *
  * @return True if values are equal within the given tolerance.
  */
 #define FLOAT_EQ(a, b, eps) (fabsf((a) - (b)) < (eps))
@@ -465,6 +466,7 @@ typedef void (*vm_acc_fn)(const vm_float_t *x, vm_float_t *a, void *ctx);
  * @param a First value
  * @param b Second value
  * @param eps Tolerance threshold
+ *
  * @return True if values are equal within the given tolerance.
  */
 #define DOUBLE_EQ(a, b, eps) (fabs((a) - (b)) < (eps))

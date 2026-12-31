@@ -20,7 +20,6 @@
 
 /**
  * @brief Number of directions in the \f$S_N\f$ set.
- *
  * @param n Order; one of 2, 4, 6, 8.
  * @return Direction count, or 0 if `n` is not supported.
  */
@@ -36,6 +35,7 @@ VEC_API int vm_angular_count(int n);
  * @param eta Output direction cosine in y.
  * @param xi Output direction cosine in z.
  * @param w Output weight.
+ *
  * @return Number of directions written, or 0 on invalid input.
  */
 VEC_API int vm_angular_sn(int n, vm_float_t *mu, vm_float_t *eta,
@@ -43,7 +43,6 @@ VEC_API int vm_angular_sn(int n, vm_float_t *mu, vm_float_t *eta,
 
 /**
  * @brief Isotropic phase function \f$1/(4\pi)\f$.
- *
  * @return Phase value.
  */
 VEC_API vm_float_t vm_angular_isotropic(void);
@@ -53,6 +52,7 @@ VEC_API vm_float_t vm_angular_isotropic(void);
  *
  * @param mu Cosine of the scattering angle.
  * @param g Asymmetry parameter in \f$[-1, 1]\f$.
+ *
  * @return Phase value. `g = 0` matches the isotropic phase.
  */
 VEC_API vm_float_t vm_angular_hg(vm_float_t mu, vm_float_t g);
@@ -73,6 +73,7 @@ VEC_API vm_float_t vm_angular_hg(vm_float_t mu, vm_float_t g);
  * @param oy Target direction cosine in y.
  * @param oz Target direction cosine in z.
  * @param g Asymmetry parameter.
+ *
  * @return Scattering source.
  */
 VEC_API vm_float_t vm_angular_scatter(const vm_float_t *mu,

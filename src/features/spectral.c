@@ -34,6 +34,7 @@ void vm_gemv_t_neon(vm_float_t *y, vm_float_t alpha, const vm_float_t *A,
  * @param m Matrix.
  * @param r Row index.
  * @param c Column index.
+ *
  * @return Pointer to element (r, c).
  */
 static vm_float_t *mat_at(const vm_mat *m, const int r, const int c)

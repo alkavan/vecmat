@@ -118,6 +118,7 @@ void vm_gemm_set_threads(const int n)
  * @param M     Rows of op(A)/C per problem.
  * @param N     Columns of op(B)/C per problem.
  * @param K     Inner-product length per problem.
+ *
  * @return Thread count to pass to `gemm_parallel_for`.
  */
 static int gemm_pick_threads(const int batch, const int M, const int N, const int K)
@@ -194,7 +195,6 @@ static HANDLE vm_gemm_pool_handles[VM_GEMM_MAX_THREADS];
 
 /**
  * @brief Win32 pool worker: wait for a generation, run slot `idx`.
- *
  * @param arg Worker index as `INT_PTR` (1 .. MAX-1).
  * @return 0.
  */
@@ -257,7 +257,6 @@ static pthread_t vm_gemm_pool_ids[VM_GEMM_MAX_THREADS];
 
 /**
  * @brief pthreads pool worker: wait for a generation, run slot `idx`.
- *
  * @param arg Worker index as `intptr_t` (1 .. MAX-1).
  * @return NULL.
  */
@@ -443,6 +442,7 @@ static void gemm_parallel_for(const int n, void (*fn)(int begin, int end, void *
  *
  * @param a First value.
  * @param b Second value.
+ *
  * @return The minimum of `a` and `b`.
  */
 static int gemm_min(const int a, const int b)
@@ -462,6 +462,7 @@ static int gemm_min(const int a, const int b)
  * @param c      Logical column in op(M).
  * @param trans  If true, treat M as transposed.
  * @param layout Row-major or column-major storage.
+ *
  * @return The value at the mapped location.
  */
 static vm_float_t panel_at(const vm_float_t *M, const int ld, const int r, const int c,
@@ -483,6 +484,7 @@ static vm_float_t panel_at(const vm_float_t *M, const int ld, const int r, const
  * @param r      Row index.
  * @param c      Column index.
  * @param layout Row-major or column-major storage.
+ *
  * @return C at (r, c).
  */
 static vm_float_t panel_get_c(const vm_float_t *C, const int ldc, const int r, const int c,
@@ -746,6 +748,7 @@ static int gemm_pack_bytes_now(void)
  * @param mr  Tile rows.
  * @param nr  Tile columns.
  * @param out Receives the kernel. Unchanged when the shape is unknown.
+ *
  * @return 1 when `out` was set, otherwise 0.
  */
 static int gemm_tile_lookup(const int mr, const int nr, vm_gemm_ukernel_fn *out)
@@ -789,6 +792,7 @@ static int gemm_tile_lookup(const int mr, const int nr, vm_gemm_ukernel_fn *out)
  * @param mr Packed rows.
  * @param nr Packed columns.
  * @param fn Micro-kernel for that packing.
+ *
  * @return The descriptor.
  */
 static gemm_tile gemm_tile_make(const int mr, const int nr, const vm_gemm_ukernel_fn fn)
@@ -1178,7 +1182,6 @@ static vm_float_t *gemm_alloc_pack(const size_t need)
 
 /**
  * @brief Free a pack buffer from `gemm_alloc_pack`.
- *
  * @param p Buffer pointer returned by `gemm_alloc_pack` (or NULL).
  */
 static void gemm_free_pack(vm_float_t *p)
@@ -1199,6 +1202,7 @@ static void gemm_free_pack(vm_float_t *p)
  * @param buf  In/out pointer to the buffer (may be reallocated).
  * @param cap  In/out capacity in elements.
  * @param need Required element count.
+ *
  * @return Pointer to a buffer with capacity >= need, or NULL on OOM.
  */
 static vm_float_t *gemm_ws_fit(vm_float_t **buf, size_t *cap, const size_t need)
@@ -1225,6 +1229,7 @@ static vm_float_t *gemm_ws_fit(vm_float_t **buf, size_t *cap, const size_t need)
  * @param ib      Rows in the A panel.
  * @param kb      K-panel width.
  * @param tile_mr Rows per micro-panel, including zero padding.
+ *
  * @return Number of `vm_float_t` elements required (`tile_mr`-padded).
  */
 static size_t gemm_pack_a_elems(const int ib, const int kb, const int tile_mr)
@@ -1238,6 +1243,7 @@ static size_t gemm_pack_a_elems(const int ib, const int kb, const int tile_mr)
  * @param jb      Columns in the B panel.
  * @param kb      K-panel width.
  * @param tile_nr Columns per micro-panel, including zero padding.
+ *
  * @return Number of `vm_float_t` elements required (`tile_nr`-padded).
  */
 static size_t gemm_pack_b_elems(const int jb, const int kb, const int tile_nr)

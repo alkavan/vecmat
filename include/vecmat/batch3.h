@@ -28,6 +28,7 @@
  * @param B Right matrices; item `i` at `B + i * b_stride`.
  * @param b_stride Element stride between right matrices.
  * @param n Number of items.
+ *
  * @return false if a pointer is NULL or `n` is non-positive.
  */
 VEC_API bool vm_batch3_mul(vm_float_t *C, int c_stride,
@@ -43,6 +44,7 @@ VEC_API bool vm_batch3_mul(vm_float_t *C, int c_stride,
  * @param A Input matrices; item `i` at `A + i * a_stride`.
  * @param a_stride Element stride between input matrices.
  * @param n Number of items.
+ *
  * @return false if a pointer is NULL, `n` is non-positive, or any inverse fails.
  */
 VEC_API bool vm_batch3_inverse(vm_float_t *C, int c_stride,
@@ -59,6 +61,7 @@ VEC_API bool vm_batch3_inverse(vm_float_t *C, int c_stride,
  * @param F Input gradients; item `i` at `F + i * f_stride`.
  * @param f_stride Element stride between gradients.
  * @param n Number of items.
+ *
  * @return false if a pointer is NULL, `n` is non-positive, or any polar fails.
  */
 VEC_API bool vm_batch3_polar(vm_float_t *R, int r_stride,
@@ -75,6 +78,7 @@ VEC_API bool vm_batch3_polar(vm_float_t *R, int r_stride,
  * @param b Right tensors; item `i` at `b + i * b_stride`.
  * @param b_stride Element stride between right tensors.
  * @param n Number of items.
+ *
  * @return false if a pointer is NULL or `n` is non-positive.
  */
 VEC_API bool vm_batch3_ddot(vm_float_t *d,

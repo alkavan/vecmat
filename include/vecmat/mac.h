@@ -29,7 +29,6 @@
 
 /**
  * @brief Returns the number of u-velocity MAC face values for the grid.
- *
  * @param g Grid definition.
  * @return Number of u-faces `(nx + 1) * ny * nz`, or zero if the grid is
  *         invalid or the product does not fit in `int`.
@@ -38,7 +37,6 @@ VEC_API int vm_mac_nu(vm_grid3 g);
 
 /**
  * @brief Returns the number of MAC grid v-velocity components.
- *
  * @param g Grid dimensions and spacing.
  * @return Number of v-velocity samples `nx * (ny + 1) * nz`, or zero if the
  *         grid is invalid or the product does not fit in `int`.
@@ -47,7 +45,6 @@ VEC_API int vm_mac_nv(vm_grid3 g);
 
 /**
  * @brief Returns the number of MAC grid faces in the z (vertical) direction.
- *
  * @param g Grid dimensions and spacing.
  * @return Number of vertical MAC faces `nx * ny * (nz + 1)`, or 0 if the
  *         grid is invalid, `nz <= 1`, or the product does not fit in `int`.

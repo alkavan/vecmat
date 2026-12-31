@@ -44,6 +44,7 @@ void vm_spmat_free(vm_spmat *A)
  *
  * @param pa First triplet.
  * @param pb Second triplet.
+ *
  * @return -1, 0, or 1.
  */
 static int trip_cmp(const void *pa, const void *pb)
@@ -65,6 +66,7 @@ static int trip_cmp(const void *pa, const void *pb)
  * @param a First vector.
  * @param b Second vector.
  * @param n Length.
+ *
  * @return a·b.
  */
 static vm_float_t vec_dot(const vm_float_t *a, const vm_float_t *b, const int n)
@@ -81,6 +83,7 @@ static vm_float_t vec_dot(const vm_float_t *a, const vm_float_t *b, const int n)
  *
  * @param a Vector.
  * @param n Length.
+ *
  * @return ||a||₂.
  */
 static vm_float_t vec_norm2(const vm_float_t *a, const int n)
@@ -249,6 +252,7 @@ void vm_cscmat_free(vm_cscmat *A)
  *
  * @param pa First triplet.
  * @param pb Second triplet.
+ *
  * @return -1, 0, or 1.
  */
 static int trip_cmp_csc(const void *pa, const void *pb)
@@ -489,7 +493,6 @@ typedef struct {
 
 /**
  * @brief Free IC(0) factor data.
- *
  * @param ic IC(0) handle (can be NULL).
  */
 static void ic0_free(vm_ic0 *ic)
@@ -508,6 +511,7 @@ static void ic0_free(vm_ic0 *ic)
  *
  * @param ic Output IC(0) handle.
  * @param A SPD-like CSR matrix with a full diagonal.
+ *
  * @return true on success, false on breakdown or error.
  */
 static bool ic0_factor(vm_ic0 *ic, const vm_spmat *A)
@@ -667,7 +671,6 @@ typedef struct {
 
 /**
  * @brief Free ILU(0) factor data.
- *
  * @param ilu ILU(0) handle (can be NULL).
  */
 static void ilu0_free(vm_ilu0 *ilu)
@@ -687,6 +690,7 @@ static void ilu0_free(vm_ilu0 *ilu)
  * @param A CSR matrix.
  * @param row Row index.
  * @param col Column index.
+ *
  * @return Index into `A->col` / `A->val`, or -1 when missing.
  */
 static int csr_find(const vm_spmat *A, const int row, const int col)
@@ -712,6 +716,7 @@ static int csr_find(const vm_spmat *A, const int row, const int col)
  *
  * @param ilu Output ILU(0) handle.
  * @param A CSR matrix with a full diagonal and sorted columns.
+ *
  * @return true on success, false on breakdown or error.
  */
 static bool ilu0_factor(vm_ilu0 *ilu, const vm_spmat *A)
@@ -876,7 +881,6 @@ typedef struct {
 
 /**
  * @brief Free AMG data.
- *
  * @param amg AMG handle (can be NULL).
  */
 static void amg_free(vm_amg *amg)
@@ -942,6 +946,7 @@ static void amg_jacobi_smooth(vm_float_t *x, const vm_spmat *A, const vm_float_t
  *
  * @param amg Output AMG handle.
  * @param A CSR matrix with a usable diagonal.
+ *
  * @return true on success, false on breakdown or error.
  */
 static bool amg_setup(vm_amg *amg, const vm_spmat *A)
@@ -1161,7 +1166,6 @@ typedef struct {
 
 /**
  * @brief Free preconditioner data.
- *
  * @param p Preconditioner (can be NULL).
  */
 static void prec_free(vm_prec *p)
@@ -1186,6 +1190,7 @@ static void prec_free(vm_prec *p)
  * @param p Output preconditioner.
  * @param A CSR matrix.
  * @param kind NONE, JACOBI, SSOR, IC0, ILU0, or AMG.
+ *
  * @return true on success, false on allocation/setup failure.
  */
 static bool prec_setup(vm_prec *p, const vm_spmat *A, const vm_ksp_prec_t kind)
@@ -1798,6 +1803,7 @@ bool vm_gmres(const vm_spmat *A, const vm_float_t *b, vm_float_t *x,
  * @param m Dense matrix.
  * @param r Row index.
  * @param c Column index.
+ *
  * @return Pointer to the entry.
  */
 static vm_float_t *mat_at(const vm_mat *m, const int r, const int c)
@@ -1848,6 +1854,7 @@ static bool chol_factor_left(vm_mat *A)
  * @param A Square matrix.
  * @param k0 First row and column of the block.
  * @param m Block order.
+ *
  * @return True on success.
  */
 static bool chol_factor_right(vm_mat *A, const int k0, const int m)
@@ -1945,6 +1952,7 @@ bool vm_chol_factor(vm_mat *A)
  * @param L Factored lower triangle from `vm_chol_factor`.
  * @param b Right-hand side (length n).
  * @param x Solution (length n).
+ *
  * @return true on success, false on error.
  */
 bool vm_chol_solve(const vm_mat *L, const vm_float_t *b, vm_float_t *x)

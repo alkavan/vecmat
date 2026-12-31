@@ -427,6 +427,7 @@ vm_float_t vm_mat_det(const vm_mat *A)
  * @param j0 First row and column of the block.
  * @param m Block order.
  * @param tol Diagonal singularity cutoff.
+ *
  * @return True on success.
  */
 static bool trtri_upper_unblocked(const vm_mat *A, const int j0, const int m, const vm_float_t tol)
@@ -457,6 +458,7 @@ static bool trtri_upper_unblocked(const vm_mat *A, const int j0, const int m, co
  *
  * @param A Factored matrix; `U` is on and above the diagonal.
  * @param tol Diagonal singularity cutoff.
+ *
  * @return True on success.
  */
 static bool trtri_upper_blocked(const vm_mat *A, const vm_float_t tol)

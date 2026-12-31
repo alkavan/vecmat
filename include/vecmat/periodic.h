@@ -40,6 +40,7 @@
  * @param b   Second positions; length `n`.
  * @param box Positive finite axis lengths.
  * @param n   Vector count.
+ *
  * @return false on a structural error.
  */
 VEC_API bool vm_periodic_delta_ortho(vector3 *res, const vector3 *a,
@@ -58,6 +59,7 @@ VEC_API bool vm_periodic_delta_ortho(vector3 *res, const vector3 *a,
  * @param x   Positions; length `n`. Updated in place.
  * @param box Positive finite axis lengths.
  * @param n   Vector count.
+ *
  * @return false on a structural error.
  */
 VEC_API bool vm_wrap_ortho(vector3 *x, vector3 box, int n);
