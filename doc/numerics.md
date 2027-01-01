@@ -153,14 +153,17 @@ vm_mat_free(&inv);
 
 ## Dense spectral primitives
 
-- `vm_matvec`, `vm_symv` — dense matvec. Symmetric reads the lower triangle.
-- `vm_gemv` — `y = alpha * op(A) * x + beta * y`
-- `vm_ger` — `A += alpha * x * yᵀ`
-- `vm_syr` — `A += alpha * x * xᵀ`. Lower triangle only.
-- `vm_trsv` — triangular solve. LU and Cholesky stay the factored dense solves.
-- `vm_syev` — Jacobi symmetric eigensolve, eigenvalues descending
-- `vm_laplacian` — unnormalized graph Laplacian `L = D − A`
-- `vm_syev_topk` — leading k eigenpairs
+| Name | Formula | Description |
+| -------------- | ---------------------------------- | ----------------------------------------------------------------------- |
+| `vm_matvec` | | Dense matvec. |
+| `vm_symv` | | Dense symmetric matvec. Reads the lower triangle. |
+| `vm_gemv` | `y = alpha * op(A) * x + beta * y` | General dense matvec. |
+| `vm_ger` | `A += alpha * x * yᵀ` | Rank-1 update. |
+| `vm_syr` | `A += alpha * x * xᵀ` | Symmetric rank-1 update. Lower triangle only. |
+| `vm_trsv` | | Triangular solve. LU and Cholesky stay the factored dense solves. |
+| `vm_syev` | | Householder tridiagonalization and implicit QL, eigenvalues descending. |
+| `vm_laplacian` | `L = D − A` | Unnormalized graph Laplacian. |
+| `vm_syev_topk` | | Leading k eigenpairs. |
 
 ## Uniform, normal, and Gaussian ensembles
 
@@ -176,7 +179,7 @@ same bits on every IEEE-754 platform. Seed 0 is valid.
 vm_rng rng;
 vm_rng_seed(&rng, 1);
 vm_float_t u;
-vm_float_t z;
+vm_float_t z; 
 bool ok_u = vm_uniform(&rng, &u);
 bool ok_z = vm_normal(&rng, &z);
 vm_mat A = vm_mat_alloc(4, 4);

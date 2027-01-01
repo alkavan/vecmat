@@ -11,7 +11,7 @@
  * @ingroup vecmat_extras
  *
  * Matrix-vector products (`vm_matvec`, `vm_gemv`, `vm_symv`), rank-1 updates
- * (`vm_ger`, `vm_syr`), triangular solve (`vm_trsv`), Jacobi eigensolve
+ * (`vm_ger`, `vm_syr`), triangular solve (`vm_trsv`), symmetric eigensolve
  * (`vm_syev`, `vm_syev_topk`), unnormalized graph Laplacian, and
  * nearest-neighbor spacing (`vm_nn_spacing_mean`, `vm_nn_spacing_hist`,
  * `vm_pair_correlation`).
@@ -119,17 +119,20 @@ VEC_API bool vm_trsv(const vm_mat *A, vm_float_t *x, bool lower, bool trans, boo
 VEC_API void vm_symv(vm_float_t *y, const vm_mat *A, const vm_float_t *x);
 
 /**
- * @brief Symmetric real eigenvalue decomposition (Jacobi).
+ * @brief Symmetric real eigenvalue decomposition.
  *
- * On success, eigenvalues are written in descending order. Eigenvector
- * columns are written to `V` if non-NULL (`V` must be `n × n`). `A` is
- * overwritten. Returns false on non-square, bad sizes, or numerical failure.
+ * Reduces `A` to tridiagonal form with Householder reflectors, then
+ * diagonalizes that tridiagonal with implicit QL. The lower triangle of
+ * `A` is the input; the upper triangle is ignored. On success,
+ * eigenvalues are written in descending order. Eigenvector columns are
+ * written to `V` if non-NULL (`V` must be `n × n`). `A` is overwritten.
  *
  * @param A Symmetric matrix, overwritten on success.
  * @param eigenvalues Output eigenvalues (length `n`), descending.
  * @param V Optional `n × n` eigenvector matrix (columns).
  *
- * @return true on success.
+ * @return True on success. False on a non-square matrix, a bad `V`,
+ *         allocation failure, or a QL step that does not converge.
  */
 VEC_API bool vm_syev(vm_mat *A, vm_float_t *eigenvalues, vm_mat *V);
 

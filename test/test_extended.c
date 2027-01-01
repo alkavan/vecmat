@@ -1296,6 +1296,142 @@ TEST_CASE(vm_syev_residual, "[spectral]") {
     vm_mat_free(&V);
 }
 
+TEST_CASE(vm_syev_order_one_and_two, "[spectral]") {
+    vm_mat A1 = vm_mat_alloc(1, 1);
+    vm_mat_set(&A1, 0, 0, VM_F(4.5));
+    vm_float_t ev1 = VM_F(0.0);
+    vm_mat V1 = vm_mat_alloc(1, 1);
+    REQUIRE(vm_syev(&A1, &ev1, &V1));
+    REQUIRE(VECMAT_EQ(ev1, VM_F(4.5), EPSILON));
+    REQUIRE(VECMAT_EQ(vm_mat_get(&V1, 0, 0), VM_F(1.0), EPSILON));
+    vm_mat_free(&A1);
+    vm_mat_free(&V1);
+
+    vm_mat A2 = vm_mat_alloc(2, 2);
+    vm_mat_set(&A2, 0, 0, VM_F(2.0));
+    vm_mat_set(&A2, 1, 0, VM_F(1.0));
+    vm_mat_set(&A2, 0, 1, VM_F(1.0));
+    vm_mat_set(&A2, 1, 1, VM_F(2.0));
+    vm_float_t ev2[2];
+    vm_mat V2 = vm_mat_alloc(2, 2);
+    REQUIRE(vm_syev(&A2, ev2, &V2));
+    REQUIRE(VECMAT_EQ(ev2[0], VM_F(3.0), VM_F(1e-5)));
+    REQUIRE(VECMAT_EQ(ev2[1], VM_F(1.0), VM_F(1e-5)));
+    vm_mat_free(&A2);
+    vm_mat_free(&V2);
+}
+
+TEST_CASE(vm_syev_lower_triangle_and_topk, "[spectral]") {
+    const int n = 6;
+    vm_mat A = vm_mat_alloc(n, n);
+    for (int j = 0; j < n; ++j) {
+        for (int i = j; i < n; ++i) {
+            const vm_float_t v = (i == j)
+                ? (vm_float_t)(i + 2)
+                : VM_F(0.2) / (vm_float_t)(i - j + 1);
+            vm_mat_set(&A, i, j, v);
+        }
+        for (int i = 0; i < j; ++i) {
+            vm_mat_set(&A, i, j, VM_F(7.0));
+        }
+    }
+
+    vm_mat Ac = { 0 };
+    REQUIRE(vm_mat_copy(&Ac, &A));
+    vm_float_t ev[6];
+    vm_mat V = vm_mat_alloc(n, n);
+    REQUIRE(vm_syev(&Ac, ev, &V));
+    for (int i = 0; i < n - 1; ++i) {
+        REQUIRE(ev[i] >= ev[i + 1]);
+    }
+
+    vm_mat Asym = vm_mat_alloc(n, n);
+    for (int j = 0; j < n; ++j) {
+        for (int i = 0; i < n; ++i) {
+            const int r = (i > j) ? i : j;
+            const int c = (i > j) ? j : i;
+            vm_mat_set(&Asym, i, j, vm_mat_get(&A, r, c));
+        }
+    }
+
+    const vm_float_t tol = VM_F(2e-4);
+    for (int c = 0; c < n; ++c) {
+        vm_float_t x[6];
+        vm_float_t y[6];
+        for (int r = 0; r < n; ++r) {
+            x[r] = vm_mat_get(&V, r, c);
+        }
+        vm_matvec(y, &Asym, x);
+        for (int r = 0; r < n; ++r) {
+            REQUIRE(VECMAT_EQ(y[r], ev[c] * x[r], tol));
+        }
+    }
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) {
+            vm_float_t d = VM_F(0.0);
+            for (int r = 0; r < n; ++r) {
+                d += vm_mat_get(&V, r, i) * vm_mat_get(&V, r, j);
+            }
+            REQUIRE(VECMAT_EQ(d, (i == j) ? VM_F(1.0) : VM_F(0.0), tol));
+        }
+    }
+
+    vm_float_t top[3];
+    vm_mat Vk = vm_mat_alloc(n, 3);
+    REQUIRE(vm_syev_topk(&A, 3, top, &Vk));
+    for (int i = 0; i < 3; ++i) {
+        REQUIRE(VECMAT_EQ(top[i], ev[i], tol));
+        vm_float_t dot = VM_F(0.0);
+        for (int r = 0; r < n; ++r) {
+            dot += vm_mat_get(&V, r, i) * vm_mat_get(&Vk, r, i);
+        }
+        REQUIRE(VECMAT_FABS(dot) > VM_F(1.0) - tol);
+    }
+
+    vm_mat_free(&A);
+    vm_mat_free(&Ac);
+    vm_mat_free(&V);
+    vm_mat_free(&Asym);
+    vm_mat_free(&Vk);
+}
+
+TEST_CASE(vm_syev_goe_residual, "[spectral]") {
+    const int n = 32;
+    vm_rng rng;
+    vm_rng_seed(&rng, 3);
+    vm_mat A = vm_mat_alloc(n, n);
+    REQUIRE(vm_goe(&A, &rng));
+    vm_mat Ac = { 0 };
+    REQUIRE(vm_mat_copy(&Ac, &A));
+    vm_float_t ev[32];
+    vm_mat V = vm_mat_alloc(n, n);
+    REQUIRE(vm_syev(&Ac, ev, &V));
+
+    const vm_float_t tol = VM_F(5e-4);
+    for (int c = 0; c < n; ++c) {
+        vm_float_t x[32];
+        vm_float_t y[32];
+        vm_float_t nrm = VM_F(0.0);
+        for (int r = 0; r < n; ++r) {
+            x[r] = vm_mat_get(&V, r, c);
+        }
+        vm_matvec(y, &A, x);
+        for (int r = 0; r < n; ++r) {
+            const vm_float_t e = y[r] - ev[c] * x[r];
+            nrm += e * e;
+        }
+        REQUIRE(VECMAT_SQRT(nrm) < tol);
+        REQUIRE(ev[c] >= ev[n - 1]);
+        if (c + 1 < n) {
+            REQUIRE(ev[c] >= ev[c + 1]);
+        }
+    }
+
+    vm_mat_free(&A);
+    vm_mat_free(&Ac);
+    vm_mat_free(&V);
+}
+
 TEST_CASE(vm_gemv_alpha_beta_trans_alias, "[spectral]") {
     vm_mat A = vm_mat_alloc(2, 3);
     vm_mat_set(&A, 0, 0, VM_F(1.0));

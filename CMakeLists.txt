@@ -379,6 +379,7 @@ set(VECMAT_FLOAT_SOURCES
         src/features/soa3.c
         src/solvers/lu.c
         src/solvers/qr.c
+        src/solvers/syev.c
         src/solvers/svd.c
         src/solvers/eigen3.c
         src/solvers/polar.c
