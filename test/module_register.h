@@ -6,8 +6,15 @@
 #define VECMAT_MODULE_REGISTER_H
 
 /**
- * Defined in the generated vecmat_module_register.c. Empty unless a backend
- * listed in VECMAT_MODULES appended a register call. Not a library export.
+ * @file
+ * @brief Generated backend-module registration for tests and benchmarks.
+ */
+
+/**
+ * @brief Register every backend named in `VECMAT_MODULES`.
+ *
+ * Defined in the generated `vecmat_module_register.c`. Empty unless a
+ * backend appended a register call. Not a library export.
  */
 void vm_backend_modules_register(void);
 

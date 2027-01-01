@@ -1946,15 +1946,6 @@ bool vm_chol_factor(vm_mat *A)
     return true;
 }
 
-/**
- * @brief Solve L Lᵀ x = b after `vm_chol_factor`.
- *
- * @param L Factored lower triangle from `vm_chol_factor`.
- * @param b Right-hand side (length n).
- * @param x Solution (length n).
- *
- * @return true on success, false on error.
- */
 bool vm_chol_solve(const vm_mat *L, const vm_float_t *b, vm_float_t *x)
 {
     if (!L || !L->data || !b || !x || L->rows <= 0 || L->rows != L->cols) {

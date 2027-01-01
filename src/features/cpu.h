@@ -5,13 +5,18 @@
 #ifndef VECMAT_FEATURES_CPU_H
 #define VECMAT_FEATURES_CPU_H
 
+/**
+ * @file
+ * @brief Private dispatch declarations and scalar-kernel linkage.
+ *
+ * When dispatch is off, a `_scalar` body is static and inlined into the
+ * public function in the same TU. When dispatch is on, it has external
+ * linkage so `dispatch.c` can take its address. This header also declares
+ * the ISA kernel entry points and the selected `_ptr` table.
+ */
+
 #include <vecmat.h>
 
-/*
- * Scalar kernel linkage. When dispatch is off the _scalar body is static and
- * inlined into the public function in the same TU. When dispatch is on it has
- * external linkage so dispatch.c can take its address.
- */
 #ifdef VECMAT_RUNTIME_DISPATCH
 #define VECMAT_SCALAR_API
 #else

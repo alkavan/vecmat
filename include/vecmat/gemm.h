@@ -174,10 +174,10 @@ VEC_API void vm_gemm_set_threads(int n);
  * `mr` and `nr` are the tile the kernel was registered with. They are not
  * arguments: the packer pads to that shape before the call.
  *
- * @param acc Accumulator tile, updated in place. Column `j` starts at `j*mr`.
- * @param Ap  Packed A panel, `mr` values per k, including zero padding.
- * @param Bp  Packed B panel, `nr` values per k, including zero padding.
- * @param K   Number of packed inner-dimension steps.
+ * `acc` is the accumulator tile, updated in place. Column `j` starts at `j*mr`.
+ * `Ap` is the packed A panel, `mr` values per k, including zero padding.
+ * `Bp` is the packed B panel, `nr` values per k, including zero padding.
+ * `K` is the number of packed inner-dimension steps.
  */
 typedef void (*vm_gemm_ukernel_fn)(vm_float_t *acc, const vm_float_t *Ap,
                                    const vm_float_t *Bp, int K);

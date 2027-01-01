@@ -3,7 +3,7 @@
 Dispatch, ISA notes, backends, and exports. The README keeps the selection
 order and the ISA matrix.
 
-## `_ptr` kernels
+## Pointer kernels
 
 The real work lives in `_ptr` functions (pointers in, pointers out).
 The dispatched set is `VECMAT_DISPATCH_LIST` in `vecmat/backend.h`.

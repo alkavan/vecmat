@@ -5,11 +5,14 @@
 #ifndef VECMAT_ABI_H
 #define VECMAT_ABI_H
 
-/*
- * Maps unsuffixed float APIs to name32 / name64.
- * Integer and vm_cpu_* stay unsuffixed.
- * Application TUs pick 64-bit aliases with VECMAT_USE_F64.
- * Library objects set VECMAT_ABI_BITS to 32 or 64.
+/**
+ * @file
+ * @brief Maps unsuffixed float APIs to `name32` / `name64`.
+ * @ingroup vecmat_core
+ *
+ * Integer names and `vm_cpu_*` stay unsuffixed. An application TU picks
+ * the 64-bit aliases with `VECMAT_USE_F64`. Library objects set
+ * `VECMAT_ABI_BITS` to 32 or 64.
  */
 
 #if defined(VECMAT_ABI_BITS)

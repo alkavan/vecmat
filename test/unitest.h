@@ -5,6 +5,14 @@
 #ifndef UNITEST_H
 #define UNITEST_H
 
+/**
+ * @file
+ * @brief Minimal unit-test and benchmark harness.
+ *
+ * `TEST_CASE` and `BENCHMARK` register functions that `unitest` runs.
+ * Filters use the case name and tags. Failures throw through `except.h`.
+ */
+
 #include <time.h>
 #include <stdio.h>
 #include <stdlib.h>

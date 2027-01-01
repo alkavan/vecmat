@@ -5,8 +5,13 @@
 #ifndef VECMAT_FEATURES_GEMM_KERNEL_H
 #define VECMAT_FEATURES_GEMM_KERNEL_H
 
-/* Pack / block sizes shared by the driver and ISA micro-kernels.
- * MR/NR are the default 8×8 tile. A selected tile may be larger, up to the max. */
+/**
+ * @file
+ * @brief Pack and block sizes shared by the GEMM driver and ISA micro-kernels.
+ *
+ * `MR` / `NR` are the default 8×8 tile. A selected tile may be larger, up
+ * to the max.
+ */
 enum {
     VM_GEMM_MC = 128,
     VM_GEMM_NC = 128,

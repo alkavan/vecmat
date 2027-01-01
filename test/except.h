@@ -5,10 +5,17 @@
 #ifndef EXCEPT_H
 #define EXCEPT_H
 
+/**
+ * @file
+ * @brief setjmp / longjmp helpers used by the unit tests.
+ *
+ * Define `jmp_buf _except_buf` in the global scope. `TRY` / `CATCH` /
+ * `END_TRY` wrap a test body, and `THROW` jumps back to that buffer.
+ */
+
 #include <setjmp.h>
 
-// Global jump buffer for exception handling.
-// Define in the global scope: jmp_buf _except_buf;
+/** Jump buffer used by `TRY` and `THROW`. */
 extern jmp_buf _except_buf;
 
 #define TRY do { \

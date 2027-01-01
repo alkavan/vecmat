@@ -5,9 +5,12 @@
 #ifndef VECMAT_SIMD_POSZERO_H
 #define VECMAT_SIMD_POSZERO_H
 
-/*
- * +0 + (-0) is +0. MSVC /O2 folds an add of a literal +0 vector to a
- * no-op, which leaves -0 unchanged. A volatile +0 keeps the add.
+/**
+ * @file
+ * @brief Positive-zero helpers for SIMD kernels.
+ *
+ * `+0 + (-0)` is `+0`. MSVC `/O2` folds an add of a literal `+0` vector to
+ * a no-op, which leaves `-0` unchanged. A volatile `+0` keeps the add.
  */
 static inline float vm_poszero_f32(void)
 {
