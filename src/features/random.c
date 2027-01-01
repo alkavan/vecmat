@@ -162,9 +162,11 @@ static void box_muller(vm_rng *rng, double *z0, double *z1)
     *z1 = radius * sine;
 }
 
-/*
- * Box–Muller pair cache. `rng` is the splitmix64 source. After a pair is
- * drawn, `spare` holds the unused partner and `have` is true.
+/**
+ * @brief Box-Muller pair cache for normal draws.
+ *
+ * `rng` is the splitmix64 source. After a pair is drawn, `spare` holds the
+ * unused partner and `have` is true.
  */
 typedef struct {
     vm_rng *rng;

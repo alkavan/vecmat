@@ -10,9 +10,9 @@
  * @brief Continuum strain measures, isotropic Hooke stress, and a J2 return.
  * @ingroup vecmat_extras
  *
- * Right Cauchy–Green \f$C = F^T F\f$, Green–Lagrange \f$E = \tfrac12(C - I)\f$,
- * Almansi \f$e = \tfrac12(I - b^{-1})\f$ with \f$b = F F^T\f$, and logarithmic
- * strain from the stretches of the right stretch \f$U\f$. Strain measures
+ * Right Cauchy–Green `C = F^T F`, Green–Lagrange `E = 1/2(C - I)`,
+ * Almansi `e = 1/2(I - b^-1)` with `b = F F^T`, and logarithmic
+ * strain from the stretches of the right stretch `U`. Strain measures
  * return `matrix3`. Isotropic Hooke maps a Voigt-6 strain to stress.
  * The J2 return maps that trial stress onto the von Mises surface.
  */
@@ -22,38 +22,38 @@
 #include "vecmat/sym3.h"
 
 /**
- * @brief Right Cauchy–Green tensor \f$C = F^T F\f$.
+ * @brief Right Cauchy–Green tensor `C = F^T F`.
  * @param F Deformation gradient.
- * @return \f$C\f$. Identity if `F` is NULL.
+ * @return `C`. Identity if `F` is NULL.
  */
 VEC_API matrix3 vm_strain_cauchy_green(const matrix3 *F);
 
 /**
- * @brief Green–Lagrange strain \f$E = \tfrac12(C - I)\f$.
+ * @brief Green–Lagrange strain `E = 1/2(C - I)`.
  *
  * A pure rotation yields the zero tensor.
  *
  * @param F Deformation gradient.
- * @return \f$E\f$. Zero if `F` is NULL.
+ * @return `E`. Zero if `F` is NULL.
  */
 VEC_API matrix3 vm_strain_green_lagrange(const matrix3 *F);
 
 /**
- * @brief Almansi (Eulerian) strain \f$e = \tfrac12(I - b^{-1})\f$, \f$b = F F^T\f$.
+ * @brief Almansi (Eulerian) strain `e = 1/2(I - b^-1)`, `b = F F^T`.
  *
  * @param e Output strain. Untouched on failure.
  * @param F Deformation gradient.
  *
- * @return false if `F` is NULL or \f$b\f$ is singular.
+ * @return false if `F` is NULL or `b` is singular.
  */
 VEC_API bool vm_strain_almansi(matrix3 *e, const matrix3 *F);
 
 /**
- * @brief Logarithmic strain \f$\ln(U)\f$ from a symmetric positive-definite \f$U\f$.
+ * @brief Logarithmic strain `ln(U)` from a symmetric positive-definite `U`.
  *
- * Spectral: \f$U = Q\,\mathrm{diag}(\lambda)\,Q^T\f$ gives
- * \f$\ln(U) = Q\,\mathrm{diag}(\ln\lambda)\,Q^T\f$.
- * For \f$U = \lambda I\f$ the result is \f$\ln(\lambda)\,I\f$.
+ * Spectral: `U = Q diag(lambda) Q^T` gives
+ * `ln(U) = Q diag(ln lambda) Q^T`.
+ * For `U = lambda I` the result is `ln(lambda) I`.
  *
  * @param log_e Output logarithmic strain.
  * @param U Right stretch (symmetric positive definite).
@@ -63,7 +63,7 @@ VEC_API bool vm_strain_almansi(matrix3 *e, const matrix3 *F);
 VEC_API bool vm_strain_logarithmic(matrix3 *log_e, const matrix3 *U);
 
 /**
- * @brief Logarithmic strain of the right stretch of \f$F\f$.
+ * @brief Logarithmic strain of the right stretch of `F`.
  *
  * Calls `mat3_polar`. Fails when polar fails (reflection, non-positive stretch).
  *
@@ -87,7 +87,7 @@ VEC_API bool vm_strain_logarithmic_from_grad(matrix3 *log_e, const matrix3 *F);
 VEC_API bool vm_strain_rotation_to_quat(quaternion *q, const matrix3 *R);
 
 /**
- * @brief Isotropic Hooke stress \f$\sigma = \lambda (\operatorname{tr} \varepsilon)\,I + 2\mu \varepsilon\f$.
+ * @brief Isotropic Hooke stress `sigma = lambda (tr epsilon) I + 2 mu epsilon`.
  *
  * `eps` is Voigt-6 strain with tensor shear. `lambda` and `mu` are the
  * Lamé parameters. `vm_hydro_viscous` applies the same combination to a
@@ -105,7 +105,7 @@ VEC_API vm_sym3 vm_hooke_isotropic(const vm_sym3 *eps, vm_float_t lambda, vm_flo
  * @brief J2 radial return of isotropic Hooke trial stress.
  *
  * Trial stress is `vm_hooke_isotropic`. The von Mises equivalent is
- * \f$q = \sqrt{3 J_2}\f$. When \f$q \le \sigma_Y\f$ the trial stress is
+ * `q = sqrt(3 J_2)`. When `q <= sigma_Y` the trial stress is
  * returned. Otherwise the deviator is scaled onto the yield surface and
  * the hydrostatic part is kept. Perfect plasticity: no hardening and no
  * plastic-strain state. `eps` is Voigt-6 strain with tensor shear.
@@ -113,7 +113,7 @@ VEC_API vm_sym3 vm_hooke_isotropic(const vm_sym3 *eps, vm_float_t lambda, vm_flo
  * @param eps Voigt-6 strain.
  * @param lambda First Lamé parameter.
  * @param mu Shear modulus. Must be positive.
- * @param yield Yield stress \f$\sigma_Y\f$. Must be positive.
+ * @param yield Yield stress `sigma_Y`. Must be positive.
  *
  * @return Returned Cauchy stress as Voigt-6. Zero if `eps` is NULL, or if
  * `mu` or `yield` is not positive.

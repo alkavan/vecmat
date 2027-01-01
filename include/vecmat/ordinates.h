@@ -10,7 +10,7 @@
  * @brief Discrete-ordinates moments and diamond-difference sweep.
  * @ingroup vecmat_extras
  *
- * Uses caller-owned \f$S_N\f$ nodes from `vm_angular_sn`. One sweep
+ * Uses caller-owned `S_N` nodes from `vm_angular_sn`. One sweep
  * updates cell-centered angular intensity for a given source. Source
  * iteration, time dependence, and scattering assembly stay with the
  * caller. Planck emission, ray march, and Rosseland diffusion stay in
@@ -26,7 +26,7 @@
 #include "vecmat/ode.h"
 
 /**
- * @brief Scalar flux \f$\phi = \sum_m w_m I_m\f$.
+ * @brief Scalar flux `phi = sum_m w_m I_m`.
  *
  * @param w Ordinate weights; length `n`.
  * @param I Intensity at each ordinate; length `n`.
@@ -37,7 +37,7 @@
 VEC_API vm_float_t vm_ordinates_phi(const vm_float_t *w, const vm_float_t *I, int n);
 
 /**
- * @brief First angular moment \f$J = \sum_m w_m \Omega_m I_m\f$.
+ * @brief First angular moment `J = sum_m w_m Omega_m I_m`.
  *
  * @param Jx Output current in x.
  * @param Jy Output current in y.
@@ -59,9 +59,9 @@ VEC_API bool vm_ordinates_current(vm_float_t *Jx, vm_float_t *Jy, vm_float_t *Jz
 /**
  * @brief One-cell diamond-difference update on a 1-D slab.
  *
- * \f$a = |\mu|/\Delta x\f$,
- * \f$I = (2 a I_{\mathrm{in}} + Q)/(2 a + \sigma)\f$,
- * \f$I_{\mathrm{out}} = 2 I - I_{\mathrm{in}}\f$.
+ * `a = |mu|/Delta x`,
+ * `I = (2 a I_in + Q)/(2 a + sigma)`,
+ * `I_out = 2 I - I_in`.
  *
  * @param I_in Incoming intensity.
  * @param Q Cell source.
@@ -78,7 +78,7 @@ VEC_API vm_float_t vm_ordinates_diamond(vm_float_t I_in, vm_float_t Q, vm_float_
 /**
  * @brief One-cell step-characteristic update on a 1-D slab.
  *
- * Path length \f$s = \Delta x / |\mu|\f$. Uses `vm_ray_transmit` and
+ * Path length `s = Delta x / |mu|`. Uses `vm_ray_transmit` and
  * `vm_ray_emit`. When `sigma <= 0` the intensity grows by `Q s`.
  *
  * @param I_in Incoming intensity.

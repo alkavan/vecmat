@@ -810,6 +810,9 @@ bool vm_lanczos(const int n, const int k,
     return ok;
 }
 
+/**
+ * @brief Dense matrix passed through to the Lanczos matvec.
+ */
 typedef struct {
     const vm_mat *A;
 } lanczos_dense_ctx;

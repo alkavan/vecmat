@@ -66,15 +66,29 @@ enum {
 /** Most devices, the built-in CPU device included. */
 #define VM_DEVICE_MAX 8
 
-typedef struct vm_device vm_device; /**< Registered device; never freed. */
-typedef struct vm_buffer vm_buffer; /**< Device memory or wrapped host memory. */
-typedef struct vm_queue vm_queue;   /**< In-order command queue. */
+/**
+ * @brief Registered device; never freed.
+ */
+typedef struct vm_device vm_device;
 
+/**
+ * @brief Device memory or wrapped host memory.
+ */
+typedef struct vm_buffer vm_buffer;
+
+/**
+ * @brief In-order command queue.
+ */
+typedef struct vm_queue vm_queue;
+
+/**
+ * @brief Device kind reported by `vm_device_info`.
+ */
 typedef enum vm_device_kind {
-    VM_DEVICE_CPU = 0,
-    VM_DEVICE_GPU = 1,
-    VM_DEVICE_NPU = 2,
-    VM_DEVICE_ACCEL = 3
+    VM_DEVICE_CPU = 0,   /**< Built-in CPU device. */
+    VM_DEVICE_GPU = 1,   /**< GPU. */
+    VM_DEVICE_NPU = 2,   /**< NPU. */
+    VM_DEVICE_ACCEL = 3  /**< Other accelerator. */
 } vm_device_kind;
 
 /** Element types. Explicit, so device ops do not depend on the TU width. */
@@ -111,12 +125,15 @@ typedef enum vm_device_op {
 /* Bit 2 is reserved for fixed-graph devices (capture/compile/replay). */
 /** @} */
 
+/**
+ * @brief Device description filled by `vm_device_info_get`.
+ */
 typedef struct vm_device_info {
-    vm_device_kind kind;
-    const char *name;  /**< Stable, unique, non-empty; owned by the device. */
-    uint32_t dtypes;   /**< `VM_DTYPE_BIT()` set of supported element types. */
-    uint32_t caps;     /**< `VM_DEVICE_CAP_*` bits. */
-    size_t mem_bytes;  /**< Device memory size; 0 if shared or unknown. */
+    vm_device_kind kind; /**< CPU, GPU, NPU, or accelerator. */
+    const char *name;    /**< Stable, unique, non-empty; owned by the device. */
+    uint32_t dtypes;     /**< `VM_DTYPE_BIT()` set of supported element types. */
+    uint32_t caps;       /**< `VM_DEVICE_CAP_*` bits. */
+    size_t mem_bytes;    /**< Device memory size; 0 if shared or unknown. */
 } vm_device_info;
 
 /**

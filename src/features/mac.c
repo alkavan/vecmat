@@ -108,6 +108,9 @@ void vm_mac_curl(vm_float_t *cx, vm_float_t *cy, vm_float_t *cz,
     mac_curl_xy(cx, cy, u, v, w, g);
 }
 
+/**
+ * @brief Clamped sample indices and blend weight on one MAC axis.
+ */
 typedef struct mac_axis {
     int i0;
     int i1;

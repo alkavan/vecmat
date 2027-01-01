@@ -7,7 +7,7 @@
  * @brief NEON neighbor loops for the SPH density sum and pressure gradient.
  *
  * Same kernels as the scalar path: cubic spline and Wendland C2, support
- * \(r < 2h\), normalized. Neighbors are processed 4-wide (f32) or 2-wide
+ * r < 2h, normalized. Neighbors are processed 4-wide (f32) or 2-wide
  * (f64). No hardware gather; indices are loaded scalar then packed into a
  * vector. The scalar functions stay the fallback.
  */

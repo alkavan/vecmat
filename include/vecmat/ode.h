@@ -296,7 +296,7 @@ VEC_API int vm_grid_cell(vm_grid3 g, int i, int j, int k);
 VEC_API bool vm_grid_laplacian(vm_spmat *A, vm_grid3 g, vm_bc_t bc);
 
 /**
- * @brief Lumped acceleration scale \f$a = f / m\f$.
+ * @brief Lumped acceleration scale `a = f / m`.
  *
  * Force and acceleration are interleaved, `n` nodes by `dim` components.
  * Mass is per node. `m[i] > 0` is required.
@@ -313,7 +313,7 @@ VEC_API bool vm_lumped_accel(vm_float_t *a, const vm_float_t *f,
                              const vm_float_t *m, int n, int dim);
 
 /**
- * @brief Rayleigh damping saxpy, \f$f -= \alpha m v + \beta f_{int}\f$.
+ * @brief Rayleigh damping saxpy, `f -= alpha m v + beta f_int`.
  *
  * Component-wise over interleaved arrays. `f_int` can be NULL.
  *

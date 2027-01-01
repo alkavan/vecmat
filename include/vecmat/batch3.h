@@ -19,7 +19,7 @@
 #include "vecmat/abi.h"
 
 /**
- * @brief Batched 3×3 multiply, \(C_i = A_i B_i\).
+ * @brief Batched 3×3 multiply, `C_i = A_i B_i`.
  *
  * @param C Output matrices; item `i` at `C + i * c_stride`.
  * @param c_stride Element stride between output matrices.
@@ -52,7 +52,7 @@ VEC_API bool vm_batch3_inverse(vm_float_t *C, int c_stride,
                                int n);
 
 /**
- * @brief Batched polar decomposition, \(F_i = R_i U_i\).
+ * @brief Batched polar decomposition, `F_i = R_i U_i`.
  *
  * @param R Output rotations; item `i` at `R + i * r_stride`.
  * @param r_stride Element stride between rotations.
@@ -70,7 +70,7 @@ VEC_API bool vm_batch3_polar(vm_float_t *R, int r_stride,
                              int n);
 
 /**
- * @brief Batched Voigt-6 double contraction, \(d_i = a_i : b_i\).
+ * @brief Batched Voigt-6 double contraction, `d_i = a_i : b_i`.
  *
  * @param d Output scalars; length `n`.
  * @param a Left tensors; item `i` at `a + i * a_stride`.

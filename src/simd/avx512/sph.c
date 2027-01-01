@@ -7,7 +7,7 @@
  * @brief AVX-512 neighbor loops for the SPH density sum and pressure gradient.
  *
  * Same kernels as the scalar path: cubic spline and Wendland C2, support
- * \(r < 2h\), normalized. Neighbors are gathered 16-wide (f32) or 8-wide
+ * r < 2h, normalized. Neighbors are gathered 16-wide (f32) or 8-wide
  * (f64). The scalar functions stay the fallback.
  */
 

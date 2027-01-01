@@ -20,6 +20,9 @@
 
 typedef uint16_t vm_bf16_t; /**< bfloat16 bits. Not a C type. */
 
+/**
+ * @brief 4-D vector of bfloat16 components.
+ */
 typedef struct vm_vec4_bf16 {
     union {
         struct {
@@ -32,6 +35,9 @@ typedef struct vm_vec4_bf16 {
     };
 } vm_vec4_bf16;
 
+/**
+ * @brief 4x4 column-major matrix of bfloat16 components.
+ */
 typedef struct vm_mat4_bf16 {
     union {
         struct {

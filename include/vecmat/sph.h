@@ -10,7 +10,7 @@
  * @brief SPH kernels and per-particle discretizations.
  * @ingroup vecmat_extras
  *
- * Cubic spline and Wendland C2, both supported on \f$r < 2h\f$ and normalized
+ * Cubic spline and Wendland C2, both supported on `r < 2h` and normalized
  * so the integral is 1. Neighbor lists are arrays of indices. A uniform
  * linked-cell bin and a CSR neighbor build sit next to the kernels; the
  * caller owns every buffer.
@@ -28,7 +28,7 @@ typedef enum {
 } vm_sph_kernel_t;
 
 /**
- * @brief Kernel value \f$W(r, h)\f$.
+ * @brief Kernel value `W(r, h)`.
  *
  * @param r Separation.
  * @param h Smoothing length.
@@ -40,19 +40,19 @@ typedef enum {
 VEC_API vm_float_t vm_sph_w(vm_float_t r, vm_float_t h, int dim, int kernel);
 
 /**
- * @brief Radial derivative \f$dW/dr\f$.
+ * @brief Radial derivative `dW/dr`.
  *
  * @param r Separation.
  * @param h Smoothing length.
  * @param dim Dimension, 1, 2, or 3.
  * @param kernel `VM_SPH_CUBIC` or `VM_SPH_WENDLAND`.
  *
- * @return Radial derivative. Zero at \f$r = 0\f$.
+ * @return Radial derivative. Zero at `r = 0`.
  */
 VEC_API vm_float_t vm_sph_dw(vm_float_t r, vm_float_t h, int dim, int kernel);
 
 /**
- * @brief Density sum \f$\rho_i = m_i W(0, h) + \sum_j m_j W_{ij}\f$.
+ * @brief Density sum `rho_i = m_i W(0, h) + sum_j m_j W_ij`.
  *
  * An empty neighbor list returns the self term only. `z` can be NULL in 1-D
  * and 2-D.
@@ -78,7 +78,7 @@ VEC_API vm_float_t vm_sph_density(const vm_float_t *x, const vm_float_t *y,
 /**
  * @brief Symmetric pressure gradient.
  *
- * \f$\sum_j m_j (p_i/\rho_i^2 + p_j/\rho_j^2) \nabla W_{ij}\f$.
+ * `sum_j m_j (p_i/rho_i^2 + p_j/rho_j^2) grad W_ij`.
  *
  * @param gx Output x component.
  * @param gy Output y component.
@@ -106,7 +106,7 @@ VEC_API bool vm_sph_pressure_grad(vm_float_t *gx, vm_float_t *gy, vm_float_t *gz
                                   vm_float_t h, int dim, int kernel);
 
 /**
- * @brief Continuity rate \f$d\rho_i/dt = \sum_j m_j (v_i - v_j)\cdot\nabla W_{ij}\f$.
+ * @brief Continuity rate `d rho_i / dt = sum_j m_j (v_i - v_j) · grad W_ij`.
  *
  * No self term. An empty neighbor list returns 0. This is the rate; the
  * caller integrates it.
@@ -123,9 +123,8 @@ VEC_API vm_float_t vm_sph_continuity(const vm_float_t *x, const vm_float_t *y,
 /**
  * @brief Laminar viscosity acceleration (Morris form).
  *
- * \f$a_i = \sum_j m_j \frac{\mu_i+\mu_j}{\rho_i\rho_j}
- *        \frac{(v_i-v_j)\cdot r_{ij}}{r_{ij}^2+(\eta h)^2}\nabla_i W_{ij}\f$.
- * Add the result to \f$dv/dt\f$. `eta` is the dimensionless floor; 0 is allowed.
+ * `a_i = sum_j m_j ((mu_i+mu_j)/(rho_i rho_j)) ((v_i-v_j)·r_ij)/(r_ij^2+(eta h)^2) grad_i W_ij`.
+ * Add the result to `dv/dt`. `eta` is the dimensionless floor; 0 is allowed.
  *
  * @return false if a required pointer is NULL, `h` is non-positive, or a
  * density is non-positive.
@@ -141,15 +140,15 @@ VEC_API bool vm_sph_viscosity(vm_float_t *ax, vm_float_t *ay, vm_float_t *az,
                               vm_float_t h, vm_float_t eta, int dim, int kernel);
 
 /**
- * @brief Monaghan pair artificial viscosity \f$\Pi_{ij}\f$.
+ * @brief Monaghan pair artificial viscosity `Pi_ij`.
  *
- * \f$\mu_{ij} = h(v\cdot r)/(r^2+(\eta h)^2)\f$.
- * \f$\Pi = (-\alpha \bar c\,\mu + \beta\mu^2)/\bar\rho\f$ when
- * \f$v\cdot r < 0\f$, else 0. \f$\bar c\f$ and \f$\bar\rho\f$ are arithmetic
+ * `mu_ij = h (v · r) / (r^2 + (eta h)^2)`.
+ * `Pi = (-alpha c_bar mu + beta mu^2) / rho_bar` when
+ * `v · r < 0`, else 0. `c_bar` and `rho_bar` are arithmetic
  * means. This is the pair term; `vm_hydro_q` is the grid form.
  *
  * @param r Separation, non-negative.
- * @param v_dot_r \f$(v_i-v_j)\cdot(x_i-x_j)\f$.
+ * @param v_dot_r `(v_i-v_j)·(x_i-x_j)`.
  * @param rho_i Density of particle `i`.
  * @param rho_j Density of particle `j`.
  * @param c_i Sound speed of particle `i`.
@@ -168,9 +167,9 @@ VEC_API vm_float_t vm_sph_pi(vm_float_t r, vm_float_t v_dot_r,
                              vm_float_t eta);
 
 /**
- * @brief Artificial-viscosity acceleration \f$a_i = -\sum_j m_j\Pi_{ij}\nabla_i W_{ij}\f$.
+ * @brief Artificial-viscosity acceleration `a_i = -sum_j m_j Pi_ij grad_i W_ij`.
  *
- * Add the result to \f$dv/dt\f$. Uses `vm_sph_pi`.
+ * Add the result to `dv/dt`. Uses `vm_sph_pi`.
  *
  * @return false on invalid input or a non-positive density.
  */
@@ -206,7 +205,7 @@ VEC_API bool vm_sph_forces(vm_float_t *gx, vm_float_t *gy, vm_float_t *gz,
                            vm_float_t eta, int dim, int kernel);
 
 /**
- * @brief XSPH velocity correction \f$\delta v_i = \varepsilon\sum_j (m_j/\rho_j)(v_j-v_i)W_{ij}\f$.
+ * @brief XSPH velocity correction `delta v_i = epsilon sum_j (m_j/rho_j)(v_j-v_i) W_ij`.
  *
  * Add the result to the velocity. `epsilon` is the filter strength.
  *
@@ -224,10 +223,10 @@ VEC_API bool vm_sph_xsph(vm_float_t *dvx, vm_float_t *dvy, vm_float_t *dvz,
 /**
  * @brief Tensile-instability correction (Monaghan).
  *
- * \f$f_{ij} = W(r_{ij})/W(\Delta)\f$, \f$R = \varepsilon|p|/\rho^2\f$ when
- * \f$p < 0\f$, else 0. Returns
- * \f$a_i = -\sum_j m_j(R_i+R_j) f_{ij}^{n}\nabla_i W_{ij}\f$.
- * Add the result to \f$dv/dt\f$. `delta` is the reference spacing; `nexp` is
+ * `f_ij = W(r_ij)/W(Delta)`, `R = epsilon|p|/rho^2` when
+ * `p < 0`, else 0. Returns
+ * `a_i = -sum_j m_j (R_i+R_j) f_ij^n grad_i W_ij`.
+ * Add the result to `dv/dt`. `delta` is the reference spacing; `nexp` is
  * the exponent (4 is the usual choice).
  *
  * @return false on invalid input, a non-positive density, or `W(delta) == 0`.
@@ -244,9 +243,9 @@ VEC_API bool vm_sph_tensile(vm_float_t *ax, vm_float_t *ay, vm_float_t *az,
 /**
  * @brief Repulsive acceleration from a plane.
  *
- * `n` is a unit normal pointing into the fluid. `gap = (p - q) \cdot n`.
+ * `n` is a unit normal pointing into the fluid. `gap = (p - q) · n`.
  * For `0 < gap < cutoff`,
- * \f$a = s\big((c/g)^4 - (c/g)^2\big) n\f$; otherwise 0. One particle, one
+ * `a = s((c/g)^4 - (c/g)^2) n`; otherwise 0. One particle, one
  * plane; the caller loops.
  *
  * @return false if an output pointer is NULL or `cutoff` is non-positive.
@@ -260,9 +259,9 @@ VEC_API bool vm_sph_wall(vm_float_t *ax, vm_float_t *ay, vm_float_t *az,
 /**
  * @brief Repulsive acceleration from boundary particles.
  *
- * For each boundary index with \f$r < r_0\f$,
- * \f$a \mathrel{+}= m_j s\big((r_0/r)^4-(r_0/r)^2\big) r_{ij}/r^2\f$.
- * Add the result to \f$dv/dt\f$.
+ * For each boundary index with `r < r_0`,
+ * `a += m_j s((r_0/r)^4-(r_0/r)^2) r_ij/r^2`.
+ * Add the result to `dv/dt`.
  *
  * @param ax Output x acceleration.
  * @param ay Output y acceleration.

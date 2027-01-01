@@ -20,6 +20,9 @@
 
 typedef uint16_t vm_fp16_t; /**< IEEE binary16 bits. Not a C `_Float16`. */
 
+/**
+ * @brief 4-D vector of IEEE binary16 components.
+ */
 typedef struct vm_vec4_fp16 {
     union {
         struct {
@@ -32,6 +35,9 @@ typedef struct vm_vec4_fp16 {
     };
 } vm_vec4_fp16;
 
+/**
+ * @brief 4x4 column-major matrix of IEEE binary16 components.
+ */
 typedef struct vm_mat4_fp16 {
     union {
         struct {

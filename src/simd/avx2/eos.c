@@ -6,7 +6,7 @@
  * @file
  * @brief AVX2 batched ideal and stiffened gas.
  *
- * 8-wide f32 / 4-wide f64. A chunk with a bad density or negative \(c^2\)
+ * 8-wide f32 / 4-wide f64. A chunk with a bad density or negative c^2
  * falls back to the scalar call from that item, so a failure leaves the
  * same items unwritten as the scalar batch.
  */

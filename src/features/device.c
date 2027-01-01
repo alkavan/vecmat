@@ -27,10 +27,16 @@
  * objects are the replica when both widths are built; these calls stay on
  * the float symbols and do not pull in integer bodies. */
 #ifdef VECMAT_HAVE_ABI_32
+/**
+ * @brief Writable f32 SoA view of 3-vectors.
+ */
 typedef struct {
     vm_float32_t *x, *y, *z;
 } vm_soa3_32;
 
+/**
+ * @brief Read-only f32 SoA view of 3-vectors.
+ */
 typedef struct {
     const vm_float32_t *x, *y, *z;
 } vm_csoa3_32;
@@ -52,10 +58,16 @@ VEC_API void vm_soa3_length_squared32(vm_float32_t *res, vm_csoa3_32 a, int n);
 VEC_API void vm_soa3_distance_squared32(vm_float32_t *res, vm_csoa3_32 a, vm_csoa3_32 b, int n);
 #endif
 #ifdef VECMAT_HAVE_ABI_64
+/**
+ * @brief Writable f64 SoA view of 3-vectors.
+ */
 typedef struct {
     vm_float64_t *x, *y, *z;
 } vm_soa3_64;
 
+/**
+ * @brief Read-only f64 SoA view of 3-vectors.
+ */
 typedef struct {
     const vm_float64_t *x, *y, *z;
 } vm_csoa3_64;
@@ -77,11 +89,17 @@ VEC_API void vm_soa3_length_squared64(vm_float64_t *res, vm_csoa3_64 a, int n);
 VEC_API void vm_soa3_distance_squared64(vm_float64_t *res, vm_csoa3_64 a, vm_csoa3_64 b, int n);
 #endif
 
+/**
+ * @brief Registered device; never freed.
+ */
 struct vm_device {
     const vm_device_ops *ops;
     void *ctx;
 };
 
+/**
+ * @brief Device memory or wrapped host memory.
+ */
 struct vm_buffer {
     vm_device *dev;
     void *native;
@@ -89,6 +107,9 @@ struct vm_buffer {
     int wrapped;
 };
 
+/**
+ * @brief In-order command queue.
+ */
 struct vm_queue {
     vm_device *dev;
     void *native;

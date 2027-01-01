@@ -58,7 +58,9 @@ extern const float EPSILON;
     static void f(void)
 #endif
 
-// Forward declaration of the test node structure
+/**
+ * @brief Registered unit test.
+ */
 struct test_node {
     const char* name;
     const char* tags;
@@ -79,7 +81,9 @@ extern struct test_node* test_head;
     } \
     static void test_func_##name(void)
 
-// Forward declaration of the benchmark node structure
+/**
+ * @brief Registered benchmark.
+ */
 struct benchmark_node {
     const char* name;   // display name
     const char* tags;   // filterable tags

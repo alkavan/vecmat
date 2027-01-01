@@ -21,7 +21,7 @@
 #include "vecmat/abi.h"
 
 /**
- * @brief Projection residual \f$r = \nabla\cdot v^\*\f$.
+ * @brief Projection residual `r = div(v)`.
  *
  * Cell-centered divergence of a MAC velocity. `w` can be NULL when
  * `g.nz <= 1`. `r` has length `vm_grid_ncells(g)`.
@@ -39,7 +39,7 @@ VEC_API void vm_project_residual(vm_float_t *r,
                                  vm_grid3 g);
 
 /**
- * @brief Fill a caller-owned CSR with \f$-\nabla\cdot((1/\rho)\nabla)\f$.
+ * @brief Fill a caller-owned CSR with `-div((1/rho) grad)`.
  *
  * Same boundary treatment as `vm_grid_laplacian`: Dirichlet boundary cells
  * become identity rows, homogeneous Neumann drops the missing neighbour.

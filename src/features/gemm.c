@@ -686,12 +686,18 @@ void vm_gemm_ukernel_avx512_16x14(vm_float_t *acc, const vm_float_t *Ap,
 
 enum { VM_GEMM_TILE_SLOTS = 4 };
 
+/**
+ * @brief Packed GEMM tile shape and its micro-kernel.
+ */
 typedef struct {
     int mr;                     /**< Packed rows, including zero padding. */
     int nr;                     /**< Packed columns, including zero padding. */
     vm_gemm_ukernel_fn ukernel; /**< Kernel for this `mr`×`nr` packing. */
 } gemm_tile;
 
+/**
+ * @brief Registered extra GEMM tile.
+ */
 typedef struct {
     int mr;
     int nr;

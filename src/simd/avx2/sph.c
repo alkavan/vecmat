@@ -7,7 +7,7 @@
  * @brief AVX2 neighbor loops for density, pressure gradient, and artificial viscosity.
  *
  * Same kernels as the scalar path: cubic spline and Wendland C2, support
- * \(r < 2h\), normalized. Neighbors are gathered 8-wide (f32) or 4-wide (f64).
+ * r < 2h, normalized. Neighbors are gathered 8-wide (f32) or 4-wide (f64).
  * The scalar functions stay the fallback.
  */
 
