@@ -293,6 +293,20 @@ static int cpu_probe_avx512vpopcntdq(void)
         return 0;
     return (ecx & (1u << 14)) != 0; /* AVX512_VPOPCNTDQ */
 }
+
+/**
+ * @brief Probes AVX-512 VNNI (requires usable AVX-512F state).
+ * @return Non-zero if AVX-512 VNNI is usable.
+ */
+static int cpu_probe_avx512vnni(void)
+{
+    unsigned eax = 0, ebx = 0, ecx = 0, edx = 0;
+    if (!cpu_probe_avx512f())
+        return 0;
+    if (!cpuid(7, 0, &eax, &ebx, &ecx, &edx))
+        return 0;
+    return (ecx & (1u << 11)) != 0; /* AVX512_VNNI */
+}
 #endif /* VECMAT_ARCH_X86 */
 
 static vm_cpu_features_t force_isa(void)
@@ -508,9 +522,11 @@ vm_cpu_features_t vm_cpu_runtime_features(void)
 
     vm_cpu_x86_ext_t ext = 0;
 #if defined(VECMAT_ARCH_X86)
-    /* Only VPOPCNTDQ is probed: spectral-graph popcount is the next consumer. */
+    /* VPOPCNTDQ and VNNI have consumers. Other assigned bits stay unprobed. */
     if (cpu_probe_avx512vpopcntdq())
         ext |= VM_CPU_X86_AVX512VPOPCNTDQ;
+    if (cpu_probe_avx512vnni())
+        ext |= VM_CPU_X86_AVX512VNNI;
 #endif
 
 #if !defined(__STDC_NO_ATOMICS__)

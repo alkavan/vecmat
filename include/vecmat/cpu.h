@@ -152,6 +152,12 @@ enum {
      * `vm_cpu_selected_features()`.
      */
     VM_CPU_X86_AVX512VPOPCNTDQ = 1u << 3,
+    /**
+     * x86 AVX-512 VNNI (CPUID.7.0:ECX[11]). A feature, not a tier.
+     * Probed after usable AVX-512F OS state. Query with
+     * `vm_cpu_has_x86_ext()`. Never returned by
+     * `vm_cpu_selected_features()`.
+     */
     VM_CPU_X86_AVX512VNNI      = 1u << 4,
     VM_CPU_X86_AVX512VBMI      = 1u << 5,
     VM_CPU_X86_AVX512IFMA      = 1u << 6

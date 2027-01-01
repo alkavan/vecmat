@@ -212,8 +212,10 @@ remains the ABI for tiers, `vm_cpu_has`, and `VECMAT_FORCE_ISA`. Assigned
 extension bits: AVX512DQ 0, AVX512CD 1, AVX512VBMI2 2, AVX512VPOPCNTDQ 3,
 AVX512VNNI 4, AVX512VBMI 5, AVX512IFMA 6. Bits 7..30 are reserved.
 `VM_CPU_X86_AVX512VPOPCNTDQ` is probed (CPUID.7.0:ECX[14] after AVX-512F)
-and is a feature, not a tier. The other assigned extension bits are not
-probed yet. Extension bits never enter `vm_cpu_selected_features()`.
+and is a feature, not a tier. `VM_CPU_X86_AVX512VNNI` is probed
+(CPUID.7.0:ECX[11] after AVX-512F) and is a feature, not a tier. The other
+assigned extension bits are not probed yet. Extension bits never enter
+`vm_cpu_selected_features()`.
 
 | Bits   | Family  | Mask                  | Defined                                          | Reserved placeholders                              |
 |--------|---------|-----------------------|--------------------------------------------------|----------------------------------------------------|
