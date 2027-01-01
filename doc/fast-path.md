@@ -33,11 +33,8 @@ before any dispatched kernel.
 
 The GEMM ukernel slot in `VECMAT_DISPATCH_LIST` stays 8×8. With no registered
 backend, the packer uses 12×8 on AVX2 and 16×14 on AVX-512 when that kernel was
-compiled. The f64 16×14 kernel keeps all 28 accumulators live so each
-packed B value is read once. When `N` spans more than one NC panel and one KC
-slice of packed A fits in 4 MiB, that slice is packed once and reused across
-those panels. A larger slice reuses each MC slab across the NC panels. See
-[Numerics extras](numerics.md).
+compiled. `vm_gemm_tile_select` can force a compiled or registered shape.
+See [Numerics extras](numerics.md).
 
 ## AVX2 and FMA
 

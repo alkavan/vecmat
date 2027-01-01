@@ -242,8 +242,7 @@ Dispatch, ISA notes, `VECMAT_FORCE_ISA`, backends, and exports are in
 
 Heap matrices, GEMM, softmax, SiLU, RMSNorm, Lanczos, spectral spacing,
 uniform and normal draws, GOE and GUE, FFT, sparse solvers, integrators,
-curves, and the clip-space helpers are in [Numerics extras](doc/numerics.md). That
-page is the contract for GEMM tiles and packed-A reuse.
+curves, and the clip-space helpers are in [Numerics extras](doc/numerics.md).
 
 ## Documentation
 
